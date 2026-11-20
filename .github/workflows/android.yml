@@ -1,0 +1,69 @@
+name: Android build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'store/**', 'privacy.html']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install and build web bundle
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Unlock upload key
+        env:
+          PW: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$PW" ]; then
+            echo "::warning::ANDROID_UPLOAD_KEY_PASSWORD secret not set. The release AAB will be UNSIGNED (Play Console will reject it). The debug APK still works for testing."
+            exit 0
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/keystore/upload.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:PW
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$PW"
+            echo "ANDROID_KEY_ALIAS=upload"
+            echo "ANDROID_KEY_PASSWORD=$PW"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release bundle (AAB) and test APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleDebug
+
+      - name: Rename outputs
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/graveyard-shift-${VERSION_NAME}.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/graveyard-shift-${VERSION_NAME}-test.apk"
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graveyard-shift-${{ env.VERSION_NAME }}
+          path: dist/
+          retention-days: 30

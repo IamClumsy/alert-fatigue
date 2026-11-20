@@ -13,7 +13,9 @@
 html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{overflow:hidden;background:radial-gradient(1200px 600px at 50% -200px,#0c1f1a 0%,var(--bg) 60%)}
 #app{height:100dvh;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:820px;margin:0 auto;position:relative}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html{overscroll-behavior:none}
+html.native .foot{padding-bottom:8px}
 .mono{font-family:var(--mono)}
 .mu{color:var(--mu)}.small{font-size:12px}.pad{padding:8px 16px}
 h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:22px 0 8px;font-weight:600}
@@ -426,7 +428,7 @@ const SCN = [
     {id:'n1s2',t:318,stage:'Business email compromise',sev:'High',src:'Email',title:'Inbox rule forwards payment emails to an external address',
      desc:'A new inbox rule silently forwards anything about invoices or payments to a personal webmail address.',
      req:['user:d.brooks','ip:45.153.160.2'],adds:[],
-     ev:[[0,'M365',R`New-InboxRule user=d.brooks name="." forwardTo=dbrooks.harbor@proton.me conditions=subject contains "invoice","payment" ip=45.153.160.2`,1]],
+     ev:[[0,'M365',R`New-InboxRule user=d.brooks name="." forwardTo=dbrooks.harbor@securemail-box.net conditions=subject contains "invoice","payment" ip=45.153.160.2`,1]],
      hint:'Rules named "." are a classic hiding trick.',
      explain:'Real attack: BEC setup. The attacker wants to see payment threads so they can redirect them. Contain d.brooks.'}
    ]}
@@ -436,8 +438,8 @@ const SCN = [
 {
  id:'n2', num:2, week:1, name:'The Interview',
  tag:'A developer took a "take-home coding test" from a recruiter. It took something home too.',
- based:'The October 2026 Binance theft, which began with fake job interviews and a compromised engineer\u2019s laptop that reached a production service, and the poisoned LiteLLM release pushed through a compromised pipeline the same month.',
- brief:'Harborline\u2019s engineering team runs HarborPay, the platform that pays thousands of carriers every night. Tonight you also cover the cloud and Kubernetes alerts. North Korea-linked crews have been posing as recruiters, and one of your developers has been job hunting.',
+ based:'A 2026 cryptocurrency-exchange theft that began with fake job interviews and one compromised engineer laptop that reached a production service, and a poisoned open-source package release pushed through a compromised publishing pipeline the same month.',
+ brief:'Harborline\u2019s engineering team runs HarborPay, the platform that pays thousands of carriers every night. Tonight you also cover the cloud and Kubernetes alerts. State-linked crews have been posing as recruiters, and one of your developers has been job hunting.',
  intel:[
   'Threat actors are sending developers "take-home assessments" whose install scripts run malware.',
   'Poisoned package releases are showing up in public registries, live for only a few hours.',
@@ -467,7 +469,7 @@ const SCN = [
   [0.5,'ITSM',R`CHG-2402 approved: Terraform PR #881, add read access for the analytics role. Applies via CI-RUNNER-01 tonight.`],
   [1,'PagerDuty',R`On call tonight: r.vance (SRE). Secondary: g.adeyemi.`],
   [1.5,'HR',R`HR-1180 remote work approved for g.adeyemi: Lagos, NG, Nov 10 – Dec 5. Compliant laptop + FIDO2 key issued.`],
-  [3,'Proxy',R`host=DEV-LT-22 user=k.osei GET https://www.linkedin.com/messaging/thread/2-MzU1... bytes_out=6KB`],
+  [3,'Proxy',R`host=DEV-LT-22 user=k.osei GET https://www.prolink-network.com/messages/thread/2-MzU1... bytes_out=6KB`],
   [6,'Proxy',R`host=DEV-LT-22 user=k.osei GET https://github.com/talent-assess-hq/fintech-takehome-v3/archive/main.zip bytes_in=1.9MB`],
   [9,'Sysmon 1',R`host=DEV-LT-22 user=k.osei image=node.exe cmd="npm install" cwd=C:\Users\k.osei\Downloads\fintech-takehome-v3`],
   [20,'Jira',R`DATA-311 in progress: p.silva building the Q4 carrier spend report from the hp-exports warehouse export.`],
@@ -514,7 +516,7 @@ const SCN = [
          [0.4,'Sysmon 3',R`host=DEV-LT-22 image=powershell.exe dst=91.208.197.14:443 sni=cdn-assess-portal.dev`,1],
          [1.2,'Sysmon 11',R`host=DEV-LT-22 image=powershell.exe file=C:\Users\k.osei\AppData\Local\nodehelper\nodehelper.exe`]],
      hint:'Where did this project come from? Look at k.osei\u2019s activity a few minutes before the alert.',
-     explain:'Real attack. k.osei downloaded a "take-home coding test" from a LinkedIn recruiter, and its install script pulled a payload from a 12-day-old domain. That\u2019s the fake-interview playbook. Isolating DEV-LT-22 and blocking 91.208.197.14 here keeps the night quiet.'},
+     explain:'Real attack. k.osei downloaded a "take-home coding test" from a recruiter on a networking site, and its install script pulled a payload from a 12-day-old domain. That\u2019s the fake-interview playbook. Isolating DEV-LT-22 and blocking 91.208.197.14 here keeps the night quiet.'},
     {id:'n2c2',t:44,stage:'Credential theft',sev:'High',src:'EDR',title:'Unknown process read cloud and Kubernetes credentials',
      desc:'An unsigned binary read the AWS credentials file, the kubeconfig and the browser cookie store, then sent 48 KB out.',
      req:['host:DEV-LT-22'],adds:['key:AKIAHBK0SEI7','user:k.osei'],
@@ -542,7 +544,7 @@ const SCN = [
      desc:'Fourteen carriers\u2019 bank details were changed through the internal API with no approvals.',
      req:['host:payout-worker'],adds:[],
      ev:[[0,'HarborPay',R`audit action=update_bank_details count=14 actor=svc-payout source=payout-worker via=internal-api approvals=none`,1],
-         [0.5,'HarborPay',R`new_bank=Revolut-LT iban=LT62 3250 0xxx… (14 carriers, all top-50 by volume)`]],
+         [0.5,'HarborPay',R`new_bank=NeoBank-LT iban=LT62 3250 0xxx… (14 carriers, all top-50 by volume)`]],
      hint:'How are bank changes supposed to happen? See FIN-772.',
      explain:'Real attack. Real changes go through the finance portal with two approvals. This one came from inside the payout pod with none. Isolate payout-worker before the next batch.'},
     {id:'n2c6',t:236,stage:'Theft',sev:'Critical',src:'HarborPay',title:'Off-schedule payout batch submitted: $4.1M',fatal:true,
@@ -576,7 +578,7 @@ const SCN = [
 {
  id:'n3', num:3, week:1, name:'Remote Hands',
  tag:'Your MSP has the keys to everything. Tonight, so does someone else.',
- based:'The ConnectWise ScreenConnect partner-account abuse disclosed Nov 11, 2026, where third-party extensions were the suspected route in, and the Crédit Mutuel Arkéa fraudulent transfers that came through a service provider\u2019s platform.',
+ based:'A 2026 wave of abuse against a remote-access platform\u2019s partner accounts, with third-party extensions as the suspected way in, and a European bank\u2019s fraudulent transfers that came through a service provider\u2019s platform.',
  brief:'Harborline\u2019s IT is co-managed by Brightline IT, an MSP that reaches into your machines with the LinkDesk remote-access platform. Treasury releases wires overnight. Threat intel says attackers are getting into remote-access platforms through their add-ons.',
  intel:[
   'Remote-access platform partners are being hit through third-party extensions rather than through the product itself.',
@@ -705,10 +707,10 @@ const SCN = [
 {
  id:'n4', num:4, week:1, name:'Cold Chain',
  tag:'Freezers full of pharma. A vendor portal with remote control. A flat network to the hypervisors.',
- based:'The October–November 2026 attacks on refrigeration controllers at French supermarkets and the French blood service, which arrived through an equipment provider, and the overnight wipe of Beget\u2019s management layer that destroyed cloud data and backups.',
+ based:'Autumn 2026 attacks on refrigeration controllers at European supermarkets and a national blood service, which arrived through an equipment provider, and an overnight wipe of a hosting provider\u2019s management layer that destroyed cloud data and backups.',
  brief:'Harborline\u2019s Wilmington Cold Hub stores pharma and frozen food for clients. Its refrigeration controllers are managed remotely by the vendor Frostline Controls. Behind them, one hypervisor cluster runs the warehouse system, the OT historian and the backups. Your final night is IT, OT and physical all at once.',
  intel:[
-  'CISA and the FBI warned this month about global targeting of refrigeration controllers, often through vendor portals.',
+  'US government agencies warned this month about global targeting of refrigeration controllers, often through vendor portals.',
   'An overnight attack on a hosting provider reached its management layer and wiped VMs and backups.',
   'Tonight: a Frostline firmware job on RC-12, RC-15 down for maintenance, pharma lot PH-4471 arriving at 01:30.'
  ],
@@ -847,7 +849,7 @@ const SCN = [
 {
  id:'n5', num:5, week:1, name:'Harbor Lights',
  tag:'A storm knocks out power at the port terminal. While everything reboots, someone walks in through the VPN box.',
- based:'The Santos Port Authority incident (Nov 6, 2026), where files were hit after systems restarted following a power outage; CISA\u2019s late-October 2026 additions of actively exploited VPN-appliance flaws; and the Wyndham app that shipped with a hardcoded database credential.',
+ based:'A November 2026 port-authority incident where files were hit after systems restarted from a power outage, actively exploited VPN-appliance flaws on government exploited-vulnerability lists, and a hotel-chain app that shipped with a hardcoded database credential.',
  brief:'A storm took out power at the Wilmington terminal at 22:40. Servers are coming back up, people are locked out, and the noise is deafening. Your edge VPN appliance has a known exploited flaw, and the patch is scheduled for Saturday. Close out Week 1.',
  intel:[
   'EdgeGate 22.7 VPN appliances are being actively exploited (auth bypass + command injection). Your patch is scheduled for Saturday.',
@@ -1168,10 +1170,10 @@ const SCN = [
 {
  id:'n8', num:8, week:2, name:'Help Desk',
  tag:'"Hi, it\u2019s Priya. New phone, can you reset my MFA?" She\u2019s on vacation in Japan.',
- based:'Help-desk social engineering in the style of Scattered Spider: vishing for an MFA reset, adding a rogue federated identity provider for persistence, then cloud data theft and extortion.',
+ based:'Help-desk social engineering as practiced by English-speaking cybercrime crews: vishing for an MFA reset, adding a rogue federated identity provider for persistence, then cloud data theft and extortion.',
  brief:'Tonight\u2019s attacker has no exploit, just a phone. The helpdesk runs overnight, and your cloud platform lead is on PTO in Japan.',
  intel:[
-  'Help-desk vishing is hitting the transport sector. Attackers pose as admins, armed with HR data from LinkedIn and old breaches.',
+  'Help-desk vishing is hitting the transport sector. Attackers pose as admins, armed with HR data from social media and old breaches.',
   'Policy: MFA resets for privileged accounts need a video call with the employee\u2019s manager.',
   'A rogue federated IdP lets an attacker mint tokens for anyone. Suspend it, as well as disabling users.'
  ],
@@ -1360,7 +1362,7 @@ const SCN = [
 {
  id:'n10', num:10, week:2, name:'Two Weeks\u2019 Notice',
  tag:'The DBA resigned on Monday. Tonight he\u2019s working late.',
- based:'Insider data theft and sabotage by departing employees, including the late-2025 Coupang breach traced to a former employee and the insider arrests in the Desjardins case.',
+ based:'Insider data theft and sabotage by departing employees, a pattern behind several major retail and banking breaches.',
  brief:'Week 2 ends with someone who already has the keys. d.kerr, a senior DBA, handed in his notice and leaves Dec 4. HR flagged him for watchlist monitoring. Insider cases are delicate: be right, and be proportionate.',
  intel:[
   'HR watchlist: d.kerr (Senior DBA), resignation effective Dec 4. Access stays until then by policy.',
@@ -1497,7 +1499,7 @@ const SCN = [
    explain:'False positive. It\u2019s scoped to one partner IP and one port on a DMZ server, by a named admin with a ticket.'},
   {id:'n11c',t:120,sev:'Low',src:'IPS',title:'Port scan from the internet',
    desc:'An external host scanned 1,000 ports on the public range.',
-   ev:[[120,'IPS',R`scan src=162.142.125.0/24 (Censys) ports=1000 action=blocked`,1]],
+   ev:[[120,'IPS',R`scan src=162.142.125.0/24 (internet survey scanner) ports=1000 action=blocked`,1]],
    hint:'Background radiation.',
    explain:'False positive. It\u2019s an internet survey scanner, and it was blocked.'},
   {id:'n11d',t:241,sev:'Medium',src:'Firewall',title:'Firewall HA failover',
@@ -1559,7 +1561,7 @@ const SCN = [
 {
  id:'n12', num:12, week:3, name:'Living off the Land',
  tag:'No malware. No exploits. Just your own tools, used patiently.',
- based:'Volt Typhoon\u2019s living-off-the-land tradecraft against US critical infrastructure as described in CISA advisories: compromised SOHO routers as proxies, valid accounts, WMIC, netsh portproxy, ntdsutil, and quietly prepositioning near OT.',
+ based:'State-sponsored living-off-the-land tradecraft against critical infrastructure, as described in government advisories: compromised SOHO routers as proxies, valid accounts, WMIC, netsh portproxy, ntdsutil, and quiet prepositioning near OT.',
  brief:'There\u2019s nothing to detonate tonight. If someone\u2019s here, they\u2019re using built-in Windows tools and a valid account, coming in through a home router. Your only edge is knowing what normal looks like.',
  intel:[
   'State actors are prepositioning in transport and port OT networks. Expect valid accounts, not malware.',
@@ -1613,7 +1615,7 @@ const SCN = [
      req:[],adds:['user:svc_monitor','ip:98.112.55.201'],
      ev:[[0,'VPN',R`connect user=svc_monitor src=98.112.55.201 device=unknown mfa=not_enforced (service account exclusion)`,1]],
      hint:'Read the svc_monitor policy note.',
-     explain:'Real attack. A service account that never uses the VPN connected from a home router somewhere in Ohio. It\u2019s a classic Volt Typhoon proxy. Disable svc_monitor and block the IP. A quiet low-severity alert, and it was the whole game.'},
+     explain:'Real attack. A service account that never uses the VPN connected from a home router somewhere in Ohio. It\u2019s a classic state-actor proxy. Disable svc_monitor and block the IP. A quiet low-severity alert, and it was the whole game.'},
     {id:'n12c2',t:56,stage:'Discovery',sev:'Medium',src:'EDR',title:'WMI used to run commands on an engineering workstation',
      desc:'svc_monitor ran discovery commands remotely on WS-ENG-02.',
      req:['user:svc_monitor'],adds:['host:WS-ENG-02'],
@@ -1665,7 +1667,7 @@ const SCN = [
   'host:BKP-01':['Backup server · 10.20.1.30',150],
   'user:c.webb':['Chris Webb · Warehouse planner',40],
   'user:adm.kowalski':['Ben Kowalski (admin) · Domain Admins',120],
-  'domain:anyconnect-download.net':['Domain registered 5 days ago · promoted via search ad',0],
+  'domain:secureconnect-download.net':['Domain registered 5 days ago · promoted via search ad',0],
   'ip:45.141.84.120':['External · VPS · no history',0]
  },
  alias:{'10.20.16.8':'host:WS-WH-08','10.20.2.15':'host:FS-02','10.20.1.30':'host:BKP-01'},
@@ -1673,7 +1675,7 @@ const SCN = [
   [0.4,'ITSM',R`REQ-9020: adm.kowalski remote assistance on WS-WH-08 for c.webb (printer mapping) 22:35–22:50.`],
   [0.8,'Win 4624',R`host=WS-WH-08 type=10 account=HARBORLINE\adm.kowalski 22:35 (session disconnected 22:50, not logged off)`],
   [1.2,'ITSM',R`CHG-2720: EDR sensor upgrade to 7.18 rolling out tonight (agents restart once).`],
-  [6,'Proxy',R`host=WS-WH-08 user=c.webb GET https://www.google.com/search?q=anyconnect+download (clicked ad)`]
+  [6,'Proxy',R`host=WS-WH-08 user=c.webb GET https://www.google.com/search?q=secureconnect+vpn+download (clicked ad)`]
  ],
  noise:[
   {id:'n13a',t:20,sev:'Medium',src:'EDR',title:'Kernel driver installed',
@@ -1701,9 +1703,9 @@ const SCN = [
   {name:'Main intrusion: malvertising → EDR killer → ransomware', main:true, delay:{ent:'ip:45.141.84.120',mins:25},
    steps:[
     {id:'n13c1',t:10,stage:'Initial access (malvertising)',sev:'Medium',src:'EDR',title:'Installer from a lookalike download site ran a hidden script',
-     desc:'An "AnyConnect" MSI from a 5-day-old domain spawned a hidden PowerShell.',
+     desc:'A "SecureConnect VPN" MSI from a 5-day-old domain spawned a hidden PowerShell.',
      req:[],adds:['host:WS-WH-08','ip:45.141.84.120'],
-     ev:[[0,'Sysmon 1',R`host=WS-WH-08 user=c.webb parent=msiexec.exe image=powershell.exe cmd="-w hidden -ep bypass -f C:\Windows\Temp\setup.ps1" msi_source=https://anyconnect-download.net/AnyConnect-Setup.msi`,1],
+     ev:[[0,'Sysmon 1',R`host=WS-WH-08 user=c.webb parent=msiexec.exe image=powershell.exe cmd="-w hidden -ep bypass -f C:\Windows\Temp\setup.ps1" msi_source=https://secureconnect-download.net/SecureConnect-Setup.msi`,1],
          [0.3,'Sysmon 3',R`host=WS-WH-08 image=powershell.exe dst=45.141.84.120:443`,1]],
      hint:'Where did the installer come from?',
      explain:'Real attack. A search-ad fake installer. Isolate WS-WH-08 now, because this crew is fast.'},
@@ -1745,7 +1747,7 @@ const SCN = [
 {
  id:'n14', num:14, week:3, name:'Exposed',
  tag:'A build server everyone forgot about is still on the internet, and it still has the cloud keys.',
- based:'Exposed Jenkins script consoles and server-side request forgery against cloud instance metadata to steal role credentials (the pattern behind the 2019 Capital One breach), followed by data theft and cryptomining in the hijacked account.',
+ based:'Exposed Jenkins script consoles and server-side request forgery against cloud instance metadata to steal role credentials (the pattern behind a major 2019 bank breach), followed by data theft and cryptomining in the hijacked account.',
  brief:'Somewhere in your cloud account is a 2021 Jenkins box the old platform team set up and never shut down. Tonight someone found it before you did.',
  intel:[
   'Internet-exposed Jenkins script consoles give remote code execution. Attackers grab instance metadata credentials first.',
@@ -1836,7 +1838,7 @@ const SCN = [
 {
  id:'n15', num:15, week:3, name:'Webshell',
  tag:'The intranet server got patched at 18:00. The attacker took the machine keys at 17:55.',
- based:'The July 2025 "ToolShell" exploitation of on-premises SharePoint (CVE-2025-53770), where attackers dropped spinstall0.aspx, stole ASP.NET machine keys so their access survived patching, and some crews went on to deploy ransomware.',
+ based:'The July 2025 mass exploitation of on-premises SharePoint servers (CVE-2025-53770), where attackers dropped spinstall0.aspx, stole ASP.NET machine keys so their access survived patching, and some crews went on to deploy ransomware.',
  brief:'Your on-prem SharePoint serves the intranet and the partner extranet, published to the internet. Last week\u2019s emergency patch went in tonight. But patching doesn\u2019t rotate stolen keys.',
  intel:[
   'SharePoint on-prem deserialization bug exploited worldwide. Patch AND rotate the ASP.NET machine keys.',
@@ -2047,7 +2049,7 @@ const SCN = [
 {
  id:'n17', num:17, week:4, name:'Supply Line',
  tag:'A trusted vendor pushed a signed update to 60 machines. Two of them got a little extra.',
- based:'Software supply-chain compromises like the 2023 3CX desktop app incident: a legitimately signed update installs everywhere, and the attacker selectively drops a second stage only on high-value machines.',
+ based:'Software supply-chain compromises like the 2023 trojanized desktop client of a business phone system: a legitimately signed update installs everywhere, and the attacker drops a second stage only on high-value machines.',
  brief:'Every Harborline truck-dispatch PC runs the FleetLink telematics agent, which auto-updates from the vendor. Tonight\u2019s update is signed and looks normal. Most installs will stay quiet. Find the two that don\u2019t.',
  intel:[
   'Supply-chain attacks hide behind a valid signature. Look at behavior and destinations, not certificates.',
@@ -2923,6 +2925,23 @@ document.addEventListener('click', ev => {
  if (el.dataset.alert){ openSheet({type:'alert',id:el.dataset.alert}); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over && S.speed){ S.speed = 0; renderSpeed(); } });
+
+/* ---------- native (Android app) ---------- */
+function handleBack(){
+ const d = $('#dlg'); if (d && d.innerHTML){ dialog(''); return true; }
+ if (S && S.stack && S.stack.length){ S.stack.pop(); renderSheet(true); if (!S.stack.length) renderView(); return true; }
+ if (S && !S.over && $('#clk')){ ACT.handoff(); return true; }
+ if (document.querySelector('.scr.menu')) return false;
+ renderMenu(); return true;
+}
+try {
+ const C = window.Capacitor;
+ if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.App){
+  document.documentElement.classList.add('native');
+  C.Plugins.App.addListener('backButton', () => { if (!handleBack()) C.Plugins.App.exitApp(); });
+  C.Plugins.App.addListener('pause', () => { if (S && !S.over && S.speed){ S.speed = 0; renderSpeed(); } });
+ }
+} catch(e){}
 
 renderMenu();
 </script>

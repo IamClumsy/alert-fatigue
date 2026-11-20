@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Graveyard Shift</string>
+    <string name="title_activity_main">Graveyard Shift: SOC</string>
+    <string name="package_name">io.github.iamclumsy.graveyardshift</string>
+    <string name="custom_url_scheme">io.github.iamclumsy.graveyardshift</string>
+</resources>

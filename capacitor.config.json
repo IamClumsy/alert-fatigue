@@ -1,0 +1,17 @@
+{
+  "appId": "io.github.iamclumsy.graveyardshift",
+  "appName": "Graveyard Shift: SOC",
+  "webDir": "www",
+  "backgroundColor": "#06090d",
+  "android": {
+    "backgroundColor": "#06090d",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}
