@@ -48,6 +48,24 @@ h4 small{letter-spacing:0;text-transform:none;font-weight:400;margin-left:6px;op
 .night.hell{background:linear-gradient(180deg,#1c1218,var(--p1))}
 .rank .grow{flex:1}
 .weekdone{border-color:rgba(54,224,160,.4)}.weekdone.hell{border-color:rgba(255,77,109,.5)}
+.prob{border:1px solid var(--bd);border-radius:14px;padding:16px;background:linear-gradient(180deg,#0f1a17,var(--p1));margin:4px 0 8px}
+.prob.big .pk{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--ac);margin-bottom:8px}
+.prob.big p{color:#c3cfdc;font-size:14px;line-height:1.55}
+.prob.bad{background:linear-gradient(180deg,#1c1014,var(--p1))}.prob.bad .pk{color:var(--rd)}
+.prob.good .pk{color:var(--cy)}
+.prob.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;margin:6px 0 12px;background:var(--p1)}
+.prob.mini div{text-align:center}.prob.mini span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+.prob.mini b{font-family:var(--mono);font-size:18px}.prob.mini small{font-size:11px;color:var(--mu)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--rd);display:inline-block}.dots i.on{background:var(--rd)}
+.link{display:block;margin:12px auto 0;font-size:12.5px;color:var(--mu);text-decoration:underline;text-align:center}
+.practice-h{margin:28px 2px 6px}.practice-h b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.16em}.practice-h span{font-size:13px;color:var(--mu)}
+.practag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--am);margin-bottom:10px}
+.pev{margin:8px 0;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45}
+.pev.strike{background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.45);color:#ffc2cd}
+.pev.good{background:rgba(54,224,160,.1);border:1px solid rgba(54,224,160,.4);color:#b8f5dc}
+.pev.warn{background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.4);color:#ffe2a8}
+.mgr p{font-size:14px;line-height:1.55;color:#c3cfdc;margin-bottom:8px}.mgr .sig{color:var(--mu);font-style:italic;margin:0}
+.strikebox{margin:14px 0 4px;padding:10px;border-radius:10px;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.45);color:var(--rd);font-weight:700;display:flex;justify-content:center;gap:10px;align-items:center}
 /* brief */
 .back{color:var(--mu);font-size:14px;margin-bottom:16px}
 .brief h2{font-size:30px;margin:6px 0 10px}
@@ -2433,6 +2451,121 @@ let STORAGE_OK = true;
 let PROG = {unlocked:1,best:{}};
 try { const raw = localStorage.getItem(STORE_KEY); if (raw) PROG = Object.assign(PROG, JSON.parse(raw)); localStorage.setItem('_kc','1'); localStorage.removeItem('_kc'); } catch(e){ STORAGE_OK = false; PROG.unlocked = 99; }
 function saveProg(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(PROG)); } catch(e){} }
+/* ---------- probation (90-day new-hire run) ---------- */
+const RUN_KEY = 'graveyard.run.v1';
+let RUN = null; try { RUN = JSON.parse(localStorage.getItem(RUN_KEY)); } catch(e){}
+function saveRun(){ try { localStorage.setItem(RUN_KEY, JSON.stringify(RUN)); } catch(e){} }
+function newRun(){ RUN = {started:Date.now(),nights:{},strikes:0,warnings:0,status:'active',reviews:{}}; saveRun(); }
+let MODE = 'practice';
+const PROB_NIGHTS = 60, PROB_DAYS = 90, MANAGER = 'Renee Castillo';
+const REVIEW_AT = {20:30, 40:60, 60:90};
+const dayOf = n => Math.min(PROB_DAYS, Math.round(n*PROB_DAYS/PROB_NIGHTS));
+const GP = {S:4.3,A:4,B:3,C:2,D:1,F:0};
+const gpaLetter = g => g>=4.15?'S':g>=3.5?'A':g>=2.5?'B':g>=1.5?'C':g>=0.75?'D':'F';
+const nextProbNight = () => SCN.find(s=>!RUN.nights[s.id]);
+const playedCount = () => Object.keys(RUN.nights).length;
+const reviewDue = () => { const n = playedCount(); return REVIEW_AT[n] && !RUN.reviews[n] ? n : 0; };
+const dots = n => [0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('');
+function runStats(){
+ const ns = SCN.map(s=>RUN.nights[s.id]).filter(Boolean); if (!ns.length) return null;
+ const sum = k => ns.reduce((t,x)=>t+(x[k]||0),0);
+ const gpa = ns.reduce((t,x)=>t+GP[x.grade],0)/ns.length;
+ const m = ns.filter(x=>x.mttr!=null);
+ return {count:ns.length,gpa,letter:gpaLetter(gpa),tpOk:sum('tpOk'),tpT:sum('tpT'),fpOk:sum('fpOk'),fpT:sum('fpT'),
+  mttr:m.length?m.reduce((t,x)=>t+x.mttr,0)/m.length:null,coll:sum('coll'),breaches:ns.filter(x=>x.breach).length,ns};
+}
+function recordRun(){
+ if (MODE!=='probation' || !RUN || RUN.status!=='active' || RUN.nights[SC.id]) return;
+ const r = S.result, al = S.alerts.filter(a=>!a.def.fatal);
+ const tp = al.filter(a=>a.truth==='tp'), fp = al.filter(a=>a.truth==='fp'), closed = al.filter(a=>a.firstClosedAt!=null);
+ const coll = r.coll.reduce((t,id)=>t+ENTS[id].cost,0);
+ const ev = [];
+ if (S.breach){ RUN.strikes++; ev.push({k:'strike',t:`Strike ${RUN.strikes} of 3: ${S.breach.st.stage} on night ${SC.num}. There will be a post-incident review.`}); }
+ if (coll>=300){ RUN.warnings++; ev.push({k:'warn',t:`Written warning #${RUN.warnings}: business disruption (−${coll} pts) from containing innocent systems.`});
+  if (RUN.warnings%3===0){ RUN.strikes++; ev.push({k:'strike',t:`Strike ${RUN.strikes} of 3: third written warning.`}); } }
+ RUN.nights[SC.id] = {grade:r.grade,score:r.total,pct:r.pct,breach:!!S.breach,oc:r.oc,tpOk:tp.filter(a=>a.result==='ok').length,tpT:tp.length,
+  fpOk:fp.filter(a=>a.result==='ok').length,fpT:fp.length,mttr:closed.length?closed.reduce((t,a)=>t+(a.firstClosedAt-a.arrived),0)/closed.length:null,coll,ev};
+ const wkNights = SCN.filter(x=>x.week===SC.week);
+ if (RUN.strikes<3 && RUN.strikes>0 && wkNights[wkNights.length-1].id===SC.id && wkNights.every(x=>RUN.nights[x.id] && !RUN.nights[x.id].breach)){
+  RUN.strikes--; RUN.nights[SC.id].ev.push({k:'good',t:`Clean week: no breaches in Week ${SC.week}. One strike comes off your record (${RUN.strikes} of 3).`}); }
+ if (RUN.strikes>=3){ RUN.status='fired'; RUN.firedDay = dayOf(SC.num); }
+ saveRun();
+}
+function managerNote(rec){
+ if (RUN.status==='fired') return `That’s three strikes. I went to bat for you, but HR has the paperwork. Come by at 08:00 to turn in your badge.`;
+ if (rec.breach) return `We had a breach on your shift. I’m not going to sugarcoat it: that’s a strike. Read the debrief, learn the pattern, and don’t let it happen twice.`;
+ if (rec.ev.some(e=>e.k==='warn')) return `Good instincts, but you took innocent systems offline and the business felt it. Contain the smallest thing that works. This one goes in your file.`;
+ if ('SA'.includes(rec.grade)) return ['Sharp work last night. That’s what I hired you for.','Clean shift. The day team didn’t even know anything happened, which is the point.','Exactly right. Fast, quiet, no collateral. Keep it up.'][SC.num%3];
+ if ('BC'.includes(rec.grade)) return `Solid enough. You stopped it, but there’s room: look at what you left open and how long the queue sat.`;
+ return `We need to talk about last night. Nobody got hurt, but that was too close. Go through every alert in the debrief.`;
+}
+function probStrip(){
+ if (!RUN) return '';
+ const st = runStats(), n = playedCount();
+ return `<div class="prob mini"><div><span>Day</span><b>${dayOf(Math.max(n,1))}<small>/90</small></b></div><div><span>Strikes</span><b class="dots">${dots(RUN.strikes)}</b></div><div><span>Warnings</span><b>${RUN.warnings}</b></div><div><span>Grade</span><b class="g-${st?st.letter:'B'}">${st?st.letter:'–'}</b></div></div>`;
+}
+function evaluation(st){
+ const out = [], tpR = st.tpT?st.tpOk/st.tpT:1, fpR = st.fpT?st.fpOk/st.fpT:1;
+ out.push(tpR>=0.9?'You catch the real ones. That’s the job.':tpR<0.75?'You’re missing real attacks. Slow down on the quiet, low-severity alerts, because that’s where they start.':'Most real attacks get flagged, but a few slipped past you.');
+ out.push(fpR>=0.9?'You don’t panic at noise, and you read the change calendar.':fpR<0.75?'Too much noise is getting called malicious. Check ITSM before you escalate.':'Your noise handling is decent. Keep leaning on the change calendar.');
+ if (st.mttr!=null) out.push(st.mttr<=8?'Your queue never sits. Fast closes.':st.mttr>15?'Alerts sit too long in your queue. Work it faster.':'Your close times are reasonable.');
+ if (st.coll>=500) out.push('You’ve taken innocent systems offline more than once. Contain the smallest thing that works.');
+ out.push(st.breaches?`${st.breaches} breach${st.breaches>1?'es':''} on your watch. That’s what I’ll be asked about upstairs.`:'No breaches on your watch.');
+ return out;
+}
+function verdictFor(day, st){
+ if (day===90){ if (RUN.strikes<3 && st.gpa>=2.5) return ['good','Hired: welcome to the team']; if (RUN.strikes<3 && st.gpa>=1.5) return ['mid','Probation extended']; return ['bad','Let go']; }
+ if (RUN.strikes>=2 || st.gpa<1.5) return ['bad','At risk'];
+ if (st.gpa<2.5) return ['mid','Needs improvement'];
+ return ['good','On track'];
+}
+function renderReview(n){
+ stopLoop(); S = null; const day = REVIEW_AT[n], st = runStats(); const [vc,verdict] = verdictFor(day, st);
+ RUN.reviews[n] = {day,verdict,gpa:st.gpa,letter:st.letter};
+ if (day===90){ RUN.status = vc==='good'?'hired':vc==='mid'?'extended':'fired'; if (RUN.status==='fired') RUN.firedDay = 90; }
+ saveRun();
+ const pctTxt = (a,b)=> b?Math.round(100*a/b)+'%':'–';
+ const next = nextProbNight();
+ const weeks = WEEKS.map(w=>{ const ns = SCN.filter(s=>s.week===w.n && RUN.nights[s.id]); return ns.length?`<div class="ln"><span>Week ${w.n} · ${esc(w.name)}</span><b>${ns.map(s=>`<span class="g-${RUN.nights[s.id].grade}">${RUN.nights[s.id].grade}</span>`).join(' ')}</b></div>`:''; }).join('');
+ app.innerHTML = `<div class="scr deb">
+  <div class="nn">DAY ${day} · PERFORMANCE REVIEW</div>
+  <p class="mu small" style="margin-top:6px">${MANAGER}, SOC Manager · Harborline Freight</p>
+  <div class="gradebox"><div class="grade g-${st.letter}">${st.letter}</div><div><div class="outcome ${vc}">${esc(verdict)}</div><p>Overall grade across ${st.count} night${st.count>1?'s':''} (GPA ${st.gpa.toFixed(2)}). Strikes ${RUN.strikes}/3 · warnings ${RUN.warnings}.</p></div></div>
+  <h4>Manager’s evaluation</h4><div class="card mgr">${evaluation(st).map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sig">— ${MANAGER}</p></div>
+  <h4>Numbers</h4><div class="lines">
+   <div class="ln"><span>Real attacks correctly flagged</span><b>${pctTxt(st.tpOk,st.tpT)}</b></div>
+   <div class="ln"><span>False positives correctly cleared</span><b>${pctTxt(st.fpOk,st.fpT)}</b></div>
+   <div class="ln"><span>Average time to close an alert</span><b>${st.mttr!=null?st.mttr.toFixed(1)+' min':'–'}</b></div>
+   <div class="ln"><span>Breaches</span><b class="${st.breaches?'neg':'pos'}">${st.breaches}</b></div>
+   <div class="ln"><span>Business disruption</span><b class="${st.coll?'neg':'pos'}">${st.coll?'−'+st.coll:'0'}</b></div></div>
+  <h4>Grades by week</h4><div class="lines">${weeks}</div>
+  <div class="row">
+   ${RUN.status==='fired'?`<button class="primary" data-act="fired">Continue</button>`:
+     next?`<button class="primary" data-act="prob-continue">Day ${dayOf(next.num)}: Night ${next.num} →</button>`:
+     day<90?`<div class="card weekdone" style="text-align:center"><b>Month ${day/30+1} arrives in the next update.</b><p class="mu small" style="margin-top:6px">Your probation is saved. Meanwhile, replay any night in Practice. It won’t touch your record.</p></div>`:''}
+   <button class="ghost" data-act="menu">Main menu</button></div></div>`;
+}
+function renderFired(){
+ stopLoop(); S = null; const st = runStats();
+ const strikes = SCN.map(s=>RUN.nights[s.id]).filter(Boolean).flatMap(x=>x.ev.filter(e=>e.k==='strike'));
+ app.innerHTML = `<div class="scr deb"><div class="nn">DAY ${RUN.firedDay||dayOf(playedCount())} · HR</div>
+  <div class="gradebox"><div class="grade g-F">✕</div><div><div class="outcome bad">You’ve been let go</div><p>Your probation at Harborline Freight is over. ${st?`You worked ${st.count} night${st.count>1?'s':''} with an overall grade of ${st.letter}.`:''}</p></div></div>
+  <h4>What’s on file</h4><div class="card mgr">${strikes.map(e=>`<p>${esc(e.t)}</p>`).join('')||'<p>Your 90-day review didn’t meet the bar.</p>'}<p class="sig">— ${MANAGER}</p></div>
+  <p class="mu small" style="margin-top:14px">Every night you reached stays unlocked in Practice.</p>
+  <div class="row"><button class="primary" data-act="prob-restart-yes">Start over as a new hire</button><button class="ghost" data-act="menu">Main menu</button></div></div>`;
+}
+function probCard(){
+ if (!RUN) return `<div class="prob big"><div class="pk">NEW HIRE · DAY 1 OF 90</div><p>Harborline Freight just hired you onto the overnight SOC desk. You have ninety days of probation, with reviews at days 30, 60 and 90. A breach is a strike, and three strikes means you’re out. A clean week with no breaches clears one strike.</p><button class="primary" data-act="prob-new">Clock in for your first shift</button></div>`;
+ const st = runStats();
+ if (RUN.status==='fired') return `<div class="prob big bad"><div class="pk">LET GO · DAY ${RUN.firedDay||'?'}</div><p>Three strikes. Your nights stay unlocked in Practice.</p><button class="primary" data-act="fired">See what’s on file</button><button class="ghost" data-act="prob-restart-yes">Start over as a new hire</button></div>`;
+ if (RUN.status==='hired') return `<div class="prob big good"><div class="pk">HIRED · PERMANENT ANALYST</div><p>You survived probation with an overall ${st.letter}. Add-on months will continue your career.</p><button class="ghost" data-act="prob-restart">Start a new probation run</button></div>`;
+ const due = reviewDue(), next = nextProbNight();
+ const action = due ? `<button class="primary" data-act="review">Day ${REVIEW_AT[due]}: your performance review →</button>`
+  : next ? `<button class="primary" data-act="prob-continue">Clock in · Day ${dayOf(next.num)}, Night ${next.num}: ${esc(next.name)}</button>`
+  : `<div class="card" style="text-align:center"><b>Month ${playedCount()/20+1} arrives in the next update.</b><p class="mu small" style="margin-top:6px">Last review: ${esc((RUN.reviews[playedCount()]||{}).verdict||'')}</p></div>`;
+ return `<div class="prob big"><div class="pk">PROBATION · DAY ${dayOf(Math.max(playedCount(),1))} OF 90</div>${probStrip()}${action}<button class="link" data-act="prob-restart">Resign and start over</button></div>`;
+}
+
 
 let SC = null, S = null, ENTS = {}, LAB = {}, ENTRE = /$^/g, LOOP = null, TT = null;
 
@@ -2449,7 +2582,8 @@ function hl(text){ return esc(text).replace(ENTRE, m => { const id = LAB[m]; con
 const active = id => S.footholds.has(id) && !S.contained.has(id);
 const reqOk = req => (req||[]).every(r => Array.isArray(r) ? r.some(active) : active(r));
 
-function startGame(id){
+function startGame(id,mode){
+ MODE = mode||'practice';
  SC = SCN.find(x=>x.id===id); buildEnts(SC);
  S = {now:0,speed:1,over:false,endReason:null,alerts:[],events:[],footholds:new Set(),contained:new Map(),everContained:new Set(),
       chains:SC.chains.map(c=>({def:c,ptr:0,delay:0,stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
@@ -2516,7 +2650,7 @@ function triggerBreach(st,t){
  S.breach = {st,t};
  endShift('breach');
  refresh(true);
- dialog(`<div class="breach"><div class="bx">⚠</div><h3>${esc(st.title)}</h3><p>${esc(st.lose)}</p><button class="primary" data-act="debrief">See debrief</button></div>`);
+ dialog(`<div class="breach"><div class="bx">⚠</div><h3>${esc(st.title)}</h3><p>${esc(st.lose)}</p>${MODE==='probation'&&RUN?`<div class="strikebox">${RUN.status==='fired'?'Strike 3 of 3. That\u2019s your probation.':`Strike ${RUN.strikes} of 3`}<span class="dots">${dots(RUN.strikes)}</span></div>`:'<p class="mu small">Practice run: this doesn\u2019t count against your probation.</p>'}<button class="primary" data-act="debrief">See debrief</button></div>`);
 }
 function resolveChains(){
  for (const ch of S.chains){
@@ -2527,7 +2661,7 @@ function resolveChains(){
 function endShift(reason){
  if (S.endReason) return;
  S.over = true; S.endReason = reason; S.stack = S.stack.filter(x=>x.type==='alert'); stopLoop();
- resolveChains(); S.result = computeScore();
+ resolveChains(); S.result = computeScore(); recordRun();
  const best = PROG.best[SC.id];
  if (!best || S.result.total > best.score) PROG.best[SC.id] = {score:S.result.total, grade:S.result.grade};
  PROG.unlocked = Math.max(PROG.unlocked, SC.num+1); saveProg();
@@ -2583,35 +2717,37 @@ function computeScore(){
 /* ============================== RENDER ============================== */
 
 function renderMenu(){
- stopLoop(); S = null;
+ stopLoop(); S = null; dialog('');
  const done = SCN.filter(s=>PROG.best[s.id] && 'SABC'.includes(PROG.best[s.id].grade)).length;
- const total = SCN.reduce((t,s)=>t+(PROG.best[s.id]?PROG.best[s.id].score:0),0);
  const card = s => { const locked = s.num > PROG.unlocked; const b = PROG.best[s.id];
-    return `<button class="night ${locked?'locked':''} ${s.week===4?'hell':''}" data-act="${locked?'':'brief'}" data-id="${s.id}">
+    return `<button class="night ${locked?'locked':''} ${s.week===4?'hell':''}" data-act="${locked?'':'brief'}" data-mode="practice" data-id="${s.id}">
      <div class="nn">NIGHT ${s.num}</div><div class="nt">${esc(s.name)}</div><div class="ng">${esc(s.tag)}</div>
      ${b?`<div class="best g-${b.grade}">${b.grade}<small>${b.score}</small></div>`:''}
-     ${locked?`<div class="lock">🔒 Finish night ${s.num-1} to unlock</div>`:''}</button>`; };
+     ${locked?`<div class="lock">🔒 Reach this night on probation to unlock</div>`:''}</button>`; };
  app.innerHTML = `<div class="scr menu">
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
    <h1>GRAVEYARD<span>SHIFT</span></h1>
-   <p class="sub">Hell Month: four weeks of night shifts on the SOC desk. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
-  <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared · ${total} pts</span></div>
+   <p class="sub">Survive your first 90 days on the SOC night shift. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
+  ${probCard()}
+  <div class="practice-h"><b>PRACTICE</b><span>Replay any night you’ve reached. Best grades only, and it never touches your record.</span></div>
+  <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared</span></div>
   ${WEEKS.map(w=>{ const ns = SCN.filter(s=>s.week===w.n); const wd = ns.filter(s=>PROG.best[s.id]).length;
-    return `<div class="week ${w.n===4?'hell':''}"><div class="wk"><b>WEEK ${w.n} · ${esc(w.name).toUpperCase()}</b><span>${wd}/${ns.length}</span></div><p class="wd">${esc(w.desc)}</p></div><div class="nights">${ns.map(card).join('')}</div>`; }).join('')}
+    return `<div class="week ${w.n===4?'hell':''}"><div class="wk"><b>MONTH 1 · WEEK ${w.n} · ${esc(w.name).toUpperCase()}</b><span>${wd}/${ns.length}</span></div><p class="wd">${esc(w.desc)}</p></div><div class="nights">${ns.map(card).join('')}</div>`; }).join('')}
   <p class="foot">Harborline Freight and everyone in it are fictional. The attack chains are modeled on real incidents and published attacker tradecraft.${STORAGE_OK?'':' (Progress can’t be saved in this browser, so every night is unlocked.)'}</p></div>`;
 }
-function renderBrief(id){
- stopLoop(); S = null;
+function renderBrief(id,mode){
+ stopLoop(); S = null; mode = mode||'practice';
  const s = SCN.find(x=>x.id===id);
- app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ All nights</button>
-  <div class="nn">WEEK ${s.week} · NIGHT ${s.num} · SHIFT 23:00–05:00</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
+ app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ Main menu</button>
+  ${mode==='probation'?probStrip():'<div class="practag">PRACTICE · doesn\u2019t affect your probation</div>'}
+  <div class="nn">${mode==='probation'?`DAY ${dayOf(s.num)} OF 90 · `:''}WEEK ${s.week} · NIGHT ${s.num} · SHIFT 23:00–05:00</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
   <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
   <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol></details>
   <div class="based"><b>Based on:</b> ${esc(s.based)}</div>
-  <button class="primary" data-act="start" data-id="${s.id}">Start shift</button></div>`;
+  <button class="primary" data-act="start" data-id="${s.id}" data-mode="${mode}">${mode==='probation'?'Clock in':'Start practice shift'}</button></div>`;
 }
 function renderGame(){
- app.innerHTML = `<header class="top"><div class="brand"><b>GRAVEYARD SHIFT</b><span>W${SC.week} · Night ${SC.num} · ${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+ app.innerHTML = `<header class="top"><div class="brand"><b>GRAVEYARD SHIFT</b><span>${MODE==='probation'?`Day ${dayOf(SC.num)} · `:'Practice · '}Night ${SC.num} · ${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
   <div class="strip" id="strip"></div><main id="view"></main><nav class="tabs" id="tabs"></nav>
   <div id="sheet" class="sheet hidden"></div><div id="toast"></div><div id="dlg"></div>`;
  renderSpeed();
@@ -2720,29 +2856,49 @@ function renderDebrief(){
  const reviews = [...S.alerts].sort((a,b)=>a.arrived-b.arrived).map(a=>`<div class="rv ${a.result}"><div class="rh"><span class="ri">${a.result==='ok'?'✓':a.result==='wrong'?'✗':a.result==='fatal'?'☠':'–'}</span><b>${esc(a.def.title)}</b><span class="rp">${a.result==='fatal'?'':(a.pts>0?'+':'')+a.pts}</span></div>
   <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${esc(a.def.explain)}</p></div>`).join('');
  app.innerHTML = `<div class="scr deb">
-  <div class="nn">NIGHT ${SC.num} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
+  <div class="nn">${MODE==='probation'?`DAY ${dayOf(SC.num)} · `:'PRACTICE · '}NIGHT ${SC.num} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
+  ${probDebrief()}
   <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${esc(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
   <h4>Score</h4><div class="lines">${r.lines.map(l=>`<div class="ln"><span>${esc(l.label)}</span><b class="${l.pts<0?'neg':'pos'}">${l.pts>0?'+':''}${l.pts}</b></div>`).join('')}</div>
   <h4>Kill chain</h4>${S.chains.map(chainHTML).join('')}
   <h4>Containment</h4>${contRows?`<div class="crw">${contRows}</div>`:'<p class="mu small">The attacker never got a foothold, and you contained nothing innocent.</p>'}
   <h4>Alert review</h4>${reviews || '<p class="mu small">No alerts fired.</p>'}
   <div class="based"><b>Based on:</b> ${esc(SC.based)}</div>
-  <div class="row">
-   ${(!next||next.week!==SC.week)?`<div class="card weekdone ${SC.week===4?'hell':''}" style="text-align:center"><b>${next?`Week ${SC.week} complete: ${esc(WEEKS[SC.week-1].name)}`:'Hell Month complete. You survived.'}</b><p class="mu small" style="margin-top:6px">${next?`Up next: Week ${next.week}, ${esc(WEEKS[next.week-1].name)}. ${esc(WEEKS[next.week-1].desc)}`:'All 20 nights done. Replay any night for a higher grade. S needs fast, clean containment with no collateral damage.'}</p></div>`:''}
-   ${next?`<button class="primary" data-act="brief" data-id="${next.id}">Night ${next.num}: ${esc(next.name)} →</button>`:''}
-   <button class="primary alt" data-act="start" data-id="${SC.id}">Replay night ${SC.num}</button>
-   <button class="ghost" data-act="menu">All nights</button></div></div>`;
+  <div class="row">${MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
+   ${next&&next.num<=PROG.unlocked?`<button class="primary" data-act="brief" data-mode="practice" data-id="${next.id}">Practice night ${next.num}: ${esc(next.name)} →</button>`:''}
+   <button class="primary alt" data-act="start" data-mode="practice" data-id="${SC.id}">Replay night ${SC.num}</button>
+   <button class="ghost" data-act="menu">Main menu</button>`}</div></div>`;
+}
+function probDebrief(){
+ if (MODE!=='probation' || !RUN || !RUN.nights[SC.id]) return '';
+ const rec = RUN.nights[SC.id];
+ return `${probStrip()}${rec.ev.map(e=>`<div class="pev ${e.k}">${e.k==='strike'?'⚑':e.k==='good'?'✓':'✎'} ${esc(e.t)}</div>`).join('')}<div class="card mgr"><p>${esc(managerNote(rec))}</p><p class="sig">— ${MANAGER}, SOC Manager</p></div>`;
+}
+function probButtons(){
+ if (RUN.status==='fired') return `<button class="primary" data-act="fired">Report to HR</button><button class="ghost" data-act="menu">Main menu</button>`;
+ const due = reviewDue(), next = nextProbNight();
+ const wk = next && next.week!==SC.week ? `<div class="card weekdone ${SC.week===4?'hell':''}" style="text-align:center"><b>Week ${SC.week} complete: ${esc(WEEKS[SC.week-1].name)}</b><p class="mu small" style="margin-top:6px">Up next: Week ${next.week}, ${esc(WEEKS[next.week-1].name)}. ${esc(WEEKS[next.week-1].desc)}</p></div>` : '';
+ if (due) return `<button class="primary" data-act="review">Day ${REVIEW_AT[due]}: your performance review →</button><button class="ghost" data-act="menu">Main menu</button>`;
+ if (next) return `${wk}<button class="primary" data-act="prob-continue">Next shift · Day ${dayOf(next.num)}, Night ${next.num}: ${esc(next.name)} →</button><button class="ghost" data-act="menu">Main menu</button>`;
+ return `<button class="ghost" data-act="menu">Main menu</button>`;
 }
 
+
 function toast(msg,sev){ const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'show'+(sev?' sev-'+sev:''); clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; },2800); }
-function dialog(html){ const d = $('#dlg'); if (!d) return; d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
+function dialog(html){ let d = $('#dlg'); if (!d){ if (!html) return; d = document.createElement('div'); d.id = 'dlg'; app.appendChild(d); } d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
 function refreshAll(){ S.ver++; refresh(true); }
 const getA = id => S.alerts.find(a=>a.id===id);
 
 const ACT = {
  menu:()=>renderMenu(),
- brief:el=>renderBrief(el.dataset.id),
- start:el=>startGame(el.dataset.id),
+ brief:el=>renderBrief(el.dataset.id, el.dataset.mode),
+ start:el=>startGame(el.dataset.id, el.dataset.mode),
+ 'prob-new':()=>{ newRun(); renderBrief(SCN[0].id,'probation'); },
+ 'prob-continue':()=>{ const n = nextProbNight(); if (n) renderBrief(n.id,'probation'); else renderMenu(); },
+ 'prob-restart':()=>dialog(`<h3>Resign and start over?</h3><p>Your current probation run is wiped and you start again on day 1. Practice unlocks and best grades stay.</p><button class="primary" data-act="prob-restart-yes">Start over</button><button class="ghost" data-act="dlgx">Cancel</button>`),
+ 'prob-restart-yes':()=>{ dialog(''); newRun(); renderBrief(SCN[0].id,'probation'); },
+ review:()=>{ const d = reviewDue(); if (d) renderReview(d); else renderMenu(); },
+ fired:()=>renderFired(),
  speed:el=>{ if (S.over) return; S.speed = +el.dataset.s; renderSpeed(); },
  tab:el=>{ S.tab = el.dataset.t; renderTabs(); renderView(); $('#view').scrollTop = 0; },
  close:()=>{ S.stack = []; renderSheet(); renderView(); },

@@ -10,7 +10,18 @@ Open `index.html` in any modern browser. It's a single self-contained file: no b
 
 To play it online, turn on GitHub Pages for this repo (**Settings → Pages → Deploy from branch → `main` / root**).
 
-## Hell Month: 4 weeks, 20 nights
+## Probation: your first 90 days
+
+The main mode is a 90-day new-hire probation on the overnight desk (60 nights over 3 months; Month 1 is available now).
+
+- **Breaches are strikes.** A breach ends the night but not the run. Three strikes and you're let go.
+- **A clean week clears a strike.** Finish a week with no breaches and one strike comes off your record.
+- **Written warnings** for heavy business disruption. Every third warning becomes a strike.
+- **Your manager** (Renee Castillo, SOC Manager) leaves a note after every shift.
+- **Performance reviews at days 30, 60 and 90** use your overall grade (average of nightly grades), detection rate, false-positive handling, time to close, breaches and disruption. Day 90 decides: **Hired**, **Probation extended**, or **Let go**.
+- **Probation is one shot per night.** **Practice** mode replays any night you've reached, for best grades only, without touching your record.
+
+## Month 1 (Hell Month): 4 weeks, 20 nights
 
 The company and the people are fictional. The attack chains are modeled on real incidents and on published attacker tradecraft. Nights unlock in order.
 
