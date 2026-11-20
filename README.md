@@ -10,16 +10,45 @@ Open `index.html` in any modern browser. It's a single self-contained file: no b
 
 To play it online, turn on GitHub Pages for this repo (**Settings → Pages → Deploy from branch → `main` / root**).
 
-## The nights
+## Hell Month: 4 weeks, 20 nights
 
-Each night's attack chain is modeled on real incidents from October–November 2026. The company and the people are fictional.
+The company and the people are fictional. The attack chains are modeled on real incidents and on published attacker tradecraft. Nights unlock in order.
 
+### Week 1 · Orientation
 | # | Night | Attack chain | Based on |
 |---|-------|--------------|----------|
-| 1 | **Invoice Season** | Macro phish → PowerShell → persistence → Kerberoasting → PsExec → LSASS dump → DCSync | The classic ransomware path |
-| 2 | **The Interview** | Fake recruiter "coding test" → stolen cloud key → `kubectl exec` into prod → fraudulent payouts. Side incident: poisoned package in CI | Binance theft (fake job interviews, compromised engineer laptop); LiteLLM poisoned release |
-| 3 | **Remote Hands** | MSP remote-access tool via a third-party extension → backup remote tool → dual-control bypass → wire fraud. Side incident: data theft | ConnectWise ScreenConnect partner-extension abuse; Crédit Mutuel Arkéa service-provider fraud |
-| 4 | **Cold Chain** | Vendor refrigeration portal → defrost tampering and alarm suppression → shared vendor password → OT jump host → hypervisor → backup deletion → mass VM wipe | Refrigeration-controller attacks on French supermarkets and the blood service; the Beget management-layer wipe |
+| 1 | **Invoice Season** | Macro phish → PowerShell → persistence → Kerberoasting → PsExec → LSASS → DCSync | The classic ransomware path |
+| 2 | **The Interview** | Fake recruiter coding test → stolen cloud key → `kubectl exec` into prod → fraudulent payouts (+ poisoned CI package) | Binance theft; LiteLLM poisoned release |
+| 3 | **Remote Hands** | MSP remote tool via third-party extension → backup remote tool → dual-control bypass → wire fraud | ScreenConnect partner abuse; Crédit Mutuel Arkéa |
+| 4 | **Cold Chain** | Vendor refrigeration portal → defrost and alarm tampering → OT jump host → hypervisor wipe | French supermarket and blood-service controller attacks; Beget wipe |
+| 5 | **Harbor Lights** | Post-outage chaos → VPN appliance exploit → LDAP bind creds → EDR stopped → GPO ransomware (+ leaked app API key) | Santos Port Authority; exploited VPN appliances; Wyndham hardcoded credential |
+
+### Week 2 · Identity Crisis
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 6 | **Consent** | OAuth consent phishing → mailbox search → hidden rules → CFO-mailbox BEC | Illicit consent grants |
+| 7 | **Certified** | Resume ISO/LNK → template enumeration → ESC1 certificate as domain admin → DCSync | AD CS misconfigurations |
+| 8 | **Help Desk** | Vishing MFA reset → rogue federated IdP → AWS admin key → S3 extortion | Scattered Spider-style social engineering |
+| 9 | **Middleman** | AiTM phishing → session cookie replay → internal phishing → refund fraud | Adversary-in-the-middle phishing kits |
+| 10 | **Two Weeks' Notice** | Departing DBA → data theft → logic bomb SQL job → sabotage | Insider cases (Coupang, Desjardins) |
+
+### Week 3 · Iron & Wire
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 11 | **Edge Case** | Firewall mgmt auth bypass → rogue admin → config theft → RDP rule → ransomware | Firewall auth-bypass campaigns |
+| 12 | **Living off the Land** | Valid account via SOHO router → WMIC → netsh portproxy → ntdsutil → OT prepositioning | Volt Typhoon (CISA advisories) |
+| 13 | **Driver's Seat** | Malvertising fake installer → BYOVD EDR killer → cached admin creds → ransomware in under 3 hours | BYOVD EDR killers |
+| 14 | **Exposed** | Forgotten Jenkins script console → IMDS credential theft → cryptomining → data extortion | SSRF-to-metadata (Capital One pattern) |
+| 15 | **Webshell** | SharePoint ToolShell → spinstall0.aspx → stolen machine keys → farm account → ransomware | CVE-2025-53770 |
+
+### Week 4 · Hell Week (no hints)
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 16 | **Double Trouble** | Two fatal intrusions at once: exposed RDP → ransomware, and infostealer → sold creds → data theft | Access brokers + infostealer markets |
+| 17 | **Supply Line** | Signed trojanized vendor update → selective second stage → PAM vault raid → golden tickets | 3CX-style supply chain |
+| 18 | **The Mole** | SOC analyst account takeover → SIEM suppression rule → log forwarding cut → DCSync seen only by EDR | Attacks on security tooling |
+| 19 | **Extortion** | DDoS + fake-proof ransom email as distraction; print spooler exploit → DNS tunnel payroll theft | Triple extortion |
+| 20 | **Kill Chain** | Dormant NAS implant → pass-the-hash → Golden SAML → rogue OAuth app → hypervisor wipe | Long-dwell state actors |
 
 ## How it works
 
@@ -27,6 +56,7 @@ Each night's attack chain is modeled on real incidents from October–November 2
 - **Pivoting:** tap any highlighted host, user, IP, credential, vendor or OT device to see every related event and to contain it (isolate, disable, block, revoke, suspend, or lock to local control).
 - **The attack chain:** each attacker step needs certain footholds to still be active. Contain the right ones and every later step never happens. Some steps can be skipped, and the attacker moves on anyway.
 - **Look-alikes:** each night includes traps that look like the real attack but aren't, such as signed PowerShell from SCCM, an on-call SRE's `kubectl exec`, ticketed MSP sessions or a scheduled backup prune.
+- **Hell Week:** no senior-analyst hints, multiple fatal chains, and alerts that are real but shouldn't be "contained" the obvious way.
 - **Scoring:** triage accuracy and speed, compromised items contained, business disruption from containing innocent assets, how early you broke the chain, side incidents, and any hints used. Grades run from S to F, and each debrief walks through the full kill chain and explains every alert.
 
-Progress and best grades are saved in your browser's localStorage.
+Progress, best grades, your rank (Tier 1 up to Hell Month Survivor) and the month total are saved in your browser's localStorage.
