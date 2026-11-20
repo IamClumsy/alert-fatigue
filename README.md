@@ -6,9 +6,44 @@ You're the overnight analyst at Harborline Freight, from 23:00 to 05:00. Alerts 
 
 ## Play
 
-Open `index.html` in any modern browser. It's a single self-contained file: no build step and no dependencies apart from Google Fonts.
+- **In a browser:** open `index.html`. It's a single self-contained file.
+- **Online:** turn on GitHub Pages (**Settings → Pages → Deploy from branch → `main` / root**). The game is then at `https://iamclumsy.github.io/killchain/` and the privacy policy at `https://iamclumsy.github.io/killchain/privacy.html`.
+- **Android:** see below.
 
-To play it online, turn on GitHub Pages for this repo (**Settings → Pages → Deploy from branch → `main` / root**).
+## Android app (Google Play)
+
+The Android app is a [Capacitor 8](https://capacitorjs.com) wrapper around the same `index.html`. It targets Android 16 (API 36), runs fully offline with bundled fonts, and handles the Android back button.
+
+| Path | What it is |
+|---|---|
+| `index.html` | The game (source of truth for web and app) |
+| `scripts/build-web.mjs` | Builds `www/` for the app (swaps Google Fonts for bundled fonts) |
+| `capacitor.config.json` | App id `io.github.iamclumsy.graveyardshift`, name, system bars |
+| `android/` | Native Android project (icons and splash already generated from `assets/`) |
+| `android/keystore/upload.jks.enc` | Upload signing key, AES-256 encrypted |
+| `.github/workflows/android.yml` | Cloud build: signed `.aab` for Play + `-test.apk` to sideload |
+| `store/` | Play listing text, data safety answers, icon, feature graphic, screenshots |
+| `privacy.html` | Privacy policy (required by Play) |
+
+### One-time setup: signing secret
+1. GitHub → this repo → **Settings → Secrets and variables → Actions → New repository secret**
+2. Name: `ANDROID_UPLOAD_KEY_PASSWORD`. Value: the password you were given. **Keep a copy somewhere safe.** You need it for every future update.
+3. **Actions → Android build → Run workflow.**
+
+### Getting a build
+Every push to `main` (and every manual run) builds the app. Open the run under **Actions**, scroll to **Artifacts**, and download the zip:
+- `graveyard-shift-1.0.N.aab`: upload this to Play Console
+- `graveyard-shift-1.0.N-test.apk`: install directly on an Android phone to test
+
+The version code is the run number, so every build can be uploaded as a new version.
+
+### Local development (optional)
+```bash
+npm ci
+npm run sync          # build www/ and copy it into android/
+npx cap open android  # open in Android Studio
+npm run assets        # regenerate icons/splash after changing assets/
+```
 
 ## Probation: your first 90 days
 
@@ -29,34 +64,34 @@ The company and the people are fictional. The attack chains are modeled on real 
 | # | Night | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 1 | **Invoice Season** | Macro phish → PowerShell → persistence → Kerberoasting → PsExec → LSASS → DCSync | The classic ransomware path |
-| 2 | **The Interview** | Fake recruiter coding test → stolen cloud key → `kubectl exec` into prod → fraudulent payouts (+ poisoned CI package) | Binance theft; LiteLLM poisoned release |
-| 3 | **Remote Hands** | MSP remote tool via third-party extension → backup remote tool → dual-control bypass → wire fraud | ScreenConnect partner abuse; Crédit Mutuel Arkéa |
-| 4 | **Cold Chain** | Vendor refrigeration portal → defrost and alarm tampering → OT jump host → hypervisor wipe | French supermarket and blood-service controller attacks; Beget wipe |
-| 5 | **Harbor Lights** | Post-outage chaos → VPN appliance exploit → LDAP bind creds → EDR stopped → GPO ransomware (+ leaked app API key) | Santos Port Authority; exploited VPN appliances; Wyndham hardcoded credential |
+| 2 | **The Interview** | Fake recruiter coding test → stolen cloud key → `kubectl exec` into prod → fraudulent payouts (+ poisoned CI package) | Crypto-exchange heist via fake interviews; poisoned package release |
+| 3 | **Remote Hands** | MSP remote tool via third-party extension → backup remote tool → dual-control bypass → wire fraud | Remote-access platform partner abuse; bank fraud via a service provider |
+| 4 | **Cold Chain** | Vendor refrigeration portal → defrost and alarm tampering → OT jump host → hypervisor wipe | Refrigeration-controller attacks; hosting-provider management-layer wipe |
+| 5 | **Harbor Lights** | Post-outage chaos → VPN appliance exploit → LDAP bind creds → EDR stopped → GPO ransomware (+ leaked app API key) | Port authority outage incident; exploited VPN appliances; hardcoded app credential |
 
 ### Week 2 · Identity Crisis
 | # | Night | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 6 | **Consent** | OAuth consent phishing → mailbox search → hidden rules → CFO-mailbox BEC | Illicit consent grants |
 | 7 | **Certified** | Resume ISO/LNK → template enumeration → ESC1 certificate as domain admin → DCSync | AD CS misconfigurations |
-| 8 | **Help Desk** | Vishing MFA reset → rogue federated IdP → AWS admin key → S3 extortion | Scattered Spider-style social engineering |
+| 8 | **Help Desk** | Vishing MFA reset → rogue federated IdP → AWS admin key → S3 extortion | Help-desk social engineering |
 | 9 | **Middleman** | AiTM phishing → session cookie replay → internal phishing → refund fraud | Adversary-in-the-middle phishing kits |
-| 10 | **Two Weeks' Notice** | Departing DBA → data theft → logic bomb SQL job → sabotage | Insider cases (Coupang, Desjardins) |
+| 10 | **Two Weeks' Notice** | Departing DBA → data theft → logic bomb SQL job → sabotage | Departing-employee insider cases |
 
 ### Week 3 · Iron & Wire
 | # | Night | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 11 | **Edge Case** | Firewall mgmt auth bypass → rogue admin → config theft → RDP rule → ransomware | Firewall auth-bypass campaigns |
-| 12 | **Living off the Land** | Valid account via SOHO router → WMIC → netsh portproxy → ntdsutil → OT prepositioning | Volt Typhoon (CISA advisories) |
+| 12 | **Living off the Land** | Valid account via SOHO router → WMIC → netsh portproxy → ntdsutil → OT prepositioning | State-actor living-off-the-land tradecraft |
 | 13 | **Driver's Seat** | Malvertising fake installer → BYOVD EDR killer → cached admin creds → ransomware in under 3 hours | BYOVD EDR killers |
-| 14 | **Exposed** | Forgotten Jenkins script console → IMDS credential theft → cryptomining → data extortion | SSRF-to-metadata (Capital One pattern) |
-| 15 | **Webshell** | SharePoint ToolShell → spinstall0.aspx → stolen machine keys → farm account → ransomware | CVE-2025-53770 |
+| 14 | **Exposed** | Forgotten Jenkins script console → IMDS credential theft → cryptomining → data extortion | SSRF-to-metadata credential theft |
+| 15 | **Webshell** | SharePoint ToolShell → spinstall0.aspx → stolen machine keys → farm account → ransomware | On-prem SharePoint mass exploitation (CVE-2025-53770) |
 
 ### Week 4 · Hell Week (no hints)
 | # | Night | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 16 | **Double Trouble** | Two fatal intrusions at once: exposed RDP → ransomware, and infostealer → sold creds → data theft | Access brokers + infostealer markets |
-| 17 | **Supply Line** | Signed trojanized vendor update → selective second stage → PAM vault raid → golden tickets | 3CX-style supply chain |
+| 17 | **Supply Line** | Signed trojanized vendor update → selective second stage → PAM vault raid → golden tickets | Trojanized vendor update |
 | 18 | **The Mole** | SOC analyst account takeover → SIEM suppression rule → log forwarding cut → DCSync seen only by EDR | Attacks on security tooling |
 | 19 | **Extortion** | DDoS + fake-proof ransom email as distraction; print spooler exploit → DNS tunnel payroll theft | Triple extortion |
 | 20 | **Kill Chain** | Dormant NAS implant → pass-the-hash → Golden SAML → rogue OAuth app → hypervisor wipe | Long-dwell state actors |
