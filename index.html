@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Kill Chain — Night-Shift SOC Analyst Sim</title>
+<title>Graveyard Shift: SOC — Night-Shift Analyst Sim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2593,7 +2593,7 @@ function renderMenu(){
      ${locked?`<div class="lock">🔒 Finish night ${s.num-1} to unlock</div>`:''}</button>`; };
  app.innerHTML = `<div class="scr menu">
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
-   <h1>KILL<span>CHAIN</span></h1>
+   <h1>GRAVEYARD<span>SHIFT</span></h1>
    <p class="sub">Hell Month: four weeks of night shifts on the SOC desk. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
   <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared · ${total} pts</span></div>
   ${WEEKS.map(w=>{ const ns = SCN.filter(s=>s.week===w.n); const wd = ns.filter(s=>PROG.best[s.id]).length;
@@ -2611,7 +2611,7 @@ function renderBrief(id){
   <button class="primary" data-act="start" data-id="${s.id}">Start shift</button></div>`;
 }
 function renderGame(){
- app.innerHTML = `<header class="top"><div class="brand"><b>KILL CHAIN</b><span>W${SC.week} · Night ${SC.num} · ${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+ app.innerHTML = `<header class="top"><div class="brand"><b>GRAVEYARD SHIFT</b><span>W${SC.week} · Night ${SC.num} · ${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
   <div class="strip" id="strip"></div><main id="view"></main><nav class="tabs" id="tabs"></nav>
   <div id="sheet" class="sheet hidden"></div><div id="toast"></div><div id="dlg"></div>`;
  renderSpeed();

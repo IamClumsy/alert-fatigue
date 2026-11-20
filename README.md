@@ -1,6 +1,6 @@
-# Kill Chain
+# Graveyard Shift: SOC
 
-**A night-shift SOC analyst sim.** Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
+**A night-shift SOC analyst sim.** Store name: *Graveyard Shift: SOC*. The four-week campaign is called *Hell Month*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
 
 You're the overnight analyst at Harborline Freight, from 23:00 to 05:00. Alerts land in real time, and most of them are noise. Somewhere in the queue a real intrusion is moving on a schedule. Find it, contain what it depends on, and don't take down the business by isolating the wrong things.
 
