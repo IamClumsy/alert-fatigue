@@ -758,7 +758,7 @@ const SCN = [
    explain:'False positive. The approved firmware job (CHG-2501): named technician, MFA, right device, right window.'},
   {id:'n4b',t:70,sev:'Medium',src:'Facilities',title:'Door forced open: dock 4 side door',
    desc:'The badge system reports a forced door.',
-   ev:[[70,'Badge',R`door=DOCK4-SIDE status=forced_open`,1],
+   ev:[[70,'Badge',R`door=DOCK4-SIDE controller host=BADGE-CTL-02 status=forced_open`,1],
        [72,'Facilities',R`guard note: pallet jack clipped the side door. s.kim informed, door re-secured, maintenance ticket raised.`]],
    hint:'Physical alerts have physical explanations. Check the facilities notes.',
    explain:'False positive. A pallet jack hit the door, and the supervisor and the guard handled it.'},
@@ -1217,12 +1217,12 @@ const SCN = [
    explain:'False positive as an alert: this is the real p.okoro, on her real phone in Tokyo. But it\u2019s a huge clue. Her MFA was reset by someone else tonight, so she\u2019s locked out while the impostor is in.'},
   {id:'n8c',t:122,sev:'Medium',src:'Cloud',title:'New IAM role created in production',
    desc:'A role was created in the production AWS account.',
-   ev:[[122,'CloudTrail',R`api=iam:CreateRole role=analytics-ro actor=role/terraform-ci ref=CHG-2620`,1]],
+   ev:[[122,'CloudTrail',R`api=iam:CreateRole role=analytics-ro actor=role/terraform-ci src=CI-RUNNER-01 ref=CHG-2620`,1]],
    hint:'Ticket?',
    explain:'False positive. Terraform, as scheduled (CHG-2620).'},
   {id:'n8d',t:181,sev:'Medium',src:'Cloud',title:'Large S3 data transfer',
    desc:'Hundreds of GB copied between buckets.',
-   ev:[[181,'CloudTrail',R`s3 replication job=dr-nightly src=hl-shipments (us-east-1) dst=hl-shipments-dr (us-west-2) bytes=410GB actor=service:s3-replication`,1]],
+   ev:[[181,'CloudTrail',R`s3 replication job=dr-nightly src=hl-shipments (us-east-1) dst=hl-shipments-dr.s3.us-west-2.amazonaws.com bytes=410GB actor=service:s3-replication`,1]],
    hint:'Where is it going, and who is moving it?',
    explain:'False positive. It\u2019s the nightly DR replication into your own bucket, run by the S3 service.'}
  ],
@@ -1507,12 +1507,12 @@ const SCN = [
    explain:'False positive. It\u2019s scoped to one partner IP and one port on a DMZ server, by a named admin with a ticket.'},
   {id:'n11c',t:120,sev:'Low',src:'IPS',title:'Port scan from the internet',
    desc:'An external host scanned 1,000 ports on the public range.',
-   ev:[[120,'IPS',R`scan src=162.142.125.0/24 (internet survey scanner) ports=1000 action=blocked`,1]],
+   ev:[[120,'IPS',R`scan src=162.142.125.18 (+254 more in /24, internet survey scanner) ports=1000 action=blocked`,1]],
    hint:'Background radiation.',
    explain:'False positive. It\u2019s an internet survey scanner, and it was blocked.'},
   {id:'n11d',t:241,sev:'Medium',src:'Firewall',title:'Firewall HA failover',
    desc:'The firewall pair switched active members.',
-   ev:[[241,'FW-01',R`ha event: primary → secondary (manual) ref=CHG-2705, back to primary 03:08`,1]],
+   ev:[[241,'FW-01',R`ha event host=FW-01: primary → secondary (manual) ref=CHG-2705, back to primary 03:08`,1]],
    hint:'Ticket?',
    explain:'False positive. The scheduled failover test.'}
  ],
@@ -1693,7 +1693,7 @@ const SCN = [
    explain:'False positive. A current, validly signed HP print driver deployed by SCCM.'},
   {id:'n13b',t:72,sev:'Medium',src:'EDR',title:'EDR sensor restarted',
    desc:'The EDR service stopped and started on several hosts.',
-   ev:[[72,'EDR',R`sensor_restart hosts=38 reason=upgrade 7.17→7.18 ref=CHG-2720 downtime=40s`,1]],
+   ev:[[72,'EDR',R`sensor_restart console host=EDR-MGR-01 hosts=38 reason=upgrade 7.17→7.18 ref=CHG-2720 downtime=40s`,1]],
    hint:'Compare it with what happened on WS-WH-08.',
    explain:'False positive. The scheduled upgrade, with 40 seconds of downtime and a clean return. Compare it with processes being killed by a driver.'},
   {id:'n13c',t:112,sev:'Low',src:'EDR',title:'Archive tool installed',
@@ -1780,7 +1780,7 @@ const SCN = [
  noise:[
   {id:'n14a',t:24,sev:'Medium',src:'Cloud',title:'Public S3 bucket detected',
    desc:'A bucket allows anonymous read.',
-   ev:[[24,'CSPM',R`bucket=hl-www-assets public_read=true contents=images,css,js tag=website`,1]],
+   ev:[[24,'CSPM',R`bucket=hl-www-assets url=hl-www-assets.s3.amazonaws.com public_read=true contents=images,css,js tag=website`,1]],
    hint:'What\u2019s in it?',
    explain:'False positive. The public assets for the marketing website. Public by design.'},
   {id:'n14b',t:66,sev:'Medium',src:'Cloud',title:'GPU instance launched',
@@ -1790,12 +1790,12 @@ const SCN = [
    explain:'False positive. The approved training job. Compare it with tonight\u2019s other GPU launch.'},
   {id:'n14c',t:118,sev:'Low',src:'Cloud',title:'Instance metadata service accessed',
    desc:'Many IMDS requests from application instances.',
-   ev:[[118,'VPC',R`imds requests=2,400 sources=app-* version=IMDSv2 (token)`,1]],
+   ev:[[118,'VPC',R`imds requests=2,400 host=APP-API-01 (+11 app hosts) version=IMDSv2 (token)`,1]],
    hint:'IMDSv2 from app instances is normal.',
    explain:'False positive. Normal SDK credential refreshes over IMDSv2.'},
   {id:'n14d',t:206,sev:'Low',src:'Cloud',title:'IAM access key created',
    desc:'A new access key was created.',
-   ev:[[206,'CloudTrail',R`CreateAccessKey user=terraform-ci actor=role/terraform-admin ref=CHG-2731 (scheduled key rotation)`,1]],
+   ev:[[206,'CloudTrail',R`CreateAccessKey user=terraform-ci actor=role/terraform-admin src=CI-RUNNER-01 ref=CHG-2731 (scheduled key rotation)`,1]],
    hint:'Ticket?',
    explain:'False positive. A scheduled rotation.'}
  ],
@@ -1880,7 +1880,7 @@ const SCN = [
    explain:'False positive. Normal dynamic compilation after the CU install.'},
   {id:'n15c',t:136,sev:'Low',src:'WAF',title:'Thousands of 404s from a scanner',
    desc:'A host requested 5,000 non-existent paths.',
-   ev:[[136,'WAF',R`src=45.79.0.0/16 (scanner) requests=5,000 status=404 action=rate-limited`,1]],
+   ev:[[136,'WAF',R`src=45.79.12.201 (scanner) requests=5,000 status=404 action=rate-limited`,1]],
    hint:'Noise.',
    explain:'False positive. A vulnerability scanner sweep, rate-limited.'},
   {id:'n15d',t:196,sev:'Low',src:'Identity',title:'Farm account logon to SP-01',
@@ -2099,7 +2099,7 @@ const SCN = [
    explain:'False positive. A new subdomain of the vendor\u2019s own domain. Compare it with fleetlink-cdn-update.com, which isn\u2019t FleetLink\u2019s at all.'},
   {id:'n17d',t:226,sev:'Low',src:'Identity',title:'Admin password changed',
    desc:'A domain admin password was changed.',
-   ev:[[226,'PAM',R`rotation account=sa@SQL-01 by=PAM after checkout (policy)`,1]],
+   ev:[[226,'PAM',R`rotation account=sa host=SQL-01 by=PAM after checkout (policy)`,1]],
    hint:'',
    explain:'False positive. PAM rotating the password automatically after l.fong\u2019s checkout.'}
  ],
@@ -2274,7 +2274,7 @@ const SCN = [
    explain:'Real attack (malicious email), but the "proof" is the 2023 vendor leak. Not new, and not from you. Classic pressure. The real theft is somewhere else.'},
   {id:'n19c',t:110,sev:'Medium',src:'Web',title:'Portal login failures spiking',
    desc:'Failed logins tripled on the portal.',
-   ev:[[110,'Web',R`portal login failures=3x baseline cause="CDN challenge pages breaking the mobile app" (known side effect of mitigation)`,1]],
+   ev:[[110,'Web',R`host=PORTAL-WEB login failures=3x baseline cause="CDN challenge pages breaking the mobile app" (known side effect of mitigation)`,1]],
    hint:'',explain:'False positive. A side effect of the DDoS mitigation challenge pages.'},
   {id:'n19d',t:204,sev:'Low',src:'Print',title:'Very large print job',
    desc:'A 900-page job was sent to the print server.',
@@ -2364,7 +2364,7 @@ const SCN = [
    hint:'',explain:'False positive. The patch-cycle reboot.'},
   {id:'n20d',t:268,sev:'Low',src:'Cloud',title:'Conditional access report-only hit',
    desc:'A report-only policy would have blocked a sign-in.',
-   ev:[[268,'Entra ID',R`CA report-only policy="Block legacy auth" would_block user=scanner@harborline.com app=SMTP (known MFP)`,1]],
+   ev:[[268,'Entra ID',R`CA report-only policy="Block legacy auth" would_block user=svc_scanmfp host=MFP-2F app=SMTP (known multifunction printer)`,1]],
    hint:'',explain:'False positive. A multifunction printer using SMTP auth.'}
  ],
  chains:[
@@ -2427,45 +2427,53 @@ const SCN = [
 ];
 
 /* ============================== ENGINE ============================== */
-/* Day-shift carryover: 0–3 benign alerts at random times early in the shift */
+/* Carryover: 0–3 benign alerts at random times early in the shift (not labeled, so they can't be spotted by title) */
 const CARRYOVER = [
- {title:'Password spray blocked at the perimeter',sev:'Medium',src:'VPN',
-  text:R`spray attempts=1,240 usernames=380 src=multiple (botnet) successes=0 action=blocked geo-policy=deny-high-risk`,
+ {title:'Password spray blocked at the perimeter',desc:'Hundreds of usernames tried against the VPN from many sources.',sev:'Medium',src:'VPN',
+  text:R`spray attempts=1,240 usernames=380 src=80.66.88.207 (+1,100 botnet IPs) successes=0 action=blocked geo-policy=deny-high-risk`,
   hint:'Did anything get in?',explain:'False positive (handled). Constant background spraying, blocked by policy, with zero successes. Note it and move on.'},
- {title:'Antivirus detection: EICAR test file',sev:'Medium',src:'EDR',
+ {title:'Antivirus detection: EICAR test file',desc:'Antivirus flagged and quarantined a file on an IT workstation.',sev:'Medium',src:'EDR',
   text:R`detect host=WS-IT-02 user=helpdesk.test file=C:\Temp\eicar.com signature=EICAR-Test-File action=quarantined note="AV validation script, day shift"`,
   hint:'Look up what EICAR is.',explain:'False positive. EICAR is a harmless industry test string used to check that antivirus works. The day shift was validating a new image.'},
- {title:'Account locked out after failed logins',sev:'Low',src:'Identity',
+ {title:'Account locked out after failed logins',desc:'A user account locked after repeated failed authentications.',sev:'Low',src:'Identity',
   text:R`lockout user=k.park failures=5 src=her assigned laptop note="password changed 21:40; phone mail app still using old password"`,
   hint:'Where are the failures coming from?',explain:'False positive. Her own phone was still using the old password after a change. Classic.'},
- {title:'Connection to a newly registered domain',sev:'Medium',src:'Proxy',
+ {title:'Connection to a newly registered domain',desc:'Traffic to a domain first seen three days ago.',sev:'Medium',src:'Proxy',
   text:R`dst=events.harborline-careers.com first_seen=3d whois_org="Harborline Freight" registrar=corporate-registrar requested_by=marketing (careers microsite launch)`,
   hint:'Who registered it?',explain:'False positive. A new domain, but registered by Harborline itself for a marketing microsite. New does not mean malicious.'},
- {title:'PowerShell downloaded a file from the internet',sev:'Medium',src:'EDR',
+ {title:'PowerShell downloaded a file from the internet',desc:'PowerShell wrote a file downloaded from an external site.',sev:'Medium',src:'EDR',
   text:R`host=APP-07 parent=svchost.exe (Task Scheduler) task=\IT\UpdateCertBundle script=signed "Harborline IT" cmd="Invoke-WebRequest https://curl.se/ca/cacert.pem -OutFile C:\certs\cacert.pem"`,
   hint:'Parent, signer, and what was downloaded.',explain:'False positive. A signed IT scheduled task refreshing a public CA certificate bundle.'},
- {title:'User reported a phishing email',sev:'Low',src:'Email',
-  text:R`report from=staff subject="Your package could not be delivered" verdict=phish status=auto-quarantined for 214 recipients clicks=0`,
+ {title:'User reported a phishing email',desc:'A user forwarded a suspicious email to the security mailbox.',sev:'Low',src:'Email',
+  text:R`report user=m.lopez subject="Your package could not be delivered" verdict=phish status=auto-quarantined for 214 recipients clicks=0`,
   hint:'Any clicks?',explain:'False positive as an incident. The phish was already quarantined everywhere, and nobody clicked. A thank-you to the reporter is all it needs.'},
- {title:'Rare tool used: certutil -urlcache',sev:'Medium',src:'EDR',
+ {title:'Rare tool used: certutil -urlcache',desc:'certutil, a tool often abused for downloads, fetched a remote file.',sev:'Medium',src:'EDR',
   text:R`host=APP-03 user=SYSTEM cmd="certutil -urlcache -f http://pki.harborline.local/crl/HarborlineIssuing.crl" parent=PKI-refresh task`,
   hint:'Where is it downloading from?',explain:'False positive. certutil is abused by attackers, but here it\u2019s fetching your own internal certificate revocation list.'},
- {title:'Spike in DNS queries from one host',sev:'Low',src:'DNS',
+ {title:'Spike in DNS queries from one host',desc:'One host\u2019s DNS query volume jumped sharply.',sev:'Low',src:'DNS',
   text:R`src=DNS-01 (internal resolver) queries=48,000/10m cause="forwarding for all clients after DNS-02 reboot (day shift)"`,
   hint:'What is DNS-01?',explain:'False positive. It\u2019s the internal resolver doing the work of two after its partner rebooted.'},
- {title:'New USB device connected',sev:'Low',src:'EDR',
+ {title:'New USB device connected',desc:'A USB device was plugged into a workstation.',sev:'Low',src:'EDR',
   text:R`usb host=WS-RECV-02 device="Logitech USB Receiver" class=HID (keyboard/mouse) storage=no`,
   hint:'What class of device?',explain:'False positive. A wireless keyboard and mouse receiver, not storage.'},
- {title:'Admin sign-in outside business hours',sev:'Medium',src:'Identity',
+ {title:'Admin sign-in outside business hours',desc:'A privileged account signed in late in the evening.',sev:'Medium',src:'Identity',
   text:R`signin user=adm.ellis app=Azure Portal device=PAW-01 (compliant) mfa=fido2 note="day-shift admin finishing a change, signed out 22:58"`,
   hint:'Device, MFA method and timing.',explain:'False positive. A privileged admin on a privileged workstation with a hardware key, wrapping up just before your shift.'}
 ];
+// SIEM context line: attached at random to real AND benign alerts alike (like real SIEM enrichment)
+const PEER_IPS = ['52.96.88.18','20.190.151.7','104.18.32.47','142.250.65.78','151.101.1.140','13.107.42.14','34.117.59.81','172.67.141.20','23.215.0.136','185.199.108.153'];
+function siemLine(def,t){
+ if (Math.random()>=0.5) return null;
+ const tier = ['tier-1 (critical)','tier-2','tier-3'][Math.floor(Math.random()*3)], sim = [0,0,1,2,3,7,12,31][Math.floor(Math.random()*8)];
+ const peer = Math.random()<0.45 ? ` peer=${PEER_IPS[Math.floor(Math.random()*PEER_IPS.length)]}` : '';
+ return {t:t+0.05, src:'SIEM', text:`rule="${def.title}" asset=${tier} similar_alerts_30d=${sim}${peer}`};
+}
 function pickCarryover(){
  const pool = CARRYOVER.slice(), out = [], r = Math.random();
  const n = r<0.15?0:r<0.45?1:r<0.8?2:3;   // 0–3 leftovers, so the attack's position in the queue varies
  for (let i=0;i<n;i++){ const k = Math.floor(Math.random()*pool.length); const c = pool.splice(k,1)[0];
   const t = 1+Math.random()*24;
-  out.push({id:'co'+i,t:Math.round(t*10)/10,sev:c.sev,src:c.src,title:'Day-shift carryover: '+c.title,desc:'Left in the queue by the day shift, still open.',ev:[[t,c.src,c.text,1]],hint:c.hint,explain:c.explain}); }
+  out.push({id:'co'+i,t:Math.round(t*10)/10,sev:c.sev,src:c.src,title:c.title,desc:c.desc,ev:[[t,c.src,c.text,1]],hint:c.hint,explain:c.explain}); }
  return out;
 }
 
@@ -2625,8 +2633,32 @@ function buildEnts(sc){
  ENTS = {}; LAB = {};
  for (const id in sc.ents){ const [info,cost] = sc.ents[id]; const i = id.indexOf(':'); const label = id.slice(i+1); ENTS[id] = {id,kind:id.slice(0,i),label,info,cost}; LAB[label] = id; }
  for (const a in sc.alias) LAB[a] = sc.alias[a];
+ autoEnts([...sc.bg.map(b=>b[2]), ...sc.noise.flatMap(n=>n.ev.map(e=>e[2])), ...sc.chains.flatMap(c=>c.steps.flatMap(st=>st.ev.map(e=>e[2]))), ...CARRYOVER.map(c=>c.text), ...PEER_IPS.map(ip=>'peer='+ip)]);
  const keys = Object.keys(LAB).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  ENTRE = new RegExp('(?<![\\w.\\-])('+keys.join('|')+')(?![\\w\\-])','g');
+}
+// Every host, account, IP and domain that appears in a key=value log field becomes tappable,
+// so clickable entities are not a tell that only attacker infrastructure is "interesting".
+const USER_KEYS = new Set(['user','account','subject','tech','member','target','requester','actor','by','login','initiator','created_by','approved_by','caller']);
+const HOST_KEYS = new Set(['host','client','source','src','dst','target','hosts','peer','url']);
+const AUTO_STOP = new Set(['system','SYSTEM','root','admin','staff','anonymous','you','scheduler','PAM','it-admin','various','multiple','unknown','none','policy','wan-session','svc-payout','home','Sales','external-account','unknown-session','service:s3-replication']);
+const TLD = /\.(com|net|org|io|dev|cloud|me|de|local|co|uk|us|nz|eu|app)$/i;
+function autoEnts(texts){
+ const re = /\b([a-z_]+)=("?)([^\s",;()]+)/g;
+ for (const t of texts) for (const m of t.matchAll(re)){
+  const key = m[1]; if (!USER_KEYS.has(key) && !HOST_KEYS.has(key)) continue;
+  let v = m[3].replace(/^(HARBORLINE|REDLINE)\\/,'').replace(/:\d+$/,'').replace(/[.]+$/,'');
+  if (v.length<4 || AUTO_STOP.has(v) || LAB[v] || /[\/*\\@]/.test(v) || /^https?:/.test(v)) continue;
+  let kind = null, info = '', cost = 0;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(v)){ const internal = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
+   kind = 'ip'; info = internal ? 'Internal address · not in tonight’s asset notes' : 'External address · no reputation data'; cost = internal ? 40 : 20; }
+  else if (USER_KEYS.has(key) && /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$|^[a-z]+_[a-z0-9_]+$/.test(v) && !TLD.test(v)){ kind = 'user'; info = 'Account seen in logs'; cost = 40; }
+  else if (/^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$/.test(v)){ kind = 'host'; info = 'Host seen in logs · not in tonight’s asset notes'; cost = 60; }
+  else if (HOST_KEYS.has(key) && /[a-z]/i.test(v) && TLD.test(v)){ kind = 'domain'; info = 'Domain seen in logs'; cost = 20; }
+  if (!kind) continue;
+  const id = kind+':'+v; if (ENTS[id]) continue;
+  ENTS[id] = {id,kind,label:v,info,cost,auto:true}; LAB[v] = id;
+ }
 }
 const extract = text => [...new Set([...text.matchAll(ENTRE)].map(m=>LAB[m[1]]))];
 const TIX_RE = /\b(?:CHG|REQ|INC|SEC-AW|SEC|MSP|PRB|HR|DS|LGL|SOC|EXC|FIN|DATA|AUD|NET|SW-CAT)-\d+\b/g;
@@ -2673,7 +2705,7 @@ function refresh(force){
 }
 
 function process(){
- for (const n of S.noise){ if (!S.noiseFired.has(n.id) && n.t <= S.now){ S.noiseFired.add(n.id); addAlert(n,n.truth||'fp',n.t,S.noiseEv[n.id].filter(e=>e.trig)); } }
+ for (const n of S.noise){ if (!S.noiseFired.has(n.id) && n.t <= S.now){ S.noiseFired.add(n.id); addAlert(n,n.truth||'fp',n.t,S.noiseEv[n.id].filter(e=>e.trig || (!e.ticket && e.t<=n.t))); } }
  for (const ch of S.chains){
   while (!ch.stopped && ch.ptr < ch.def.steps.length){
    const st = ch.def.steps[ch.ptr], due = st.t + ch.delay;
@@ -2687,11 +2719,21 @@ function process(){
   }
  }
 }
+const LV = ['Low','Medium','High','Critical'];
+function rollSev(def,truth){
+ // Detection-rule severity is noisy in real SOCs: benign alerts sometimes scream, real ones sometimes whisper.
+ const i = LV.indexOf(def.sev), r = Math.random();
+ if (truth==='fp') return r<0.15 ? LV[Math.min(3,i+2)] : r<0.5 ? LV[Math.min(3,i+1)] : def.sev;
+ if (def.fatal) return def.sev;
+ return r<0.35 ? LV[Math.max(0,i-1)] : def.sev;
+}
 function addAlert(def,truth,t,ev){
- S.alerts.push({id:def.id,def,truth,arrived:t,status:'open',verdict:null,closedAt:null,firstClosedAt:null,ev,hinted:false,seen:false});
+ const sev = rollSev(def,truth);
+ const ctx = siemLine(def,t); if (ctx) ev = ev.concat([pushEv(ctx.t,ctx.src,ctx.text,true,'siem')]);
+ S.alerts.push({id:def.id,def,sev,truth,arrived:t,status:'open',verdict:null,closedAt:null,firstClosedAt:null,ev,hinted:false,seen:false});
  S.ver++;
- toast(def.sev+' · '+def.title, def.sev);
- try { if (navigator.vibrate) navigator.vibrate(def.sev==='Critical'?[60,40,60]:25); } catch(e){}
+ toast(sev+' · '+def.title, sev);
+ try { if (navigator.vibrate) navigator.vibrate(sev==='Critical'?[60,40,60]:25); } catch(e){}
 }
 function toggleContain(id){
  const e = ENTS[id], k = KIND[e.kind];
@@ -2826,7 +2868,7 @@ function renderView(){
 }
 function queueHTML(){
  if (!S.alerts.length) return `<div class="empty"><div class="pulse"></div><p>Quiet so far. Alerts will land here.</p><p class="mu">Use the time to read the change calendar in Logs.</p></div>`;
- const open = S.alerts.filter(a=>a.status==='open').sort((a,b)=>SEV[a.def.sev]-SEV[b.def.sev]||a.arrived-b.arrived);
+ const open = S.alerts.filter(a=>a.status==='open').sort((a,b)=>SEV[a.sev]-SEV[b.sev]||a.arrived-b.arrived);
  const closed = S.alerts.filter(a=>a.status!=='open').sort((a,b)=>b.closedAt-a.closedAt);
  return (open.length ? `<h5 class="sec">Open · ${open.length}</h5>`+open.map(cardHTML).join('') : `<div class="allclear">Queue clear. Keep an eye on the logs. Evidence keeps arriving.</div>`)
   + (closed.length ? `<h5 class="sec">Closed · ${closed.length}</h5>`+closed.map(cardHTML).join('') : '');
@@ -2834,7 +2876,7 @@ function queueHTML(){
 function cardHTML(a){
  const age = Math.floor(S.now - a.arrived), late = a.status==='open' && age >= SLA && !S.over;
  const tag = a.status==='open' ? `<span class="age ${late?'late':''}">${age}m</span>` : `<span class="vd ${a.verdict}">${a.verdict==='mal'?'Malicious':'Benign'}</span>`;
- return `<button class="acard sev-${a.def.sev} ${a.status}" data-alert="${a.id}"><div class="bar"></div><div class="cb"><div class="ct">${esc(a.def.title)}</div><div class="cm"><span class="sv">${a.def.sev}</span> · ${esc(a.def.src)} · ${clock(a.arrived)}</div></div>${tag}${!a.seen&&a.status==='open'?'<span class="new"></span>':''}</button>`;
+ return `<button class="acard sev-${a.sev} ${a.status}" data-alert="${a.id}"><div class="bar"></div><div class="cb"><div class="ct">${esc(a.def.title)}</div><div class="cm"><span class="sv">${a.sev}</span> · ${esc(a.def.src)} · ${clock(a.arrived)}</div></div>${tag}${!a.seen&&a.status==='open'?'<span class="new"></span>':''}</button>`;
 }
 function renderLogRes(){
  const r = $('#logres'); if (!r) return;
@@ -2889,7 +2931,7 @@ function alertBody(id){
  const a = S.alerts.find(x=>x.id===id); if (!a) return '';
  if (!a.seen){ a.seen = true; }
  const d = a.def, ev = a.ev.filter(e=>e.t<=S.now), ents = [...new Set(ev.flatMap(e=>e.ents))];
- let h = `<span class="sevtag sev-${d.sev}">${d.sev}</span><h2>${esc(d.title)}</h2>
+ let h = `<span class="sevtag sev-${a.sev}">${a.sev}</span><h2>${esc(d.title)}</h2>
   <div class="meta">${esc(d.src)} · fired ${clock(a.arrived)} · ${a.status==='open'?`open ${Math.floor(S.now-a.arrived)}m`:'closed '+clock(a.closedAt)}</div>
   <p class="desc">${esc(d.desc)}</p><h4>Evidence</h4>${ev.map(evHTML).join('')}
   <h4>Entities <small>tap to pivot and contain</small></h4><div class="chips">${ents.map(chip).join('')}</div>`;
