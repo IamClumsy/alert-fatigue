@@ -685,7 +685,7 @@ const SCN = [
      ev:[[0,'TreasuryNet',R`payee_create name="Marlin Freight Services GmbH" iban=DE44 5001 0517 5407 3249 31 by=c.mendes src=10.20.6.12`,1],
          [3.5,'TreasuryNet',R`payee_approve name="Marlin Freight Services GmbH" by=a.lund src=10.20.6.12`,1]],
      hint:'Check the treasury policy in the logs.',
-     explain:'Real attack. It breaks the two-workstation rule, it\u2019s a brand-new beneficiary and it happened at 01:30. The wire comes next. Disable a.lund now if you haven\u2019t.'},
+     explain:'Real attack. It breaks the two-workstation rule, it\u2019s a brand-new beneficiary and it happened in the middle of the night. The wire comes next. Disable a.lund now if you haven\u2019t.'},
     {id:'n3c5',t:205,stage:'Theft (wire released)',sev:'Critical',src:'TreasuryNet',title:'Wire released: €2.8M to a new payee',fatal:true,
      desc:'A wire to the new payee was approved and released immediately.',
      req:['host:WS-FIN-02','user:a.lund'],adds:[],
@@ -1418,7 +1418,7 @@ const SCN = [
    explain:'False positive. The real nightly IndexMaint, unchanged since 2021.'}
  ],
  chains:[
-  {name:'Main incident: departing DBA → theft → sabotage', main:true,
+  {name:'Main incident: departing DBA → theft → sabotage', main:true, nojitter:true,
    steps:[
     {id:'n10c1',t:22,stage:'Unusual access',sev:'Medium',src:'Database',title:'Watchlisted DBA dumped commercial tables he doesn\u2019t normally touch',
      desc:'SELECT * on pricing and contract tables, 2.1M rows, outside any ticket.',
@@ -1934,7 +1934,7 @@ const SCN = [
      ev:[[0,'EDR',R`ransomware hosts=58 deployed via service on DC-01 by svc_spfarm`,1]],
      hint:'Too late.',
      explain:'The patch went in. The keys never got rotated.',
-     lose:'The patch went in at midnight, but the machine keys were never rotated. Forged requests ran as the farm account, and by 03:08 ransomware was everywhere.'}
+     lose:'The patch went in at midnight, but the machine keys were never rotated. Forged requests ran as the farm account, and by morning ransomware was everywhere.'}
    ]}
  ]
 },
@@ -2427,6 +2427,48 @@ const SCN = [
 ];
 
 /* ============================== ENGINE ============================== */
+/* Day-shift carryover: 0–3 benign alerts at random times early in the shift */
+const CARRYOVER = [
+ {title:'Password spray blocked at the perimeter',sev:'Medium',src:'VPN',
+  text:R`spray attempts=1,240 usernames=380 src=multiple (botnet) successes=0 action=blocked geo-policy=deny-high-risk`,
+  hint:'Did anything get in?',explain:'False positive (handled). Constant background spraying, blocked by policy, with zero successes. Note it and move on.'},
+ {title:'Antivirus detection: EICAR test file',sev:'Medium',src:'EDR',
+  text:R`detect host=WS-IT-02 user=helpdesk.test file=C:\Temp\eicar.com signature=EICAR-Test-File action=quarantined note="AV validation script, day shift"`,
+  hint:'Look up what EICAR is.',explain:'False positive. EICAR is a harmless industry test string used to check that antivirus works. The day shift was validating a new image.'},
+ {title:'Account locked out after failed logins',sev:'Low',src:'Identity',
+  text:R`lockout user=k.park failures=5 src=her assigned laptop note="password changed 21:40; phone mail app still using old password"`,
+  hint:'Where are the failures coming from?',explain:'False positive. Her own phone was still using the old password after a change. Classic.'},
+ {title:'Connection to a newly registered domain',sev:'Medium',src:'Proxy',
+  text:R`dst=events.harborline-careers.com first_seen=3d whois_org="Harborline Freight" registrar=corporate-registrar requested_by=marketing (careers microsite launch)`,
+  hint:'Who registered it?',explain:'False positive. A new domain, but registered by Harborline itself for a marketing microsite. New does not mean malicious.'},
+ {title:'PowerShell downloaded a file from the internet',sev:'Medium',src:'EDR',
+  text:R`host=APP-07 parent=svchost.exe (Task Scheduler) task=\IT\UpdateCertBundle script=signed "Harborline IT" cmd="Invoke-WebRequest https://curl.se/ca/cacert.pem -OutFile C:\certs\cacert.pem"`,
+  hint:'Parent, signer, and what was downloaded.',explain:'False positive. A signed IT scheduled task refreshing a public CA certificate bundle.'},
+ {title:'User reported a phishing email',sev:'Low',src:'Email',
+  text:R`report from=staff subject="Your package could not be delivered" verdict=phish status=auto-quarantined for 214 recipients clicks=0`,
+  hint:'Any clicks?',explain:'False positive as an incident. The phish was already quarantined everywhere, and nobody clicked. A thank-you to the reporter is all it needs.'},
+ {title:'Rare tool used: certutil -urlcache',sev:'Medium',src:'EDR',
+  text:R`host=APP-03 user=SYSTEM cmd="certutil -urlcache -f http://pki.harborline.local/crl/HarborlineIssuing.crl" parent=PKI-refresh task`,
+  hint:'Where is it downloading from?',explain:'False positive. certutil is abused by attackers, but here it\u2019s fetching your own internal certificate revocation list.'},
+ {title:'Spike in DNS queries from one host',sev:'Low',src:'DNS',
+  text:R`src=DNS-01 (internal resolver) queries=48,000/10m cause="forwarding for all clients after DNS-02 reboot (day shift)"`,
+  hint:'What is DNS-01?',explain:'False positive. It\u2019s the internal resolver doing the work of two after its partner rebooted.'},
+ {title:'New USB device connected',sev:'Low',src:'EDR',
+  text:R`usb host=WS-RECV-02 device="Logitech USB Receiver" class=HID (keyboard/mouse) storage=no`,
+  hint:'What class of device?',explain:'False positive. A wireless keyboard and mouse receiver, not storage.'},
+ {title:'Admin sign-in outside business hours',sev:'Medium',src:'Identity',
+  text:R`signin user=adm.ellis app=Azure Portal device=PAW-01 (compliant) mfa=fido2 note="day-shift admin finishing a change, signed out 22:58"`,
+  hint:'Device, MFA method and timing.',explain:'False positive. A privileged admin on a privileged workstation with a hardware key, wrapping up just before your shift.'}
+];
+function pickCarryover(){
+ const pool = CARRYOVER.slice(), out = [], r = Math.random();
+ const n = r<0.15?0:r<0.45?1:r<0.8?2:3;   // 0–3 leftovers, so the attack's position in the queue varies
+ for (let i=0;i<n;i++){ const k = Math.floor(Math.random()*pool.length); const c = pool.splice(k,1)[0];
+  const t = 1+Math.random()*24;
+  out.push({id:'co'+i,t:Math.round(t*10)/10,sev:c.sev,src:c.src,title:'Day-shift carryover: '+c.title,desc:'Left in the queue by the day shift, still open.',ev:[[t,c.src,c.text,1]],hint:c.hint,explain:c.explain}); }
+ return out;
+}
+
 
 const KIND = {
  host:{name:'Host',pl:'Hosts',on:'Online',off:'Isolated',act:'Isolate host',undo:'Release isolation',verb:'isolate'},
@@ -2601,10 +2643,11 @@ function startGame(id,mode){
  MODE = mode||'practice';
  SC = SCN.find(x=>x.id===id); buildEnts(SC);
  S = {now:0,speed:1,over:false,endReason:null,alerts:[],events:[],footholds:new Set(),contained:new Map(),everContained:new Set(),
-      chains:SC.chains.map(c=>({def:c,ptr:0,delay:0,stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
+      chains:SC.chains.map(c=>({def:c,ptr:0,delay:c.nojitter?0:Math.floor(Math.random()*16),stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
       noiseFired:new Set(),noiseEv:{},tab:'queue',stack:[],search:'',hints:0,armed:null,ver:0,lastBig:'',lastMin:-1,tixSeen:0,breach:null,result:null};
  SC.bg.forEach(b=>pushEv(b[0],b[1],b[2],false,'bg'));
- SC.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3],'noise')); });
+ S.noise = pickCarryover().concat(SC.noise);
+ S.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3],'noise')); });
  renderGame(); process(); refresh(true); startLoop();
 }
 function pushEv(t,src,text,trig,origin){ const e = {t,src,text,trig:!!trig,ents:extract(text),seq:S.events.length,ids:[...new Set(text.match(TIX_RE)||[])]}; e.ticket = isTicket(src,origin); S.events.push(e); return e; }
@@ -2630,7 +2673,7 @@ function refresh(force){
 }
 
 function process(){
- for (const n of SC.noise){ if (!S.noiseFired.has(n.id) && n.t <= S.now){ S.noiseFired.add(n.id); addAlert(n,n.truth||'fp',n.t,S.noiseEv[n.id].filter(e=>e.trig)); } }
+ for (const n of S.noise){ if (!S.noiseFired.has(n.id) && n.t <= S.now){ S.noiseFired.add(n.id); addAlert(n,n.truth||'fp',n.t,S.noiseEv[n.id].filter(e=>e.trig)); } }
  for (const ch of S.chains){
   while (!ch.stopped && ch.ptr < ch.def.steps.length){
    const st = ch.def.steps[ch.ptr], due = st.t + ch.delay;
@@ -2719,7 +2762,7 @@ function computeScore(){
   else if (ch.fired.length) add(`${ch.def.name.replace('Side incident: ','Side incident still running: ')}`, -150);
  }
  const ms = SC.chains.find(c=>c.main);
- let par = 120*(ms.steps.length-1) + 100*ms.steps[0].adds.length + 130 + 80*SC.noise.length;
+ let par = 120*(ms.steps.length-1) + 100*ms.steps[0].adds.length + 130 + 80*S.noise.length;
  for (const c of SC.chains.filter(c=>!c.main)){ par += c.steps[0].req.length ? 150*c.steps.length : 150*(c.steps.length-1) + 130 + 100*c.steps[0].adds.length; }
  const pct = Math.max(0, Math.min(100, Math.round(100*total/par)));
  let grade = pct>=90?'S':pct>=75?'A':pct>=60?'B':pct>=45?'C':pct>=25?'D':'F';
