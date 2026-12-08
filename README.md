@@ -1,6 +1,6 @@
 # Graveyard Shift: SOC
 
-**A night-shift SOC analyst sim.** Store name: *Graveyard Shift: SOC*. The four-week campaign is called *Hell Month*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
+**A night-shift SOC analyst sim.** Store name: *Graveyard Shift: SOC*. 40 nights so far: Month 1 is *Hell Month*, Month 2 is *The Merger*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
 
 You're the overnight analyst at Harborline Freight, from 23:00 to 05:00. Alerts land in real time, and most of them are noise. Somewhere in the queue a real intrusion is moving on a schedule. Find it, contain what it depends on, and don't take down the business by isolating the wrong things.
 
@@ -100,13 +100,53 @@ The company and the people are fictional. The attack chains are modeled on real 
 | 19 | **Extortion** | DDoS + fake-proof ransom email as distraction; print spooler exploit → DNS tunnel payroll theft | Triple extortion |
 | 20 | **Kill Chain** | Dormant NAS implant → pass-the-hash → Golden SAML → rogue OAuth app → hypervisor wipe | Long-dwell state actors |
 
+## Month 2 (The Merger): 4 weeks, 20 nights
+
+Harborline acquires Bayline Logistics. Unlocks after the day-30 review and ends with the day-60 review.
+
+### Week 5 · Merger
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 21 | **Day One** | Dormant implant in the acquired company → across the new forest trust → Harborline admin → domain | M&A integration risk |
+| 22 | **Shadow Tenant** | Guest account without MFA → Teams/SharePoint discovery → internal phishing → CRM theft | Cross-tenant access during mergers |
+| 23 | **Legacy VPN** | Password spray on an inherited SSL VPN → dispatch → backups destroyed → ransomware | Legacy VPNs without MFA |
+| 24 | **Delegation** | Trojanized contractor tool → unconstrained delegation + printer-bug coercion → DC ticket → domain | Kerberos delegation abuse |
+| 25 | **Data Room** | AiTM on an executive assistant → anonymous deal-room links → leak → extortion | M&A document leaks |
+
+### Week 6 · Cloud Native
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 26 | **Pipeline** | `pull_request_target` injection → deploy key → cloud → payment-page skimmer | CI/CD workflow injection |
+| 27 | **Container Escape** | Exposed kubelet → privileged pod → node escape → cloud role → secrets | Kubernetes misconfiguration |
+| 28 | **Token Spill** | Cloud key in a public repo → bots in minutes → mining → data theft | Leaked-key bot abuse |
+| 29 | **Connected App** | Stolen SaaS connected-app token → CRM bulk export → secrets mined → cloud | 2025 SaaS connected-app data theft |
+| 30 | **PassRole** | Intern key → `iam:PassRole` via Lambda → admin → logging tampered → exfil | Cloud privilege escalation |
+
+### Week 7 · Steel & Steam
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 31 | **Interlock** | USB → OT engineering workstation → PLC logic change → crane safety bypass | Stuxnet/TRITON lineage |
+| 32 | **Cargo** | Dispatcher phished → fake carrier → load redirected → stolen freight | Cyber-enabled cargo theft |
+| 33 | **Tailgate** | Cloned badge → network drop box → NTLM relay to AD CS (ESC8) → domain | Physical intrusion + relay |
+| 34 | **Thermostat** | HVAC vendor → building-management server → flat network → payment page | Third-party HVAC pivot (Target 2013) |
+| 35 | **Port Down** | Remote tool → OT historian → terminal operating system ransomware | Port and terminal ransomware |
+
+### Week 8 · Hell Week II (no hints)
+| # | Night | Attack chain | Based on |
+|---|-------|--------------|----------|
+| 36 | **Prompt** | Indirect prompt injection → AI assistant collects, exfiltrates and sets up a payment change | AI agent prompt injection |
+| 37 | **Deepfake** | Deepfake CFO video call → confidential wire (+ help-desk vishing for the CFO's MFA) | Deepfake executive fraud |
+| 38 | **Wiper** | Internal update server → wiper posing as ransomware → credential spread → wipe | NotPetya-style wipers |
+| 39 | **Two Fronts** | Stolen cloud cookies → S3 SSE-C ransomware, while an Exchange webshell races for the domain | 2025 SSE-C attacks |
+| 40 | **Day 60** | The August actor returns: Bayline NAS → directory sync server → cloud admin → hybrid wipe (+ AI assistant injection) | Hybrid identity abuse by long-dwell actors |
+
 ## How it works
 
 - **Verdicts:** every alert is a real attack or a false positive. Close each one as Malicious or Benign.
 - **Pivoting:** tap any highlighted host, user, IP, credential, vendor or OT device to see every related event and to contain it (isolate, disable, block, revoke, suspend, or lock to local control).
 - **The attack chain:** each attacker step needs certain footholds to still be active. Contain the right ones and every later step never happens. Some steps can be skipped, and the attacker moves on anyway.
 - **Look-alikes:** each night includes traps that look like the real attack but aren't, such as signed PowerShell from SCCM, an on-call SRE's `kubectl exec`, ticketed MSP sessions or a scheduled backup prune.
-- **Hell Week:** no senior-analyst hints, multiple fatal chains, and alerts that are real but shouldn't be "contained" the obvious way.
+- **Hell Weeks (weeks 4 and 8):** no senior-analyst hints, multiple fatal chains, and alerts that are real but shouldn't be "contained" the obvious way.
 - **Scoring:** triage accuracy and speed, compromised items contained, business disruption from containing innocent assets, how early you broke the chain, side incidents, and any hints used. Grades run from S to F, and each debrief walks through the full kill chain and explains every alert.
 
-Progress, best grades, your rank (Tier 1 up to Hell Month Survivor) and the month total are saved in your browser's localStorage.
+Progress, best grades, your rank (Tier 1 up to Day-60 Veteran) and the month total are saved in your browser's localStorage.

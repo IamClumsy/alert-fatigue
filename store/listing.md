@@ -43,9 +43,11 @@ Every night is modeled on real attack patterns and recent incidents:
 • OAuth consent phishing, help-desk vishing and AiTM session theft
 • Certificate template abuse, living-off-the-land and BYOVD EDR killers
 • Supply-chain updates, SIEM blinding and a long-dwell finale
+• Merger trust abuse, CI/CD and Kubernetes attacks, cargo theft
+• AI prompt injection, deepfake wire fraud and wipers
 
-HELL MONTH
-Month 1 has 20 nights across four weeks: Orientation, Identity Crisis, Iron & Wire, and Hell Week. In Hell Week there are no hints, there can be two intruders at once, and some real attacks punish the obvious response.
+TWO MONTHS, 40 NIGHTS
+Month 1, Hell Month: Orientation, Identity Crisis, Iron & Wire, and Hell Week. Month 2, The Merger: your company buys another one, along with its old compromises, then cloud attacks, cargo theft, OT sabotage, and Hell Week II with a hijacked AI assistant, a deepfake CFO and a wiper. Hell Weeks have no hints, two intruders at once, and real attacks that punish the obvious response.
 
 LEARN WHILE YOU PLAY
 Every night ends with a debrief: the full kill chain, what you blocked, what slipped through, and an explanation of every alert. Practice mode lets you replay any night you've reached for a better grade.
