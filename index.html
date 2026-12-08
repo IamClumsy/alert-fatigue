@@ -160,6 +160,14 @@ main#view{flex:1;overflow-y:auto;padding:4px 12px 24px;-webkit-overflow-scrollin
 .tkid{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;color:#06090d;background:var(--cy);padding:1px 7px;border-radius:5px;cursor:pointer}
 .tix{color:var(--cy);font-weight:700;border-bottom:1px dotted currentColor;cursor:pointer}
 .tabs i.nb{background:var(--cy);color:#06090d}
+.lookup{margin-top:12px;border-color:rgba(90,168,255,.45);color:var(--bl);font-weight:600}.lookup small{color:var(--mu)!important}
+.intel-card{margin-top:12px;border:1px solid rgba(90,168,255,.35);background:rgba(90,168,255,.05);border-radius:12px;padding:10px 12px}
+.intel-card .ih{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--bl);font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+.intel-card .ih span{color:var(--mu);letter-spacing:0;text-transform:none;font-weight:400}
+.ir{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px}.ir:last-of-type{border-bottom:0}
+.ir span{color:var(--mu);min-width:92px}.ir b{font-weight:500;color:var(--tx)}
+.det.lo{color:var(--tx)}.det.mid{color:var(--am)}.det.hi{color:var(--rd)}
+.intel-card p{margin-top:8px}
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
 .sheet.hidden{display:none}
@@ -262,6 +270,7 @@ const HOWTO = [
   "Alerts land in the <b>Queue</b>. Open one, read the evidence, and close it as <b>Malicious</b> or <b>Benign</b>.",
   "Tap any highlighted <b>host, user, IP or credential</b> to pivot: you'll see every event that involves it, and the button to contain it.",
   "New evidence keeps arriving <b>after</b> an alert fires. Go back and look again.",
+  "Tap an external IP or domain and run an <b>intel lookup</b> (costs 1 minute of shift time) for owner, location, domain age and reputation. Fresh attacker infrastructure often scores 0 detections.",
   "The <b>Tickets</b> tab holds tonight\u2019s change calendar, requests, on-call and policies. It explains a lot of the scary stuff, so check it before you panic. Tap any ticket number (like CHG-2295) to open it.",
   "Containing something innocent costs the business. Missing the attacker costs far more. Your verdict and your containment are scored separately.",
   "The attacker moves on a schedule. Cut off what they depend on and the rest of the chain never happens.",
@@ -2913,8 +2922,9 @@ function respHTML(){
   <h5 class="sec">Active containment · ${cont.length}</h5>${cont.length ? cont.map(entRow).join('') : '<p class="mu pad small">Nothing contained yet. Open any entity to act on it.</p>'}
   <h5 class="sec">Asset & identity directory</h5>${Object.keys(groups).map(k=>`<div class="grp">${KIND[k].pl}</div>`+groups[k].map(e=>entRow(e.id)).join('')).join('')}`;
 }
+const entInfo = e => (isExternal(e) && !(S.intel && S.intel[e.id])) ? (e.kind==='ip' ? 'External IP address. Run a lookup for owner, location and reputation.' : 'Domain. Run a lookup for age, registrar and reputation.') : e.info;
 function entRow(id){ const e = ENTS[id], off = S.contained.has(id);
- return `<button class="erow k-${e.kind}" data-ent="${id}"><span class="dot ${off?'off':''}"></span><span class="el" style="color:var(--tx)">${esc(e.label)}<small>${esc(e.info)}</small></span><span class="st ${off?'off':''}">${off?KIND[e.kind].off:KIND[e.kind].on}</span></button>`; }
+ return `<button class="erow k-${e.kind}" data-ent="${id}"><span class="dot ${off?'off':''}"></span><span class="el" style="color:var(--tx)">${esc(e.label)}<small>${esc(entInfo(e))}</small></span><span class="st ${off?'off':''}">${off?KIND[e.kind].off:KIND[e.kind].on}</span></button>`; }
 
 function openSheet(item){ S.stack.push(item); S.ver++; renderSheet(true); }
 function renderSheet(fresh){
@@ -2946,12 +2956,83 @@ function alertBody(id){
  return h;
 }
 function chip(id){ const e = ENTS[id], off = S.contained.has(id); return `<button class="chip k-${e.kind} ${off?'off':''}" data-ent="${id}">${esc(e.label)}<small>${off?KIND[e.kind].off:KIND[e.kind].name}</small></button>`; }
+
+/* ---------- Threat-intel lookup for IPs and domains ----------
+   Results are realistic, not truthful: fresh attacker infrastructure is usually clean,
+   shared cloud/CDN space sometimes carries junk detections. Each lookup costs 1 min of shift. */
+const IP_ORGS = [
+ ['13.107.','Microsoft Corporation','AS8075','Cloud / SaaS','United States (anycast)'],['20.190.','Microsoft Corporation','AS8075','Cloud / SaaS','United States'],
+ ['52.96.','Microsoft Corporation','AS8075','Cloud / SaaS','United States'],['142.250.','Google LLC','AS15169','Cloud / SaaS','United States (anycast)'],
+ ['34.117.','Google Cloud','AS396982','Cloud hosting','United States'],['104.18.','Cloudflare, Inc.','AS13335','CDN','Anycast'],
+ ['172.67.','Cloudflare, Inc.','AS13335','CDN','Anycast'],['151.101.','Fastly, Inc.','AS54113','CDN','Anycast'],
+ ['23.215.','Akamai Technologies','AS20940','CDN','United States'],['185.199.','GitHub, Inc.','AS36459','SaaS','United States'],
+ ['162.142.125.','Internet survey scanner (research)','AS398324','Scanner','United States',7],['45.79.','Akamai Connected Cloud','AS63949','Cloud hosting','United States'],
+ ['3.91.','Amazon Web Services','AS14618','Cloud hosting','Virginia, US']
+];
+const INTEL_OVR = {
+ '203.0.113.10':{org:'Harborline Freight · VPN gateway gp-fra-01',asn:'AS64500',type:'Corporate',geo:'Frankfurt, DE',seen:'Every day (Harborline VPN egress)',det:0},
+ '198.51.100.24':{org:'Coastal Customs Brokerage',asn:'AS64511',type:'Business ISP (static)',geo:'Wilmington, US',seen:'Weekly (partner SFTP)',det:0},
+ '98.51.22.14':{seen:'On 41 of the last 90 days (m.chen)'},
+ '73.162.40.8':{geo:'Wilmington, US',seen:'Most weekdays (k.osei)'},
+ '102.89.34.5':{seen:'Daily since Nov 10 (g.adeyemi)'},
+ '81.2.69.142':{seen:'Since Nov 19 (s.park)'},
+ '126.75.12.40':{seen:'Never before today'},
+ 'wetransfer.com':{age:'15+ years',registrar:'Corporate registrar',category:'File sharing',det:0},
+ 'benefitsharbor.com':{age:'6 years',registrar:'Corporate registrar',category:'HR / benefits (contracted vendor HR-V-77)',det:0},
+ 'phishsim.io':{age:'4 years',registrar:'Corporate registrar',category:'Security awareness training (contracted)',det:0},
+ 'cdn.fleetlink.com':{age:'9 years',registrar:'Corporate registrar',category:'Software updates (FleetLink Systems)',det:0},
+ 'zoomcdn-us2.zoom.us':{age:'7 years',registrar:'Corporate registrar',category:'Video conferencing CDN',det:0},
+ 'filebox.cloud':{age:'7 years',registrar:'Corporate registrar',category:'Personal cloud storage',det:0},
+ 'events.harborline-careers.com':{age:'3 days',registrar:'Corporate registrar · registrant Harborline Freight',category:'Newly registered domain',det:0}
+};
+const hashStr = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h>>>0; };
+const isExternal = e => (e.kind==='ip' && !/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(e.label)) || e.kind==='domain';
+function firstSeen(id){ const ev = S.events.filter(x=>x.t<=S.now && x.ents.includes(id)).sort((a,b)=>a.t-b.t)[0]; return ev ? `First seen tonight at ${clock(ev.t)}` : 'Not seen on your network'; }
+function intelFor(id){
+ const e = ENTS[id], h = hashStr(e.label), info = (e.info||'').toLowerCase(), o = INTEL_OVR[e.label] || {};
+ if (e.kind==='ip'){
+  let r; const pref = IP_ORGS.find(p=>e.label.startsWith(p[0]));
+  if (pref) r = {org:pref[1],asn:pref[2],type:pref[3],geo:pref[4],seen:pref[3]==='Scanner'?'Probes your perimeter daily':'Seen every day (high-volume service)',det:pref[5]!=null?pref[5]:(h%100<15?1+h%2:0),tags:pref[3]==='Scanner'?['Known scanner']:[]};
+  else {
+   const type = /residential/.test(info)?'Residential ISP':/mobile/.test(info)?'Mobile carrier':/hotel/.test(info)?'Hotel / guest network':/botnet|brute|scanner/.test(info)?'Botnet / scanner':'Hosting / VPS';
+   const geoM = (e.info||'').match(/([A-Z][a-zA-Z]+(?:,\s?[A-Z]{2})?)\s*$/) || (e.info||'').match(/·\s*([A-Z][a-z]+(?:,\s?[A-Z]{2})?)\s*·/);
+   const geos = ['Amsterdam, NL','Frankfurt, DE','Bucharest, RO','Vilnius, LT','Ashburn, US','Singapore, SG'];
+   const geo = /moldova/.test(info)?'Chișinău, MD':/romania/.test(info)?'Bucharest, RO':/serbia/.test(info)?'Belgrade, RS':/netherlands/.test(info)?'Amsterdam, NL':/ohio/.test(info)?'Ohio, US':/texas/.test(info)?'Texas, US':(geoM&&!/history|isp|vps|address|notes|data|asn|home/i.test(geoM[1])?geoM[1]:geos[h%geos.length]);
+   const hostOrgs = ['Tidal VPS Ltd','Bulwark Cloud SRL','NordHost BV','Ferrous Networks LLC','QuickNode Hosting'];
+   const org = type==='Hosting / VPS'?hostOrgs[h%hostOrgs.length]:type==='Residential ISP'?'Consumer broadband provider':type==='Mobile carrier'?'Mobile network operator':type==='Hotel / guest network'?'Hospitality Wi-Fi provider':'Mixed (compromised devices)';
+   let det = type==='Hosting / VPS' ? (h%10<6?0:h%10<9?1+h%3:5+h%5) : type==='Botnet / scanner' ? 6+h%10 : (h%10<8?0:1);
+   const tags = [];
+   if (/proxy/.test(info)) { tags.push('Residential proxy network'); det = Math.max(det,2+h%3); }
+   if (/vpn|corporate/.test(info)) tags.push('VPN');
+   r = {org,asn:'AS'+(200000+h%60000),type,geo,seen:null,det,tags};
+  }
+  r = Object.assign(r,o); if (!r.seen) r.seen = firstSeen(id); r.kind='ip'; return r;
+ }
+ // domain
+ const ageW = info.match(/registered (\d+) weeks? ago/), ageM = info.match(/registered (\d+) days? ago/) || (ageW && [0, String(+ageW[1]*7)]);
+ let r;
+ if (/amazonaws\.com$/.test(e.label)) r = {age:'19 years',registrar:'Amazon Registrar',category:'Cloud storage (AWS S3)',det:0};
+ else if (ageM) { const d = +ageM[1]; r = {age:`${d} day${d>1?'s':''}`,registrar:'Budget registrar · WHOIS privacy on',category:'Newly registered domain',det:h%10<7?0:1+h%3}; }
+ else r = {age:`${2+h%9} years`,registrar:'Corporate registrar',category:'Business / uncategorized',det:h%100<8?1:0};
+ r = Object.assign(r,o); r.seen = firstSeen(id); r.kind='domain'; return r;
+}
+function intelHTML(id){
+ const e = ENTS[id]; if (!isExternal(e)) return '';
+ const r = S.intel && S.intel[id];
+ if (!r) return S.over ? '' : `<button class="ghost lookup" data-act="lookup" data-id="${id}">🔎 Run intel lookup <small>1 min</small></button>`;
+ const detCls = r.det>=5?'hi':r.det>=1?'mid':'lo';
+ const rows = r.kind==='ip'
+  ? [['Owner',r.org],['Network',`${r.asn} · ${r.type}`],['Location',r.geo],['Reputation',`<b class="det ${detCls}">${r.det} / 94</b> engines flag it`],['Your network',r.seen]].concat(r.tags&&r.tags.length?[['Tags',r.tags.join(', ')]]:[])
+  : [['Registered',r.age+' ago'],['Registrar',r.registrar],['Category',r.category],['Reputation',`<b class="det ${detCls}">${r.det} / 94</b> engines flag it`],['Your network',r.seen]];
+ return `<div class="intel-card"><div class="ih">Threat intel <span>looked up</span></div>${rows.map(([k,v])=>`<div class="ir"><span>${k}</span><b>${k==='Reputation'?v:esc(v)}</b></div>`).join('')}<p class="mu small">Reputation scores lag behind new attacker infrastructure. 0 detections doesn’t mean safe.</p></div>`;
+}
 function entBody(id){
  const e = ENTS[id], k = KIND[e.kind], off = S.contained.has(id);
  const evs = S.events.filter(x=>x.t<=S.now && x.ents.includes(id)).sort((a,b)=>b.t-a.t||b.seq-a.seq);
  const al = S.alerts.filter(a=>a.ev.some(x=>x.t<=S.now && x.ents.includes(id)));
  const armed = S.armed && S.armed.id===id && Date.now()-S.armed.at < 3000;
- return `<div class="kind k-${e.kind}">${k.name}</div><h2 class="mono">${esc(e.label)}</h2><p class="desc">${esc(e.info)}</p>
+ return `<div class="kind k-${e.kind}">${k.name}</div><h2 class="mono">${esc(e.label)}</h2><p class="desc">${esc(entInfo(e))}</p>
+  ${intelHTML(id)}
   <div class="status ${off?'off':''}">Status: <b>${off?k.off:k.on}</b></div>
   ${S.over?'':`<button class="act ${off?'undo':''} ${armed?'armed':''}" data-act="contain" data-id="${id}">${armed?'Tap again to confirm':(off?k.undo:k.act)}</button>`}
   ${al.length?`<h4>Related alerts</h4>`+al.map(cardHTML).join(''):''}
@@ -3027,6 +3108,7 @@ const ACT = {
  back:()=>{ S.stack.pop(); renderSheet(true); },
  verdict:el=>{ const a = getA(el.dataset.id); a.status='closed'; a.verdict=el.dataset.v; a.closedAt=S.now; if (a.firstClosedAt==null) a.firstClosedAt=S.now; toast('Closed as '+(a.verdict==='mal'?'Malicious':'Benign')); refreshAll(); },
  reopen:el=>{ const a = getA(el.dataset.id); a.status='open'; refreshAll(); },
+ lookup:el=>{ const id = el.dataset.id; S.intel = S.intel || {}; if (S.intel[id] || S.over) return; S.intel[id] = intelFor(id); S.lookups = (S.lookups||0)+1; S.now = Math.min(SHIFT, S.now+1); toast('Intel lookup done (+1 min)'); process(); if (!S.over) refreshAll(); },
  hint:el=>{ const a = getA(el.dataset.id); if (!a.hinted){ a.hinted = true; S.hints++; } refreshAll(); },
  contain:el=>{ const id = el.dataset.id;
   if (!(S.armed && S.armed.id===id && Date.now()-S.armed.at < 3000)){ S.armed = {id,at:Date.now()}; renderSheet(); setTimeout(()=>{ if (S && S.armed && S.armed.id===id){ S.armed = null; renderSheet(); } },3050); return; }
