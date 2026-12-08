@@ -18,6 +18,13 @@ android {
         }
     }
     signingConfigs {
+        debug {
+            // Fixed test key (not secret) so each new test APK installs over the last one and keeps your progress.
+            storeFile file("../keystore/test-debug.jks")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
         release {
             // Upload key, provided by the GitHub Actions workflow from repository secrets.
             def ks = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -30,6 +37,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
