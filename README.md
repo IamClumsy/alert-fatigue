@@ -1,6 +1,6 @@
 # Graveyard Shift: SOC
 
-**A night-shift SOC analyst sim.** Store name: *Graveyard Shift: SOC*. 40 nights so far: Month 1 is *Hell Month*, Month 2 is *The Merger*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
+**A night-shift SOC analyst sim.** Store name: *Graveyard Shift: SOC*. 40 shifts so far: Month 1 is *Hell Month*, Month 2 is *The Merger*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
 
 You're the overnight analyst at Harborline Freight, from 23:00 to 05:00. Alerts land in real time, and most of them are noise. Somewhere in the queue a real intrusion is moving on a schedule. Find it, contain what it depends on, and don't take down the business by isolating the wrong things.
 
@@ -45,27 +45,27 @@ npx cap open android  # open in Android Studio
 npm run assets        # regenerate icons/splash after changing assets/
 ```
 
-## Probation: your first 90 days
+## Probation: 3 months, 60 shifts
 
-The main mode is a 90-day new-hire probation on the overnight desk (60 nights over 3 months; Month 1 is available now).
+The main mode is a 3-month new-hire probation on the overnight desk: 60 shifts, 20 per month. Shifts 1–40 (Months 1 and 2) are available now.
 
 - **Breaches are strikes.** A breach ends the night but not the run. Three strikes and you're let go.
 - **A clean week clears a strike.** Finish a week with no breaches and one strike comes off your record.
 - **Written warnings** for heavy business disruption. Every third warning becomes a strike.
 - **Your manager** (Renee Castillo, SOC Manager) leaves a note after every shift.
-- **Performance reviews at days 30, 60 and 90** use your overall grade (average of nightly grades), detection rate, false-positive handling, time to close, breaches and disruption. Day 90 decides: **Hired**, **Probation extended**, or **Let go**.
+- **Performance reviews after each month (shifts 20, 40 and 60)** use your overall grade (average of nightly grades), detection rate, false-positive handling, time to close, breaches and disruption. The 3-month review decides: **Hired**, **Probation extended**, or **Let go**.
 - **Training shift:** a guided, clock-stopped Night 0 that walks new players through an alert, a ticket, a pivot, an intel lookup, containment and a verdict.
 - **Shifts save automatically.** If Android closes the app mid-shift, the main menu offers **Resume shift** (paused) exactly where you left off. A saved probation shift can only be resumed or handed off, never restarted.
 - **Every replay is different:** people, workstations and attacker IPs are re-rolled each run (across logs, tickets, hints and debriefs), 0–3 random benign carryover alerts open each shift, attack timing shifts by 0–15 minutes, and alert severity varies like real detection rules.
 - **Intel lookups:** run a lookup on any external IP or domain (costs 1 minute) for owner, ASN, location, domain age and reputation. Results are realistic, not truthful.
 - **Probation is one shot per night.** **Practice** mode replays any night you've reached, for best grades only, without touching your record.
 
-## Month 1 (Hell Month): 4 weeks, 20 nights
+## Month 1 (Hell Month): 4 weeks, shifts 1–20
 
-The company and the people are fictional. The attack chains are modeled on real incidents and on published attacker tradecraft. Nights unlock in order.
+The company and the people are fictional. The attack chains are modeled on real incidents and on published attacker tradecraft. Shifts unlock in order.
 
 ### Week 1 · Orientation
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 1 | **Invoice Season** | Macro phish → PowerShell → persistence → Kerberoasting → PsExec → LSASS → DCSync | The classic ransomware path |
 | 2 | **The Interview** | Fake recruiter coding test → stolen cloud key → `kubectl exec` into prod → fraudulent payouts (+ poisoned CI package) | Crypto-exchange heist via fake interviews; poisoned package release |
@@ -74,7 +74,7 @@ The company and the people are fictional. The attack chains are modeled on real 
 | 5 | **Harbor Lights** | Post-outage chaos → VPN appliance exploit → LDAP bind creds → EDR stopped → GPO ransomware (+ leaked app API key) | Port authority outage incident; exploited VPN appliances; hardcoded app credential |
 
 ### Week 2 · Identity Crisis
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 6 | **Consent** | OAuth consent phishing → mailbox search → hidden rules → CFO-mailbox BEC | Illicit consent grants |
 | 7 | **Certified** | Resume ISO/LNK → template enumeration → ESC1 certificate as domain admin → DCSync | AD CS misconfigurations |
@@ -83,7 +83,7 @@ The company and the people are fictional. The attack chains are modeled on real 
 | 10 | **Two Weeks' Notice** | Departing DBA → data theft → logic bomb SQL job → sabotage | Departing-employee insider cases |
 
 ### Week 3 · Iron & Wire
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 11 | **Edge Case** | Firewall mgmt auth bypass → rogue admin → config theft → RDP rule → ransomware | Firewall auth-bypass campaigns |
 | 12 | **Living off the Land** | Valid account via SOHO router → WMIC → netsh portproxy → ntdsutil → OT prepositioning | State-actor living-off-the-land tradecraft |
@@ -92,7 +92,7 @@ The company and the people are fictional. The attack chains are modeled on real 
 | 15 | **Webshell** | SharePoint ToolShell → spinstall0.aspx → stolen machine keys → farm account → ransomware | On-prem SharePoint mass exploitation (CVE-2025-53770) |
 
 ### Week 4 · Hell Week (no hints)
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 16 | **Double Trouble** | Two fatal intrusions at once: exposed RDP → ransomware, and infostealer → sold creds → data theft | Access brokers + infostealer markets |
 | 17 | **Supply Line** | Signed trojanized vendor update → selective second stage → PAM vault raid → golden tickets | Trojanized vendor update |
@@ -100,12 +100,12 @@ The company and the people are fictional. The attack chains are modeled on real 
 | 19 | **Extortion** | DDoS + fake-proof ransom email as distraction; print spooler exploit → DNS tunnel payroll theft | Triple extortion |
 | 20 | **Kill Chain** | Dormant NAS implant → pass-the-hash → Golden SAML → rogue OAuth app → hypervisor wipe | Long-dwell state actors |
 
-## Month 2 (The Merger): 4 weeks, 20 nights
+## Month 2 (The Merger): 4 weeks, shifts 21–40
 
-Harborline acquires Bayline Logistics. Unlocks after the day-30 review and ends with the day-60 review.
+Harborline acquires Bayline Logistics. Unlocks after the 1-month review and ends with the 2-month review.
 
 ### Week 5 · Merger
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 21 | **Day One** | Dormant implant in the acquired company → across the new forest trust → Harborline admin → domain | M&A integration risk |
 | 22 | **Shadow Tenant** | Guest account without MFA → Teams/SharePoint discovery → internal phishing → CRM theft | Cross-tenant access during mergers |
@@ -114,7 +114,7 @@ Harborline acquires Bayline Logistics. Unlocks after the day-30 review and ends 
 | 25 | **Data Room** | AiTM on an executive assistant → anonymous deal-room links → leak → extortion | M&A document leaks |
 
 ### Week 6 · Cloud Native
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 26 | **Pipeline** | `pull_request_target` injection → deploy key → cloud → payment-page skimmer | CI/CD workflow injection |
 | 27 | **Container Escape** | Exposed kubelet → privileged pod → node escape → cloud role → secrets | Kubernetes misconfiguration |
@@ -123,7 +123,7 @@ Harborline acquires Bayline Logistics. Unlocks after the day-30 review and ends 
 | 30 | **PassRole** | Intern key → `iam:PassRole` via Lambda → admin → logging tampered → exfil | Cloud privilege escalation |
 
 ### Week 7 · Steel & Steam
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 31 | **Interlock** | USB → OT engineering workstation → PLC logic change → crane safety bypass | Stuxnet/TRITON lineage |
 | 32 | **Cargo** | Dispatcher phished → fake carrier → load redirected → stolen freight | Cyber-enabled cargo theft |
@@ -132,13 +132,13 @@ Harborline acquires Bayline Logistics. Unlocks after the day-30 review and ends 
 | 35 | **Port Down** | Remote tool → OT historian → terminal operating system ransomware | Port and terminal ransomware |
 
 ### Week 8 · Hell Week II (no hints)
-| # | Night | Attack chain | Based on |
+| # | Shift | Attack chain | Based on |
 |---|-------|--------------|----------|
 | 36 | **Prompt** | Indirect prompt injection → AI assistant collects, exfiltrates and sets up a payment change | AI agent prompt injection |
 | 37 | **Deepfake** | Deepfake CFO video call → confidential wire (+ help-desk vishing for the CFO's MFA) | Deepfake executive fraud |
 | 38 | **Wiper** | Internal update server → wiper posing as ransomware → credential spread → wipe | NotPetya-style wipers |
 | 39 | **Two Fronts** | Stolen cloud cookies → S3 SSE-C ransomware, while an Exchange webshell races for the domain | 2025 SSE-C attacks |
-| 40 | **Day 60** | The August actor returns: Bayline NAS → directory sync server → cloud admin → hybrid wipe (+ AI assistant injection) | Hybrid identity abuse by long-dwell actors |
+| 40 | **Two Months In** | The August actor returns: Bayline NAS → directory sync server → cloud admin → hybrid wipe (+ AI assistant injection) | Hybrid identity abuse by long-dwell actors |
 
 ## How it works
 
@@ -149,4 +149,4 @@ Harborline acquires Bayline Logistics. Unlocks after the day-30 review and ends 
 - **Hell Weeks (weeks 4 and 8):** no senior-analyst hints, multiple fatal chains, and alerts that are real but shouldn't be "contained" the obvious way.
 - **Scoring:** triage accuracy and speed, compromised items contained, business disruption from containing innocent assets, how early you broke the chain, side incidents, and any hints used. Grades run from S to F, and each debrief walks through the full kill chain and explains every alert.
 
-Progress, best grades, your rank (Tier 1 up to Day-60 Veteran) and the month total are saved in your browser's localStorage.
+Progress, best grades, your rank (Tier 1 up to Two-Month Veteran) and the month total are saved in your browser's localStorage.

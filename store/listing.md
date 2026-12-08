@@ -18,7 +18,7 @@ Work the SOC night shift. Find the real attack in the noise. Survive probation.
 
 **Full description** (4,000 max)
 ```
-You just got hired onto the overnight security desk at Harborline Freight. You have ninety days of probation, and three strikes means you're out.
+You just got hired onto the overnight security desk at Harborline Freight. Your probation is 3 months: 60 shifts, and three strikes means you're out.
 
 Graveyard Shift: SOC is a cybersecurity simulation game where you play a security operations center (SOC) analyst working the 23:00–05:00 shift. Alerts land in real time. Most of them are noise. Somewhere in the queue, a real attacker is moving through the network on a schedule, and every minute you spend chasing a false positive is a minute they get closer to the domain admin, the payroll data or the payment system.
 
@@ -32,7 +32,7 @@ CONTAIN THE RIGHT THING
 Isolate hosts, disable accounts, block IPs, revoke keys, suspend vendor access and lock down OT devices. Cut off what the attacker depends on and the rest of their kill chain never happens. Take an innocent server offline and the business pays for it.
 
 SURVIVE PROBATION
-Breaches are strikes. Heavy collateral damage earns written warnings. A clean week clears a strike. Your manager reviews you at day 30, 60 and 90 using your nightly grades, detection rate, speed and judgment. At the end you're hired, extended or let go.
+Breaches are strikes. Heavy collateral damage earns written warnings. A clean week clears a strike. Your manager reviews you at the end of each month using your shift grades, detection rate, speed and judgment. At the end you're hired, extended or let go.
 
 REAL ATTACKS, FICTIONAL COMPANY
 Every night is modeled on real attack patterns and recent incidents:
@@ -46,11 +46,11 @@ Every night is modeled on real attack patterns and recent incidents:
 • Merger trust abuse, CI/CD and Kubernetes attacks, cargo theft
 • AI prompt injection, deepfake wire fraud and wipers
 
-TWO MONTHS, 40 NIGHTS
+TWO MONTHS, 40 SHIFTS
 Month 1, Hell Month: Orientation, Identity Crisis, Iron & Wire, and Hell Week. Month 2, The Merger: your company buys another one, along with its old compromises, then cloud attacks, cargo theft, OT sabotage, and Hell Week II with a hijacked AI assistant, a deepfake CFO and a wiper. Hell Weeks have no hints, two intruders at once, and real attacks that punish the obvious response.
 
 LEARN WHILE YOU PLAY
-Every night ends with a debrief: the full kill chain, what you blocked, what slipped through, and an explanation of every alert. Practice mode lets you replay any night you've reached for a better grade.
+Every night ends with a debrief: the full kill chain, what you blocked, what slipped through, and an explanation of every alert. Practice mode lets you replay any shift you've reached for a better grade.
 
 Built for SOC analysts, blue teamers, students and anyone who wants to know what it's like on the other side of the alert queue.
 
@@ -75,13 +75,13 @@ All companies, people and log data are fictional.
 | Phone screenshots | `screenshots/1-menu.png` … `7-review.png` | 1080 × 2106 |
 
 Suggested screenshot captions (if you add a caption overlay later):
-1. Survive 90 days on the night shift
+1. Survive 3 months and 60 shifts on the night shift
 2. Real-time alert queue
 3. Read the evidence, make the call
 4. Pivot on any host, user, IP or key
 5. Hunt through the logs
 6. Break the kill chain
-7. Day 30, 60 and 90 performance reviews
+7. Monthly performance reviews
 
 ---
 

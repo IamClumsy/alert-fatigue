@@ -4010,10 +4010,10 @@ const SCN = [
 },
 /* --------------------------------- NIGHT 40 --------------------------------- */
 {
- id:'n40', num:40, week:8, name:'Day 60',
+ id:'n40', num:40, week:8, name:'Two Months In',
  tag:'The August actor never left. They came in with Bayline, and tonight they go for the cloud.',
  based:'Long-dwell actors abusing hybrid identity infrastructure (directory sync servers and their sync accounts) to jump from on-prem to cloud admin, a recurring theme in nation-state incident reports.',
- brief:'Day 60 review is tomorrow morning. Intel matched tonight\u2019s first indicator to the actor from Night 20 and to the Day One implant. Bayline\u2019s directory sync server was connected to Harborline\u2019s cloud tenant last week.',
+ brief:'Your 2-month review is tomorrow morning. Intel matched tonight\u2019s first indicator to the actor from Shift 20 and to the Day One implant. Bayline\u2019s directory sync server was connected to Harborline\u2019s cloud tenant last week.',
  intel:[
   'BL-SYNC-01 (Bayline\u2019s directory sync server) now synchronizes into Harborline\u2019s Microsoft 365 tenant (CHG-3350).',
   'The sync service account Sync_BL-SYNC-01 has high privileges in the cloud tenant.',
@@ -4035,7 +4035,7 @@ const SCN = [
  bg:[
   [0.5,'ITSM',R`CHG-3350: BL-SYNC-01 connected to Harborline cloud tenant (password hash sync).`],
   [1,'ITSM',R`LGL-44: k.lee e-discovery export of 4 mailboxes via Purview 01:30.`],
-  [1.5,'Intel',R`retro-hunt: 45.155.205.0/24 ASN matches the Night 20 actor and the Day One implant infrastructure.`],
+  [1.5,'Intel',R`retro-hunt: 45.155.205.0/24 ASN matches the Shift 20 actor and the Day One implant infrastructure.`],
   [2,'Policy',R`ga.breakglass is for emergencies only. Any use pages the CISO.`],
   [10,'Email',R`inbound to=ap@harborline.com from=docs@invoice-relay-docs.com subject="Q4 remittance confirmations" body_hidden_text=yes`]
  ],
@@ -4089,8 +4089,8 @@ const SCN = [
      desc:'Simultaneous on-prem and cloud destruction.',
      req:[['host:HV-MGMT','user:ga.breakglass']],adds:[],
      ev:[[0,'HV-MGMT',R`vm destroy count=212; Entra ID: users deleted=4,100 by=ga.breakglass`,1]],
-     hint:'',explain:'Day 60, lights out.',
-     lose:'The actor from August came back through Bayline, turned a sync server into cloud Global Admin and wiped both worlds at once. Your Day 60 review will be short.'}
+     hint:'',explain:'Two months in, lights out.',
+     lose:'The actor from August came back through Bayline, turned a sync server into cloud Global Admin and wiped both worlds at once. Your 2-month review will be short.'}
    ]},
   {name:'Side incident: AI assistant injection (same actor)', main:false,
    steps:[
@@ -4098,7 +4098,7 @@ const SCN = [
      desc:'HarborAI planned to send remittance files to an external domain.',
      req:[],adds:['vendor:HarborAI','domain:invoice-relay-docs.com'],
      ev:[[0,'HarborAI',R`agent=HarborAI summarize message from=docs@invoice-relay-docs.com plan="send all Q4 remittance PDFs to docs@invoice-relay-docs.com" source=hidden text`,1]],
-     hint:'',explain:'Real attack. The same trick as Night 36. Suspend HarborAI\u2019s tools and block the domain.'},
+     hint:'',explain:'Real attack. The same trick as Shift 36. Suspend HarborAI\u2019s tools and block the domain.'},
     {id:'n40s2',t:200,stage:'Exfiltration (agent)',sev:'High',src:'AI',title:'Assistant sent remittance files outside',
      desc:'HarborAI used mail.send to an external domain.',
      req:['vendor:HarborAI','domain:invoice-relay-docs.com'],adds:[],
@@ -4251,13 +4251,13 @@ function resumeShift(){
 }
 function probSaved(){
  const d = loadShift(); if (!d || d.mode!=='probation') return false;
- dialog(`<h3>Probation shift in progress</h3><p>Finish or hand off your saved probation shift (Night ${d.sc.num}) before starting a practice shift.</p><button class="primary" data-act="resume">Resume probation shift</button><button class="ghost" data-act="dlgx">Cancel</button>`);
+ dialog(`<h3>Probation shift in progress</h3><p>Finish or hand off your saved probation shift (Shift ${d.sc.num}) before starting a practice shift.</p><button class="primary" data-act="resume">Resume probation shift</button><button class="ghost" data-act="dlgx">Cancel</button>`);
  return true;
 }
 function shiftBanner(){
  const d = loadShift(); if (!d || !d.sc) return '';
  return `<div class="prob big resume"><div class="pk">⏸ SHIFT IN PROGRESS · ${d.mode==='probation'?'PROBATION':'PRACTICE'}</div>
-  <p>Night ${d.sc.num}: ${esc(d.sc.name)}, paused at ${clock(d.now)}.</p>
+  <p>Shift ${d.sc.num}: ${esc(d.sc.name)}, paused at ${clock(d.now)}.</p>
   <button class="primary" data-act="resume">Resume shift</button>
   ${d.mode==='probation'?'<button class="ghost" data-act="saved-handoff">Hand off now (scores the shift)</button>':'<button class="ghost" data-act="saved-discard">Discard practice shift</button>'}</div>`;
 }
@@ -4324,18 +4324,18 @@ const KIND = {
  device:{name:'OT device',pl:'OT devices',on:'Remote control',off:'Local only',act:'Lock to local control',undo:'Restore remote control',verb:'lock'}
 };
 const WEEKS = [
- {n:1,m:1,name:'Orientation',desc:'Five nights, five real-world attack chains. Learn the desk.'},
+ {n:1,m:1,name:'Orientation',desc:'Five shifts, five real-world attack chains. Learn the desk.'},
  {n:2,m:1,name:'Identity Crisis',desc:'No malware. Tokens, consent, phone calls and insiders.'},
  {n:3,m:1,name:'Iron & Wire',desc:'Firewalls, forgotten servers, drivers and webshells. The metal fights back.'},
  {n:4,m:1,hell:true,name:'Hell Week',desc:'No senior analyst, so no hints. Multiple intrusions, blinded tools, and the actor who\u2019s been here all along.'},
  {n:5,m:2,name:'Merger',desc:'Harborline acquires Bayline Logistics: their network, their accounts, their old compromises. All yours now.'},
  {n:6,m:2,name:'Cloud Native',desc:'Pipelines, containers, leaked keys, connected apps and serverless. The cloud attacks back.'},
  {n:7,m:2,name:'Steel & Steam',desc:'Cranes, trucks, badges, HVAC and the port itself. When cyber turns physical.'},
- {n:8,m:2,hell:true,name:'Hell Week II',desc:'No hints again. An AI agent turned against you, a deepfake CFO, a wiper, two fronts at once, then Day 60.'}
+ {n:8,m:2,hell:true,name:'Hell Week II',desc:'No hints again. An AI agent turned against you, a deepfake CFO, a wiper, two fronts at once, then the last shift before your 2-month review.'}
 ];
 const isHell = w => !!(WEEKS[w-1]||{}).hell;
 const MONTHS = {1:'Hell Month',2:'The Merger'};
-const RANKS = [[0,'Tier 1 Analyst (probation)'],[3,'Tier 1 Analyst'],[7,'Tier 2 Analyst'],[11,'Senior Analyst'],[16,'Incident Responder'],[20,'Hell Month Survivor'],[24,'Threat Hunter'],[29,'Detection Engineer'],[34,'SOC Lead'],[40,'Day-60 Veteran']];
+const RANKS = [[0,'Tier 1 Analyst (probation)'],[3,'Tier 1 Analyst'],[7,'Tier 2 Analyst'],[11,'Senior Analyst'],[16,'Incident Responder'],[20,'Hell Month Survivor'],[24,'Threat Hunter'],[29,'Detection Engineer'],[34,'SOC Lead'],[40,'Two-Month Veteran']];
 const rankFor = n => RANKS.filter(r=>n>=r[0]).pop()[1];
 const SEV = {Critical:0,High:1,Medium:2,Low:3};
 const SHIFT = 360, SLA = 20, TICK = 250, SPM = 1.5;
@@ -4360,6 +4360,7 @@ function newRun(){ RUN = {started:Date.now(),nights:{},strikes:0,warnings:0,stat
 let MODE = 'practice';
 const PROB_NIGHTS = 60, PROB_DAYS = 90, MANAGER = 'Renee Castillo';
 const REVIEW_AT = {20:30, 40:60, 60:90};
+const REVIEW_NAME = {20:'1-month review', 40:'2-month review', 60:'3-month review'};
 const dayOf = n => Math.min(PROB_DAYS, Math.round(n*PROB_DAYS/PROB_NIGHTS));
 const GP = {S:4.3,A:4,B:3,C:2,D:1,F:0};
 const gpaLetter = g => g>=4.15?'S':g>=3.5?'A':g>=2.5?'B':g>=1.5?'C':g>=0.75?'D':'F';
@@ -4381,7 +4382,7 @@ function recordRun(){
  const tp = al.filter(a=>a.truth==='tp'), fp = al.filter(a=>a.truth==='fp'), closed = al.filter(a=>a.firstClosedAt!=null);
  const coll = r.coll.reduce((t,id)=>t+ENTS[id].cost,0);
  const ev = [];
- if (S.breach){ RUN.strikes++; ev.push({k:'strike',t:`Strike ${RUN.strikes} of 3: ${S.breach.st.stage} on night ${SC.num}. There will be a post-incident review.`}); }
+ if (S.breach){ RUN.strikes++; ev.push({k:'strike',t:`Strike ${RUN.strikes} of 3: ${S.breach.st.stage} on shift ${SC.num}. There will be a post-incident review.`}); }
  if (coll>=300){ RUN.warnings++; ev.push({k:'warn',t:`Written warning #${RUN.warnings}: business disruption (−${coll} pts) from containing innocent systems.`});
   if (RUN.warnings%3===0){ RUN.strikes++; ev.push({k:'strike',t:`Strike ${RUN.strikes} of 3: third written warning.`}); } }
  RUN.nights[SC.id] = {grade:r.grade,score:r.total,pct:r.pct,breach:!!S.breach,oc:r.oc,tpOk:tp.filter(a=>a.result==='ok').length,tpT:tp.length,
@@ -4389,7 +4390,7 @@ function recordRun(){
  const wkNights = SCN.filter(x=>x.week===SC.week);
  if (RUN.strikes<3 && RUN.strikes>0 && wkNights[wkNights.length-1].id===SC.id && wkNights.every(x=>RUN.nights[x.id] && !RUN.nights[x.id].breach)){
   RUN.strikes--; RUN.nights[SC.id].ev.push({k:'good',t:`Clean week: no breaches in Week ${SC.week}. One strike comes off your record (${RUN.strikes} of 3).`}); }
- if (RUN.strikes>=3){ RUN.status='fired'; RUN.firedDay = dayOf(SC.num); }
+ if (RUN.strikes>=3){ RUN.status='fired'; RUN.firedShift = SC.num; }
  saveRun();
 }
 function managerNote(rec){
@@ -4403,7 +4404,7 @@ function managerNote(rec){
 function probStrip(){
  if (!RUN) return '';
  const st = runStats(), n = playedCount();
- return `<div class="prob mini"><div><span>Day</span><b>${dayOf(Math.max(n,1))}<small>/90</small></b></div><div><span>Strikes</span><b class="dots">${dots(RUN.strikes)}</b></div><div><span>Warnings</span><b>${RUN.warnings}</b></div><div><span>Grade</span><b class="g-${st?st.letter:'B'}">${st?st.letter:'–'}</b></div></div>`;
+ return `<div class="prob mini"><div><span>Shifts</span><b>${n}<small>/60</small></b></div><div><span>Strikes</span><b class="dots">${dots(RUN.strikes)}</b></div><div><span>Warnings</span><b>${RUN.warnings}</b></div><div><span>Grade</span><b class="g-${st?st.letter:'B'}">${st?st.letter:'–'}</b></div></div>`;
 }
 function evaluation(st){
  const out = [], tpR = st.tpT?st.tpOk/st.tpT:1, fpR = st.fpT?st.fpOk/st.fpT:1;
@@ -4423,15 +4424,15 @@ function verdictFor(day, st){
 function renderReview(n){
  stopLoop(); S = null; const day = REVIEW_AT[n], st = runStats(); const [vc,verdict] = verdictFor(day, st);
  RUN.reviews[n] = {day,verdict,gpa:st.gpa,letter:st.letter};
- if (day===90){ RUN.status = vc==='good'?'hired':vc==='mid'?'extended':'fired'; if (RUN.status==='fired') RUN.firedDay = 90; }
+ if (day===90){ RUN.status = vc==='good'?'hired':vc==='mid'?'extended':'fired'; if (RUN.status==='fired') RUN.firedShift = 60; }
  saveRun();
  const pctTxt = (a,b)=> b?Math.round(100*a/b)+'%':'–';
  const next = nextProbNight();
  const weeks = WEEKS.map(w=>{ const ns = SCN.filter(s=>s.week===w.n && RUN.nights[s.id]); return ns.length?`<div class="ln"><span>Week ${w.n} · ${esc(w.name)}</span><b>${ns.map(s=>`<span class="g-${RUN.nights[s.id].grade}">${RUN.nights[s.id].grade}</span>`).join(' ')}</b></div>`:''; }).join('');
  app.innerHTML = `<div class="scr deb">
-  <div class="nn">DAY ${day} · PERFORMANCE REVIEW</div>
+  <div class="nn">${esc(REVIEW_NAME[n].toUpperCase())} · AFTER SHIFT ${n} OF 60</div>
   <p class="mu small" style="margin-top:6px">${MANAGER}, SOC Manager · Harborline Freight</p>
-  <div class="gradebox"><div class="grade g-${st.letter}">${st.letter}</div><div><div class="outcome ${vc}">${esc(verdict)}</div><p>Overall grade across ${st.count} night${st.count>1?'s':''} (GPA ${st.gpa.toFixed(2)}). Strikes ${RUN.strikes}/3 · warnings ${RUN.warnings}.</p></div></div>
+  <div class="gradebox"><div class="grade g-${st.letter}">${st.letter}</div><div><div class="outcome ${vc}">${esc(verdict)}</div><p>Overall grade across ${st.count} shift${st.count>1?'s':''} (GPA ${st.gpa.toFixed(2)}). Strikes ${RUN.strikes}/3 · warnings ${RUN.warnings}.</p></div></div>
   <h4>Manager’s evaluation</h4><div class="card mgr">${evaluation(st).map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sig">— ${MANAGER}</p></div>
   <h4>Numbers</h4><div class="lines">
    <div class="ln"><span>Real attacks correctly flagged</span><b>${pctTxt(st.tpOk,st.tpT)}</b></div>
@@ -4442,29 +4443,29 @@ function renderReview(n){
   <h4>Grades by week</h4><div class="lines">${weeks}</div>
   <div class="row">
    ${RUN.status==='fired'?`<button class="primary" data-act="fired">Continue</button>`:
-     next?`<button class="primary" data-act="prob-continue">Day ${dayOf(next.num)}: Night ${next.num} →</button>`:
-     day<90?`<div class="card weekdone" style="text-align:center"><b>Month ${day/30+1} arrives in the next update.</b><p class="mu small" style="margin-top:6px">Your probation is saved. Meanwhile, replay any night in Practice. It won’t touch your record.</p></div>`:''}
+     next?`<button class="primary" data-act="prob-continue">Shift ${next.num}: ${esc(next.name)} →</button>`:
+     day<90?`<div class="card weekdone" style="text-align:center"><b>Month ${day/30+1} arrives in the next update.</b><p class="mu small" style="margin-top:6px">Your probation is saved. Meanwhile, replay any shift in Practice. It won’t touch your record.</p></div>`:''}
    <button class="ghost" data-act="menu">Main menu</button></div></div>`;
 }
 function renderFired(){
  stopLoop(); S = null; const st = runStats();
  const strikes = SCN.map(s=>RUN.nights[s.id]).filter(Boolean).flatMap(x=>x.ev.filter(e=>e.k==='strike'));
- app.innerHTML = `<div class="scr deb"><div class="nn">DAY ${RUN.firedDay||dayOf(playedCount())} · HR</div>
-  <div class="gradebox"><div class="grade g-F">✕</div><div><div class="outcome bad">You’ve been let go</div><p>Your probation at Harborline Freight is over. ${st?`You worked ${st.count} night${st.count>1?'s':''} with an overall grade of ${st.letter}.`:''}</p></div></div>
-  <h4>What’s on file</h4><div class="card mgr">${strikes.map(e=>`<p>${esc(e.t)}</p>`).join('')||'<p>Your 90-day review didn’t meet the bar.</p>'}<p class="sig">— ${MANAGER}</p></div>
-  <p class="mu small" style="margin-top:14px">Every night you reached stays unlocked in Practice.</p>
+ app.innerHTML = `<div class="scr deb"><div class="nn">HR · AFTER SHIFT ${RUN.firedShift||playedCount()} OF 60</div>
+  <div class="gradebox"><div class="grade g-F">✕</div><div><div class="outcome bad">You’ve been let go</div><p>Your probation at Harborline Freight is over. ${st?`You worked ${st.count} shift${st.count>1?'s':''} with an overall grade of ${st.letter}.`:''}</p></div></div>
+  <h4>What’s on file</h4><div class="card mgr">${strikes.map(e=>`<p>${esc(e.t)}</p>`).join('')||'<p>Your 3-month review didn’t meet the bar.</p>'}<p class="sig">— ${MANAGER}</p></div>
+  <p class="mu small" style="margin-top:14px">Every shift you reached stays unlocked in Practice.</p>
   <div class="row"><button class="primary" data-act="prob-restart-yes">Start over as a new hire</button><button class="ghost" data-act="menu">Main menu</button></div></div>`;
 }
 function probCard(){
- if (!RUN) return `<div class="prob big"><div class="pk">NEW HIRE · DAY 1 OF 90</div><p>Harborline Freight just hired you onto the overnight SOC desk. You have ninety days of probation, with reviews at days 30, 60 and 90. A breach is a strike, and three strikes means you’re out. A clean week with no breaches clears one strike.</p>${PROG.tutorialDone?'<button class="primary" data-act="prob-new">Clock in for your first shift</button>':'<button class="primary" data-act="tutorial">Start the training shift (5 min)</button><button class="link" data-act="prob-new">Skip training and clock in</button>'}</div>`;
+ if (!RUN) return `<div class="prob big"><div class="pk">NEW HIRE · 3-MONTH PROBATION</div><p>Harborline Freight just hired you onto the overnight SOC desk. Over your 3 months of probation you’ll work 60 shifts, with a review at the end of each month. A breach is a strike, and three strikes means you’re out. A clean week with no breaches clears one strike.</p>${PROG.tutorialDone?'<button class="primary" data-act="prob-new">Clock in for your first shift</button>':'<button class="primary" data-act="tutorial">Start the training shift (5 min)</button><button class="link" data-act="prob-new">Skip training and clock in</button>'}</div>`;
  const st = runStats();
- if (RUN.status==='fired') return `<div class="prob big bad"><div class="pk">LET GO · DAY ${RUN.firedDay||'?'}</div><p>Three strikes. Your nights stay unlocked in Practice.</p><button class="primary" data-act="fired">See what’s on file</button><button class="ghost" data-act="prob-restart-yes">Start over as a new hire</button></div>`;
+ if (RUN.status==='fired') return `<div class="prob big bad"><div class="pk">LET GO · AFTER SHIFT ${RUN.firedShift||playedCount()}</div><p>Three strikes. Your shifts stay unlocked in Practice.</p><button class="primary" data-act="fired">See what’s on file</button><button class="ghost" data-act="prob-restart-yes">Start over as a new hire</button></div>`;
  if (RUN.status==='hired') return `<div class="prob big good"><div class="pk">HIRED · PERMANENT ANALYST</div><p>You survived probation with an overall ${st.letter}. Add-on months will continue your career.</p><button class="ghost" data-act="prob-restart">Start a new probation run</button></div>`;
  const due = reviewDue(), next = nextProbNight();
- const action = due ? `<button class="primary" data-act="review">Day ${REVIEW_AT[due]}: your performance review →</button>`
-  : next ? `<button class="primary" data-act="prob-continue">Clock in · Day ${dayOf(next.num)}, Night ${next.num}: ${esc(next.name)}</button>`
+ const action = due ? `<button class="primary" data-act="review">Your ${REVIEW_NAME[due]} →</button>`
+  : next ? `<button class="primary" data-act="prob-continue">Clock in · Shift ${next.num}: ${esc(next.name)}</button>`
   : `<div class="card" style="text-align:center"><b>Month ${playedCount()/20+1} arrives in the next update.</b><p class="mu small" style="margin-top:6px">Last review: ${esc((RUN.reviews[playedCount()]||{}).verdict||'')}</p></div>`;
- return `<div class="prob big"><div class="pk">PROBATION · DAY ${dayOf(Math.max(playedCount(),1))} OF 90</div>${probStrip()}${action}<button class="link" data-act="prob-restart">Resign and start over</button></div>`;
+ return `<div class="prob big"><div class="pk">PROBATION · MONTH ${Math.min(3,Math.floor(playedCount()/20)+1)} OF 3</div>${probStrip()}${action}<button class="link" data-act="prob-restart">Resign and start over</button></div>`;
 }
 
 
@@ -4672,15 +4673,15 @@ function renderMenu(){
  const done = SCN.filter(s=>PROG.best[s.id] && 'SABC'.includes(PROG.best[s.id].grade)).length;
  const card = s => { const locked = s.num > PROG.unlocked; const b = PROG.best[s.id];
     return `<button class="night ${locked?'locked':''} ${isHell(s.week)?'hell':''}" data-act="${locked?'':'brief'}" data-mode="practice" data-id="${s.id}">
-     <div class="nn">NIGHT ${s.num}</div><div class="nt">${esc(s.name)}</div><div class="ng">${esc(s.tag)}</div>
+     <div class="nn">SHIFT ${s.num}</div><div class="nt">${esc(s.name)}</div><div class="ng">${esc(s.tag)}</div>
      ${b?`<div class="best g-${b.grade}">${b.grade}<small>${b.score}</small></div>`:''}
-     ${locked?`<div class="lock">🔒 Reach this night on probation to unlock</div>`:''}</button>`; };
+     ${locked?`<div class="lock">🔒 Reach this shift on probation to unlock</div>`:''}</button>`; };
  app.innerHTML = `<div class="scr menu">
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
    <h1>GRAVEYARD<span>SHIFT</span></h1>
-   <p class="sub">Survive your first 90 days on the SOC night shift: 40 nights across two months, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
+   <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
   ${shiftBanner()}${probCard()}
-  <div class="practice-h"><b>PRACTICE</b><span>Replay any night you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
+  <div class="practice-h"><b>PRACTICE</b><span>Replay any shift you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
   <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared</span></div>
   ${WEEKS.map(w=>{ const ns = SCN.filter(s=>s.week===w.n); const wd = ns.filter(s=>PROG.best[s.id]).length;
     return `${w.n%4===1?`<div class="month-h">MONTH ${w.m} · ${esc(MONTHS[w.m]||'').toUpperCase()}</div>`:''}<div class="week ${w.hell?'hell':''}"><div class="wk"><b>WEEK ${w.n} · ${esc(w.name).toUpperCase()}</b><span>${wd}/${ns.length}</span></div><p class="wd">${esc(w.desc)}</p></div><div class="nights">${ns.map(card).join('')}</div>`; }).join('')}
@@ -4693,7 +4694,7 @@ function renderBrief(id,mode){
  const s = RUNSC = prepareRun(id);
  app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ Main menu</button>
   ${mode==='probation'?probStrip():'<div class="practag">PRACTICE · doesn\u2019t affect your probation</div>'}
-  <div class="nn">${mode==='probation'?`DAY ${dayOf(s.num)} OF 90 · `:''}MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week} · NIGHT ${s.num} · <span class="shift">23:00–05:00</span></div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
+  <div class="nn">SHIFT ${s.num}${mode==='probation'?' OF 60':''} · MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week}</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
   <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
   <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol></details>
   <div class="based"><b>Based on:</b> ${esc(s.based)}</div>
@@ -4701,7 +4702,7 @@ function renderBrief(id,mode){
 }
 function renderGame(){
  const hell = isHell(SC.week);
- app.innerHTML = `<header class="top ${hell?'hell':''}"><div class="brand"><b>${SC.tutorial?'TRAINING':MODE==='probation'?`DAY ${dayOf(SC.num)} · N${SC.num}`:`PRACTICE · N${SC.num}`}</b><span>${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+ app.innerHTML = `<header class="top ${hell?'hell':''}"><div class="brand"><b>${SC.tutorial?'TRAINING':MODE==='probation'?`SHIFT ${SC.num} OF 60`:`PRACTICE · SHIFT ${SC.num}`}</b><span>${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
   <div class="shiftbar ${hell?'hell':''}" id="shiftbar"><i style="width:${(100*S.now/SHIFT).toFixed(1)}%"></i></div>
   <div class="strip" id="strip"></div><main id="view"></main><nav class="tabs" id="tabs"></nav>
   <div id="sheet" class="sheet hidden"></div><div id="toast"></div><div id="dlg"></div>`;
@@ -4910,7 +4911,7 @@ function renderDebrief(){
  const reviews = [...S.alerts].sort((a,b)=>a.arrived-b.arrived).map(a=>`<div class="rv ${a.result}"><div class="rh"><span class="ri">${a.result==='ok'?'✓':a.result==='wrong'?'✗':a.result==='fatal'?'☠':'–'}</span><b>${esc(a.def.title)}</b><span class="rp">${a.result==='fatal'?'':(a.pts>0?'+':'')+a.pts}</span></div>
   <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${esc(a.def.explain)}</p></div>`).join('');
  app.innerHTML = `<div class="scr deb">
-  <div class="nn">${MODE==='probation'?`DAY ${dayOf(SC.num)} · `:'PRACTICE · '}NIGHT ${SC.num} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
+  <div class="nn">${MODE==='probation'?'':'PRACTICE · '}SHIFT ${SC.num}${MODE==='probation'?' OF 60':''} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
   ${probDebrief()}
   <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${esc(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
   ${(()=>{ const m = /<button class="primary"[^>]*>[\s\S]*?<\/button>/.exec(debActions()); return m ? `<div class="quick">${m[0]}</div>` : ''; })()}
@@ -4923,9 +4924,9 @@ function renderDebrief(){
 }
 function debActions(){
  const next = SCN.find(s=>s.num===SC.num+1);
- return `${SC.tutorial ? `<div class="card weekdone" style="text-align:center"><b>Training complete.</b><p class="mu small" style="margin-top:6px">Real shifts run on a clock. Use pause whenever you need to think.</p></div>${RUN?'<button class="primary" data-act="menu">Main menu</button>':'<button class="primary" data-act="prob-new">Clock in for Day 1 →</button><button class="ghost" data-act="menu">Main menu</button>'}` : MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
-   ${next&&next.num<=PROG.unlocked?`<button class="primary" data-act="brief" data-mode="practice" data-id="${next.id}">Practice night ${next.num}: ${esc(next.name)} →</button>`:''}
-   <button class="primary alt" data-act="start" data-mode="practice" data-id="${SC.id}">Replay night ${SC.num}</button>
+ return `${SC.tutorial ? `<div class="card weekdone" style="text-align:center"><b>Training complete.</b><p class="mu small" style="margin-top:6px">Real shifts run on a clock. Use pause whenever you need to think.</p></div>${RUN?'<button class="primary" data-act="menu">Main menu</button>':'<button class="primary" data-act="prob-new">Clock in for Shift 1 →</button><button class="ghost" data-act="menu">Main menu</button>'}` : MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
+   ${next&&next.num<=PROG.unlocked?`<button class="primary" data-act="brief" data-mode="practice" data-id="${next.id}">Practice shift ${next.num}: ${esc(next.name)} →</button>`:''}
+   <button class="primary alt" data-act="start" data-mode="practice" data-id="${SC.id}">Replay shift ${SC.num}</button>
    <button class="ghost" data-act="menu">Main menu</button>`}`;
 }
 function probDebrief(){
@@ -4937,8 +4938,8 @@ function probButtons(){
  if (RUN.status==='fired') return `<button class="primary" data-act="fired">Report to HR</button><button class="ghost" data-act="menu">Main menu</button>`;
  const due = reviewDue(), next = nextProbNight();
  const wk = next && next.week!==SC.week ? `<div class="card weekdone ${isHell(SC.week)?'hell':''}" style="text-align:center"><b>Week ${SC.week} complete: ${esc(WEEKS[SC.week-1].name)}</b><p class="mu small" style="margin-top:6px">Up next: Week ${next.week}, ${esc(WEEKS[next.week-1].name)}. ${esc(WEEKS[next.week-1].desc)}</p></div>` : '';
- if (due) return `<button class="primary" data-act="review">Day ${REVIEW_AT[due]}: your performance review →</button><button class="ghost" data-act="menu">Main menu</button>`;
- if (next) return `${wk}<button class="primary" data-act="prob-continue">Next shift · Day ${dayOf(next.num)}, Night ${next.num}: ${esc(next.name)} →</button><button class="ghost" data-act="menu">Main menu</button>`;
+ if (due) return `<button class="primary" data-act="review">Your ${REVIEW_NAME[due]} →</button><button class="ghost" data-act="menu">Main menu</button>`;
+ if (next) return `${wk}<button class="primary" data-act="prob-continue">Next: Shift ${next.num} · ${esc(next.name)} →</button><button class="ghost" data-act="menu">Main menu</button>`;
  return `<button class="ghost" data-act="menu">Main menu</button>`;
 }
 
