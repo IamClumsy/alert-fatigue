@@ -176,6 +176,38 @@ main#view{flex:1;overflow-y:auto;padding:4px 12px 24px;-webkit-overflow-scrollin
 html.coaching .sbody{padding-bottom:190px}html.coaching main#view{padding-bottom:170px}
 .coach-target{outline:3px solid var(--cy)!important;outline-offset:2px;animation:cpulse 1.4s infinite;border-radius:10px}
 @keyframes cpulse{50%{outline-color:rgba(63,208,224,.25)}}
+/* polish */
+button:active{filter:brightness(1.18)}
+.primary:active,.ghost:active,.verdict button:active,.act:active,.acard:active,.night:not(.locked):active,.erow:active,.chip:active{transform:scale(.985)}
+.primary,.ghost,.verdict button,.act,.acard,.night,.erow,.chip{transition:transform .08s ease,filter .08s ease,background .15s}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.top .brand b{font-size:10.5px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .brand span{font-size:15px;font-weight:600;color:var(--tx);margin-top:1px}
+.top.hell .brand b{color:var(--rd)}
+.spd button{min-width:36px;padding:10px 6px;font-size:12.5px}
+.top .clk{font-size:22px}
+.spd button.on{color:#03140d;background:var(--ac);font-weight:700}
+.top.paused .spd button.on{background:var(--am)}
+.shiftbar{height:3px;background:var(--p2);position:relative}
+.shiftbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(54,224,160,.35),var(--ac));transition:width .4s linear}
+.shiftbar.hell i{background:linear-gradient(90deg,rgba(255,77,109,.35),var(--rd))}
+.shiftbar b{position:absolute;right:6px;top:5px;font:500 10px var(--mono);color:var(--mu);letter-spacing:.06em;z-index:1;pointer-events:none}
+.strip .handoff{padding:7px 12px;font-size:12.5px}
+#toast[data-alert]{pointer-events:auto;cursor:pointer;padding-right:62px}
+#toast[data-alert]:after{content:"Open ›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 12px var(--mono);color:var(--mu)}
+.grab{display:flex;justify-content:center;padding:8px 0 0;touch-action:none}
+.grab:before{content:"";width:40px;height:4px;border-radius:2px;background:var(--bd)}
+.shead{touch-action:none}
+.shead button{min-width:64px;min-height:40px}
+.panel.drag{transition:none}.panel.snap{transition:transform .2s ease}
+.sfoot{border-top:1px solid var(--bd);background:var(--p1);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.sfoot .verdict{margin-top:0}.sfoot p{margin-top:6px;text-align:center}
+html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
+.nn .shift{white-space:nowrap}
+.rank b{font-family:var(--sans);font-size:15px}
+.quick{display:flex;gap:10px;margin:12px 0 4px}.quick .primary{margin:0;flex:1;padding:13px;font-size:15px}
+.night .ng{margin-top:2px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .month-h{margin:34px 2px -6px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--tx);border-top:1px solid var(--bd);padding-top:16px}
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
@@ -215,7 +247,7 @@ html.coaching .sbody{padding-bottom:190px}html.coaching main#view{padding-bottom
 .act.armed{background:var(--rd);color:#fff;animation:none}
 .act.undo.armed{background:var(--am);color:#111}
 /* toast / dialog */
-#toast{position:absolute;left:12px;right:12px;top:58px;z-index:40;padding:11px 14px;border-radius:12px;background:#1d2835;border:1px solid var(--bd);font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.2s;border-left:4px solid var(--ac)}
+#toast{position:absolute;left:12px;right:12px;top:104px;z-index:40;padding:11px 14px;border-radius:12px;background:#1d2835;border:1px solid var(--bd);font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.2s;border-left:4px solid var(--ac)}
 #toast.show{opacity:1;transform:none}
 #toast.sev-Critical{border-left-color:var(--rd)}#toast.sev-High{border-left-color:var(--or)}#toast.sev-Medium{border-left-color:var(--am)}#toast.sev-Low{border-left-color:var(--bl)}
 .dlg{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -4147,6 +4179,7 @@ function coachRender(){
  c.innerHTML = `<div class="ck">TRAINING · ${COACH_I+1}/${COACH.length}</div><p>${msg}</p><div class="cb">${st.next?'<button class="primary" data-act="coach-next">Next</button>':''}<button class="link" data-act="coach-skip">Skip training</button></div>`;
  document.querySelectorAll('.coach-target').forEach(x=>x.classList.remove('coach-target'));
  for (const sel of (typeof st.target==='function' ? st.target() : (st.target||[]))){ const el = document.querySelector(sel); if (el){ el.classList.add('coach-target'); break; } }
+ document.documentElement.style.setProperty('--coachh', c.offsetHeight+'px');
 }
 
 /* ============================== REPLAY RANDOMIZER ==============================
@@ -4510,6 +4543,7 @@ function refresh(force){
  const c = $('#clk'); if (!c) return;
  if (force) setTimeout(coachRender,0);
  c.textContent = clock(S.now);
+ const sb = $('#shiftbar i'); if (sb) sb.style.width = (100*S.now/SHIFT).toFixed(1)+'%';
  const vis = S.events.filter(e=>e.t<=S.now).length;
  const big = vis+'|'+S.alerts.length+'|'+S.ver;
  if (force || big !== S.lastBig){ S.lastBig = big; renderStrip(); renderTabs(); renderView(); renderSheet(); }
@@ -4546,7 +4580,7 @@ function addAlert(def,truth,t,ev){
  const ctx = siemLine(def,t); if (ctx) ev = ev.concat([pushEv(ctx.t,ctx.src,ctx.text,true,'siem')]);
  S.alerts.push({id:def.id,def,sev,truth,arrived:t,status:'open',verdict:null,closedAt:null,firstClosedAt:null,ev,hinted:false,seen:false});
  S.ver++;
- toast(sev+' · '+def.title, sev);
+ toast(sev+' · '+def.title, sev, def.id);
  try { if (navigator.vibrate) navigator.vibrate(sev==='Critical'?[60,40,60]:25); } catch(e){}
 }
 function toggleContain(id){
@@ -4659,21 +4693,23 @@ function renderBrief(id,mode){
  const s = RUNSC = prepareRun(id);
  app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ Main menu</button>
   ${mode==='probation'?probStrip():'<div class="practag">PRACTICE · doesn\u2019t affect your probation</div>'}
-  <div class="nn">${mode==='probation'?`DAY ${dayOf(s.num)} OF 90 · `:''}MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week} · NIGHT ${s.num} · SHIFT 23:00–05:00</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
+  <div class="nn">${mode==='probation'?`DAY ${dayOf(s.num)} OF 90 · `:''}MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week} · NIGHT ${s.num} · <span class="shift">23:00–05:00</span></div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
   <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
   <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol></details>
   <div class="based"><b>Based on:</b> ${esc(s.based)}</div>
   <button class="primary" data-act="start" data-id="${s.id}" data-mode="${mode}">${mode==='probation'?'Clock in':'Start practice shift'}</button></div>`;
 }
 function renderGame(){
- app.innerHTML = `<header class="top"><div class="brand"><b>GRAVEYARD SHIFT</b><span>${MODE==='probation'?`Day ${dayOf(SC.num)} · `:'Practice · '}Night ${SC.num} · ${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+ const hell = isHell(SC.week);
+ app.innerHTML = `<header class="top ${hell?'hell':''}"><div class="brand"><b>${SC.tutorial?'TRAINING':MODE==='probation'?`DAY ${dayOf(SC.num)} · N${SC.num}`:`PRACTICE · N${SC.num}`}</b><span>${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+  <div class="shiftbar ${hell?'hell':''}" id="shiftbar"><i style="width:${(100*S.now/SHIFT).toFixed(1)}%"></i></div>
   <div class="strip" id="strip"></div><main id="view"></main><nav class="tabs" id="tabs"></nav>
   <div id="sheet" class="sheet hidden"></div><div id="toast"></div><div id="dlg"></div>`;
  renderSpeed();
 }
 function renderSpeed(){ const sp = $('#spd'); if (!sp) return; sp.innerHTML = [0,1,2,4].map(s=>`<button data-act="speed" data-s="${s}" class="${S.speed===s?'on':''}">${s?s+'×':'❚❚'}</button>`).join(''); $('.top').classList.toggle('paused',!S.speed); }
 function renderStrip(){ const el = $('#strip'); if (!el) return; const open = S.alerts.filter(a=>a.status==='open').length;
- el.innerHTML = `<span><b>${open}</b> open</span><span><b>${S.contained.size}</b> contained</span><span class="grow"></span>${S.over?`<button class="handoff" data-act="debrief">Debrief</button>`:`<button class="handoff" data-act="handoff">Hand off</button>`}`; }
+ el.innerHTML = `<span><b>${open}</b> open</span><span><b>${S.contained.size}</b> contained</span><span>${S.over?'shift over':`<b>${Math.max(0,Math.ceil((SHIFT-S.now)/60*10)/10).toFixed(1)}h</b> left`}</span><span class="grow"></span>${S.over?`<button class="handoff" data-act="debrief">Debrief</button>`:`<button class="handoff" data-act="handoff">Hand off</button>`}`; }
 function renderTabs(){ const el = $('#tabs'); if (!el) return; const open = S.alerts.filter(a=>a.status==='open').length;
  const newTix = S.tab==='tix' ? 0 : Math.max(0, visTickets().length - S.tixSeen);
  el.innerHTML = [['queue','Queue',open,''],['logs','Logs',0,''],['tix','Tickets',newTix,'nb'],['resp','Response',0,'']].map(([k,l,n,c])=>`<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}">${l}${n?`<i class="${c}">${n}</i>`:''}</button>`).join(''); }
@@ -4686,7 +4722,7 @@ function renderView(){
  v.scrollTop = st;
 }
 function queueHTML(){
- if (!S.alerts.length) return `<div class="empty"><div class="pulse"></div><p>Quiet so far. Alerts will land here.</p><p class="mu">Use the time to read the change calendar in Logs.</p></div>`;
+ if (!S.alerts.length) return `<div class="empty"><div class="pulse"></div><p>Quiet so far. Alerts will land here.</p><p class="mu">Use the time to read tonight’s changes in Tickets.</p></div>`;
  const open = S.alerts.filter(a=>a.status==='open').sort((a,b)=>SEV[a.sev]-SEV[b.sev]||a.arrived-b.arrived);
  const closed = S.alerts.filter(a=>a.status!=='open').sort((a,b)=>b.closedAt-a.closedAt);
  return (open.length ? `<h5 class="sec">Open · ${open.length}</h5>`+open.map(cardHTML).join('') : `<div class="allclear">Queue clear. Keep an eye on the logs. Evidence keeps arriving.</div>`)
@@ -4744,7 +4780,8 @@ function renderSheet(fresh){
  const body = sh.querySelector('.sbody'); const st = (!fresh && body && sh.dataset.key===key) ? body.scrollTop : 0;
  sh.className = 'sheet'+(fresh?' fresh':''); sh.dataset.key = key;
  const label = top.type==='alert' ? 'Alert' : top.type==='tix' ? 'Ticket' : KIND[ENTS[top.id].kind].name;
- sh.innerHTML = `<div class="shade" data-act="close"></div><div class="panel"><div class="shead">${S.stack.length>1?'<button data-act="back">‹ Back</button>':'<span style="min-width:60px"></span>'}<span class="sk">${label}</span><button data-act="close" aria-label="Close">✕</button></div><div class="sbody">${top.type==='alert'?alertBody(top.id):top.type==='tix'?tixBody(top.id):entBody(top.id)}</div></div>`;
+ const foot = top.type==='alert' ? alertFoot(top.id) : '';
+ sh.innerHTML = `<div class="shade" data-act="close"></div><div class="panel"><div class="grab"></div><div class="shead">${S.stack.length>1?'<button data-act="back">‹ Back</button>':'<span style="min-width:60px"></span>'}<span class="sk">${label}</span><button data-act="close" aria-label="Close">✕</button></div><div class="sbody">${top.type==='alert'?alertBody(top.id):top.type==='tix'?tixBody(top.id):entBody(top.id)}</div>${foot}</div>`;
  sh.querySelector('.sbody').scrollTop = st;
 }
 function alertBody(id){
@@ -4761,9 +4798,13 @@ function alertBody(id){
  else if (!S.over && isHell(SC.week)) h += `<p class="mu small" style="margin-top:14px;text-align:center">Hell Week: the senior analyst is out, so you\u2019re on your own.</p>`;
  else if (!S.over) h += `<button class="ghost" data-act="hint" data-id="${id}">Ask the senior analyst for a hint<small>−50</small></button>`;
  if (S.over){ h += `<div class="hint" style="border-color:var(--bd);background:var(--p2)"><b style="color:${a.truth==='tp'?'var(--rd)':'var(--ac)'}">${a.truth==='tp'?'Real attack':'False positive'}.</b> ${esc(d.explain)}</div>`; }
- else if (a.status==='open') h += `<div class="verdict"><button class="mal" data-act="verdict" data-id="${id}" data-v="mal">Malicious</button><button class="ben" data-act="verdict" data-id="${id}" data-v="benign">Benign</button></div><p class="mu small">Closing records your call. To contain, open the entities above.</p>`;
+ else if (a.status==='open') h += `<p class="mu small" style="margin-top:18px">Closing records your call. To contain, open the entities above.</p>`;
  else h += `<div class="closed ${a.verdict}">Closed as <b>${a.verdict==='mal'?'Malicious':'Benign'}</b> at ${clock(a.closedAt)}<button data-act="reopen" data-id="${id}">Reopen</button></div>`;
  return h;
+}
+function alertFoot(id){
+ const a = S.alerts.find(x=>x.id===id); if (!a || S.over || a.status!=='open') return '';
+ return `<div class="sfoot"><div class="verdict"><button class="mal" data-act="verdict" data-id="${id}" data-v="mal">Malicious</button><button class="ben" data-act="verdict" data-id="${id}" data-v="benign">Benign</button></div></div>`;
 }
 function chip(id){ const e = ENTS[id], off = S.contained.has(id); return `<button class="chip k-${e.kind} ${off?'off':''}" data-ent="${id}">${esc(e.label)}<small>${off?KIND[e.kind].off:KIND[e.kind].name}</small></button>`; }
 
@@ -4872,15 +4913,20 @@ function renderDebrief(){
   <div class="nn">${MODE==='probation'?`DAY ${dayOf(SC.num)} · `:'PRACTICE · '}NIGHT ${SC.num} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
   ${probDebrief()}
   <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${esc(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
+  ${(()=>{ const m = /<button class="primary"[^>]*>[\s\S]*?<\/button>/.exec(debActions()); return m ? `<div class="quick">${m[0]}</div>` : ''; })()}
   <h4>Score</h4><div class="lines">${r.lines.map(l=>`<div class="ln"><span>${esc(l.label)}</span><b class="${l.pts<0?'neg':'pos'}">${l.pts>0?'+':''}${l.pts}</b></div>`).join('')}</div>
   <h4>Kill chain</h4>${S.chains.map(chainHTML).join('')}
   <h4>Containment</h4>${contRows?`<div class="crw">${contRows}</div>`:'<p class="mu small">The attacker never got a foothold, and you contained nothing innocent.</p>'}
   <h4>Alert review</h4>${reviews || '<p class="mu small">No alerts fired.</p>'}
   <div class="based"><b>Based on:</b> ${esc(SC.based)}</div>
-  <div class="row">${SC.tutorial ? `<div class="card weekdone" style="text-align:center"><b>Training complete.</b><p class="mu small" style="margin-top:6px">Real shifts run on a clock. Use pause whenever you need to think.</p></div>${RUN?'<button class="primary" data-act="menu">Main menu</button>':'<button class="primary" data-act="prob-new">Clock in for Day 1 →</button><button class="ghost" data-act="menu">Main menu</button>'}` : MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
+ <div class="row">${debActions()}</div></div>`;
+}
+function debActions(){
+ const next = SCN.find(s=>s.num===SC.num+1);
+ return `${SC.tutorial ? `<div class="card weekdone" style="text-align:center"><b>Training complete.</b><p class="mu small" style="margin-top:6px">Real shifts run on a clock. Use pause whenever you need to think.</p></div>${RUN?'<button class="primary" data-act="menu">Main menu</button>':'<button class="primary" data-act="prob-new">Clock in for Day 1 →</button><button class="ghost" data-act="menu">Main menu</button>'}` : MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
    ${next&&next.num<=PROG.unlocked?`<button class="primary" data-act="brief" data-mode="practice" data-id="${next.id}">Practice night ${next.num}: ${esc(next.name)} →</button>`:''}
    <button class="primary alt" data-act="start" data-mode="practice" data-id="${SC.id}">Replay night ${SC.num}</button>
-   <button class="ghost" data-act="menu">Main menu</button>`}</div></div>`;
+   <button class="ghost" data-act="menu">Main menu</button>`}`;
 }
 function probDebrief(){
  if (MODE!=='probation' || !RUN || !RUN.nights[SC.id]) return '';
@@ -4897,7 +4943,10 @@ function probButtons(){
 }
 
 
-function toast(msg,sev){ const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'show'+(sev?' sev-'+sev:''); clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; },2800); }
+function toast(msg,sev,alertId){ const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'show'+(sev?' sev-'+sev:'');
+ if (alertId) t.dataset.alert = alertId; else delete t.dataset.alert;
+ const st = $('#strip'); if (st) t.style.top = (st.getBoundingClientRect().bottom - app.getBoundingClientRect().top + 8)+'px';
+ clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; delete t.dataset.alert; },alertId?4000:2400); }
 function dialog(html){ let d = $('#dlg'); if (!d){ if (!html) return; d = document.createElement('div'); d.id = 'dlg'; app.appendChild(d); } d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
 function refreshAll(){ S.ver++; refresh(true); saveShift(); }
 const getA = id => S.alerts.find(a=>a.id===id);
@@ -4941,8 +4990,16 @@ document.addEventListener('click', ev => {
  if (!S) return;
  if (el.dataset.tix){ openSheet({type:'tix',id:el.dataset.tix}); setTimeout(coachRender,0); return; }
  if (el.dataset.ent){ openSheet({type:'ent',id:el.dataset.ent}); setTimeout(coachRender,0); return; }
- if (el.dataset.alert){ openSheet({type:'alert',id:el.dataset.alert}); setTimeout(coachRender,0); }
+ if (el.dataset.alert){ if (el.id==='toast'){ el.className=''; delete el.dataset.alert; } openSheet({type:'alert',id:el.dataset.alert}); setTimeout(coachRender,0); }
 });
+/* swipe the sheet down to close it */
+(()=>{ let y0 = null, dy = 0, panel = null;
+ document.addEventListener('touchstart', e => { const h = e.target.closest('.grab,.shead'); if (!h || e.target.closest('button')) return; panel = h.closest('.panel'); y0 = e.touches[0].clientY; dy = 0; panel.classList.add('drag'); }, {passive:true});
+ document.addEventListener('touchmove', e => { if (y0==null) return; dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = `translateY(${dy}px)`; }, {passive:true});
+ document.addEventListener('touchend', () => { if (y0==null) return; const p = panel; y0 = null; p.classList.remove('drag');
+  if (dy > 110 && S){ S.stack = []; renderSheet(); renderView(); setTimeout(coachRender,0); }
+  else { p.classList.add('snap'); p.style.transform = ''; setTimeout(()=>p.classList.remove('snap'),220); } });
+})();
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over){ if (S.speed){ S.speed = 0; renderSpeed(); } saveShift(); } });
 window.addEventListener('pagehide', () => { if (S && !S.over) saveShift(); });
 
