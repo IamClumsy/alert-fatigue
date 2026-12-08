@@ -168,6 +168,14 @@ main#view{flex:1;overflow-y:auto;padding:4px 12px 24px;-webkit-overflow-scrollin
 .ir span{color:var(--mu);min-width:92px}.ir b{font-weight:500;color:var(--tx)}
 .det.lo{color:var(--tx)}.det.mid{color:var(--am)}.det.hi{color:var(--rd)}
 .intel-card p{margin-top:8px}
+.prob.resume{border-color:rgba(245,185,66,.5);background:linear-gradient(180deg,#1d1810,var(--p1))}.prob.resume .pk{color:var(--am)}
+#coach{position:absolute;left:10px;right:10px;bottom:62px;z-index:45;background:#13202b;border:1px solid var(--cy);border-radius:14px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#coach .ck{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--cy);margin-bottom:4px}
+#coach p{font-size:14.5px;line-height:1.5;color:var(--tx)}#coach b{color:var(--cy)}
+#coach .cb{display:flex;align-items:center;gap:12px;margin-top:8px}#coach .cb .primary{margin:0;width:auto;padding:9px 18px;font-size:14px}#coach .cb .link{margin:0}
+html.coaching .sbody{padding-bottom:190px}html.coaching main#view{padding-bottom:170px}
+.coach-target{outline:3px solid var(--cy)!important;outline-offset:2px;animation:cpulse 1.4s infinite;border-radius:10px}
+@keyframes cpulse{50%{outline-color:rgba(63,208,224,.25)}}
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
 .sheet.hidden{display:none}
@@ -2435,6 +2443,157 @@ const SCN = [
 }
 ];
 
+
+/* ============================== TRAINING SHIFT (night 0) ============================== */
+const TUT = {
+ id:'n0', num:0, week:1, tutorial:true, name:'Training Shift',
+ tag:'A guided practice shift. The clock is stopped.',
+ based:'The basic loop every SOC analyst runs: triage, pivot, check tickets, contain, decide.',
+ brief:'Before your first real night, the day-shift lead walks you through the desk. The clock is stopped and nothing here counts.',
+ intel:['Tonight\u2019s only planned change: CHG-1001, a backup agent install on FS-02.'],
+ ents:{
+  'host:FS-02':['File server · finance shares · 10.20.2.15',150],
+  'host:WS-FIN-07':['Workstation · Finance · primary user t.rivera · 10.20.6.17',50],
+  'user:t.rivera':['Tess Rivera · Finance analyst',40],
+  'user:r.hale':['Robin Hale · IT Ops',40],
+  'ip:91.240.118.29':['External · VPS · no history',0]
+ },
+ alias:{'10.20.2.15':'host:FS-02','10.20.6.17':'host:WS-FIN-07'},
+ bg:[[0.5,'ITSM',R`CHG-1001 approved: r.hale installs the new backup agent on FS-02 tonight 23:00–23:30. Expect a new service and admin logons.`]],
+ noise:[
+  {id:'n0a',t:2,sev:'Medium',src:'SIEM',title:'New service installed on a file server',
+   desc:'A new Windows service was created on FS-02.',
+   ev:[[2,'Win 7045',R`host=FS-02 service="BackupAgent" image=C:\Program Files\Backup\agent.exe account=LocalSystem by=r.hale ref=CHG-1001`,1]],
+   hint:'Tap the ticket number.',
+   explain:'False positive. The approved backup install from CHG-1001, done by the person named on the ticket.'}
+ ],
+ chains:[{name:'Training intrusion', main:true, steps:[
+  {id:'n0c1',t:8,stage:'Initial access',sev:'High',src:'EDR',title:'Excel launched hidden PowerShell that called an outside IP',
+   desc:'EXCEL.EXE started powershell.exe with a hidden window and an encoded command, which then connected out.',
+   req:[],adds:['host:WS-FIN-07','ip:91.240.118.29'],
+   ev:[[0,'Sysmon 1',R`host=WS-FIN-07 user=HARBORLINE\t.rivera parent=EXCEL.EXE image=powershell.exe cmd="powershell -w hidden -enc JABjAD0ATgBlAHcA..."`,1],
+       [0.3,'Sysmon 3',R`host=WS-FIN-07 image=powershell.exe dst=91.240.118.29:443`,1]],
+   hint:'Office apps should never launch hidden PowerShell.',
+   explain:'Real attack. A malicious spreadsheet macro. Blocking the IP and isolating WS-FIN-07 ends it here.'},
+  {id:'n0c2',t:330,stage:'Ransomware',sev:'Critical',src:'EDR',title:'Ransomware',fatal:true,desc:'Encryption.',req:['host:WS-FIN-07'],adds:[],
+   ev:[[0,'EDR',R`ransomware host=WS-FIN-07`,1]],hint:'',explain:'',lose:'Training only.'}
+ ]}]
+};
+const COACH = [
+ {text:'Welcome to the night shift. In a real shift the clock runs and attackers move on a schedule. Tonight it\u2019s stopped, so take your time.', next:true},
+ {enter:()=>{ S.now = 2.2; process(); refresh(true); }, text:'An alert just landed in your <b>Queue</b>. Tap it to open it.', target:['[data-alert="n0a"]'], done:()=>topIs('alert','n0a')},
+ {text:'Every alert is either a <b>real attack</b> or a <b>false positive</b>. This one mentions a ticket number. Tap <b>CHG-1001</b>.', target:['.sbody .ev .tix'], done:()=>topIs('tix','CHG-1001')},
+ {text:'That\u2019s the change calendar: an approved backup install explains the alert. The <b>Tickets</b> tab lists all of tonight\u2019s tickets. Go <b>Back</b>.', target:['[data-act="back"]'], done:()=>topIs('alert','n0a')},
+ {text:'Approved work isn\u2019t an attack. Close it as <b>Benign</b>.', target:['.verdict .ben','[data-act="reopen"]'], done:()=>{ const a = getA('n0a'); return a && a.status==='closed' && a.verdict==='benign'; },
+  alt:()=>{ const a = getA('n0a'); return a && a.verdict==='mal' ? 'This one is approved work. Tap <b>Reopen</b>, then choose <b>Benign</b>.' : ''; }},
+ {enter:()=>{ S.stack = []; renderSheet(); S.tab='queue'; S.now = 8.6; process(); refresh(true); }, text:'Another alert. This one is different. Open it.', target:['[data-alert="n0c1"]'], done:()=>topIs('alert','n0c1')},
+ {text:'Excel launching a hidden, encoded PowerShell that talks to the internet is a classic attack. Tap the <b>IP address</b> to pivot on it.', target:['.sbody .chip.k-ip'], done:()=>topIs('ent','ip:91.240.118.29')},
+ {text:'Pivoting shows everything tied to it. Now tap <b>Run intel lookup</b>. In a real shift it costs one minute.', target:['[data-act="lookup"]'], done:()=>S.intel && S.intel['ip:91.240.118.29']},
+ {text:'A cheap VPS, first seen tonight. Zero detections doesn\u2019t mean safe. <b>Block it</b>: tap the red button, then tap again to confirm.', target:['[data-act="contain"]'], done:()=>S.contained.has('ip:91.240.118.29')},
+ {text:'Now contain the workstation. Go <b>Back</b>, tap <b>WS-FIN-07</b>, then <b>Isolate host</b> (tap twice).', target:()=>topIs('ent','host:WS-FIN-07')?['[data-act="contain"]']:topIs('alert','n0c1')?['.sbody .chip.k-host']:['[data-act="back"]'], done:()=>S.contained.has('host:WS-FIN-07')},
+ {text:'Contained. Now record your call: go <b>Back</b> to the alert and close it as <b>Malicious</b>.', target:()=>topIs('alert','n0c1')?['.verdict .mal','[data-act="reopen"]']:S.stack.length?['[data-act="back"]']:['[data-alert="n0c1"]'], done:()=>{ const a = getA('n0c1'); return a && a.status==='closed' && a.verdict==='mal'; }},
+ {enter:()=>{ S.stack = []; renderSheet(); renderView(); }, text:'That\u2019s the job: triage, pivot, check tickets, contain, decide. Tap <b>Hand off</b> to end the shift and see your debrief.', target:['[data-act="handoff"]','[data-act="endnow"]'], done:()=>S.over}
+];
+let COACH_I = -1;
+const topIs = (type,id) => { const t = S && S.stack[S.stack.length-1]; return !!t && t.type===type && t.id===id; };
+function coachStart(){ COACH_I = -1; coachAdvance(); }
+function coachAdvance(){
+ COACH_I++;
+ if (COACH_I >= COACH.length){ coachEnd(); return; }
+ const st = COACH[COACH_I]; if (st.enter) st.enter(); coachRender();
+}
+function coachEnd(){ COACH_I = -1; const c = $('#coach'); if (c) c.remove(); document.querySelectorAll('.coach-target').forEach(x=>x.classList.remove('coach-target')); document.documentElement.classList.remove('coaching'); }
+function coachRender(){
+ if (COACH_I<0 || !S || !SC || !SC.tutorial) return;
+ const st = COACH[COACH_I];
+ if (st.done && st.done()){ coachAdvance(); return; }
+ let c = $('#coach'); if (!c){ c = document.createElement('div'); c.id = 'coach'; app.appendChild(c); }
+ document.documentElement.classList.add('coaching');
+ const msg = (st.alt && st.alt()) || st.text;
+ c.innerHTML = `<div class="ck">TRAINING · ${COACH_I+1}/${COACH.length}</div><p>${msg}</p><div class="cb">${st.next?'<button class="primary" data-act="coach-next">Next</button>':''}<button class="link" data-act="coach-skip">Skip training</button></div>`;
+ document.querySelectorAll('.coach-target').forEach(x=>x.classList.remove('coach-target'));
+ for (const sel of (typeof st.target==='function' ? st.target() : (st.target||[]))){ const el = document.querySelector(sel); if (el){ el.classList.add('coach-target'); break; } }
+}
+
+/* ============================== REPLAY RANDOMIZER ==============================
+   Every run remaps people, workstations and attacker IPs across all of the night's text,
+   so a replay has new names, new patient-zero machines and new infrastructure. */
+const FIRST = ['Alex','Jordan','Taylor','Morgan','Casey','Avery','Quinn','Drew','Kai','Noah','Maya','Elena','Omar','Wei','Lucas','Diego','Hana','Ivan','Leila','Marcus','Nora','Tomas','Yara','Zane','Ana','Chloe','Felix','Hugo','Iris','Jonah','Kira','Liam','Mila','Theo','Uma','Vera','Ruth','Eli','Farah','Gil','Ines','Jun','Kofi','Lars','Mina','Nils','Odette','Pavel','Rhea','Soren'];
+const LAST = ['Alvarez','Bennett','Chowdhury','Dubois','Eriksen','Fischer','Gupta','Haddad','Ito','Jensen','Larsen','Mendez','Nakamura','Okafor','Petrov','Quinlan','Rossi','Tanaka','Usman','Vargas','Walsh','Xu','Yilmaz','Zimmer','Novak','Brandt','Castillo','Moreau','Sato','Lindqvist','Abara','Farouk','Kaur','Hughes','Mbeki','Duarte','Engel','Fontaine','Grady','Holm','Ivers','Juarez','Kemp','Lowell','Marsh','Nguyen','Ortega','Price','Rahman','Stroud'];
+const ATK_OCT = [5,31,37,45,46,62,77,78,80,85,89,91,92,93,94,141,146,176,178,185,188,193,194,195,212,213,217];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const rxEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let RUNSC = null;
+function prepareRun(id){
+ const base = id==='n0' ? TUT : SCN.find(x=>x.id===id);
+ let json = JSON.stringify(base);
+ if (base.tutorial) return JSON.parse(json);
+ const used = new Set(Object.keys(base.ents).map(k=>k.slice(k.indexOf(':')+1)).concat(Object.keys(base.alias)));
+ const maps = [];
+ for (const k of Object.keys(base.ents)){
+  const kind = k.slice(0,k.indexOf(':')), label = k.slice(k.indexOf(':')+1), info = base.ents[k][0];
+  if (kind==='user' && /^[a-z]\.[a-z]+$/.test(label)){
+   const full = info.split(' · ')[0].trim(); let fn, sn, nl, guard = 0;
+   do { fn = pick(FIRST); sn = pick(LAST); nl = (fn[0]+'.'+sn).toLowerCase(); } while ((used.has(nl) || json.includes(fn)) && ++guard<200);
+   used.add(nl); maps.push(['label',label,nl]);
+   if (/^[A-Z][a-z]+ [A-Z][A-Za-z'\-]+$/.test(full)){ maps.push(['word',full,fn+' '+sn]); maps.push(['word',full.split(' ')[0],fn]); }
+  } else if (kind==='host' && /^(WS|DEV-LT|SALES-LT)-/.test(label)){
+   const m = label.match(/^(.*-)(\d+)$/); if (!m) continue; let nl, guard = 0;
+   do { nl = m[1]+String(2+Math.floor(Math.random()*58)).padStart(m[2].length,'0'); } while (used.has(nl) && ++guard<200);
+   used.add(nl); maps.push(['label',label,nl]);
+  } else if (kind==='ip' && base.ents[k][1]===0 && /no history|vps|hosting|botnet|brute|proxy|seen in aug/i.test(info)){
+   let nl, guard = 0;
+   do { nl = [pick(ATK_OCT),1+Math.floor(Math.random()*254),Math.floor(Math.random()*256),1+Math.floor(Math.random()*253)].join('.'); } while ((used.has(nl) || IP_ORGS.some(p=>nl.startsWith(p[0]))) && ++guard<200);
+   used.add(nl); maps.push(['label',label,nl]);
+  }
+ }
+ // two-phase replace via placeholders so a new value can never be re-replaced
+ maps.forEach((m,i)=>{ const re = m[0]==='label' ? new RegExp('(?<![\\w.\\-])'+rxEsc(m[1])+'(?![\\w\\-])','g') : new RegExp('\\b'+rxEsc(m[1])+'\\b','g'); json = json.replace(re, '\u0000'+i+'\u0000'); });
+ json = json.replace(/\u0000(\d+)\u0000/g, (_,i)=>maps[+i][2]);
+ const sc = JSON.parse(json); sc.remap = maps.filter(m=>m[0]==='label').map(m=>[m[1],m[2]]);
+ return sc;
+}
+
+/* ============================== SAVE / RESUME A SHIFT ============================== */
+const SAVE_KEY = 'graveyard.shift.v1';
+const loadShift = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){ return null; } };
+const clearShift = () => { try { localStorage.removeItem(SAVE_KEY); } catch(e){} };
+function saveShift(){
+ if (!S || !SC || S.over || SC.tutorial) return;
+ try {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({v:1, sc:SC, mode:MODE, now:S.now, tab:S.tab, hints:S.hints, tixSeen:S.tixSeen, intel:S.intel||{}, lookups:S.lookups||0,
+   noise:S.noise, events:S.events.map(e=>({t:e.t,src:e.src,text:e.text,trig:e.trig,ticket:e.ticket})),
+   noiseFired:[...S.noiseFired], noiseEv:Object.fromEntries(Object.entries(S.noiseEv).map(([k,v])=>[k,v.map(e=>e.seq)])),
+   footholds:[...S.footholds], contained:[...S.contained], everContained:[...S.everContained],
+   chains:S.chains.map(c=>({ptr:c.ptr,delay:c.delay,stopped:c.stopped,stoppedAt:c.stoppedAt,fired:c.fired,skipped:c.skipped,delayApplied:c.delayApplied})),
+   alerts:S.alerts.map(a=>({id:a.id,truth:a.truth,sev:a.sev,arrived:a.arrived,status:a.status,verdict:a.verdict,closedAt:a.closedAt,firstClosedAt:a.firstClosedAt,ev:a.ev.map(e=>e.seq),hinted:a.hinted,seen:a.seen})),
+   savedAt:Date.now()}));
+ } catch(e){}
+}
+function resumeShift(){
+ const d = loadShift(); if (!d || !d.sc){ clearShift(); renderMenu(); return; }
+ SC = d.sc; MODE = d.mode; buildEnts(SC);
+ const steps = SC.chains.flatMap(c=>c.steps);
+ S = {now:d.now,speed:0,over:false,endReason:null,alerts:[],events:[],footholds:new Set(d.footholds),contained:new Map(d.contained),everContained:new Set(d.everContained),
+      chains:SC.chains.map((c,i)=>Object.assign({def:c},d.chains[i])),noiseFired:new Set(d.noiseFired),noiseEv:{},tab:d.tab||'queue',stack:[],search:'',hints:d.hints||0,armed:null,ver:0,lastBig:'',lastMin:-1,
+      tixSeen:d.tixSeen||0,breach:null,result:null,intel:d.intel||{},lookups:d.lookups||0,noise:d.noise};
+ S.events = d.events.map((e,i)=>({t:e.t,src:e.src,text:e.text,trig:e.trig,ticket:e.ticket,ents:extract(e.text),seq:i,ids:[...new Set(e.text.match(TIX_RE)||[])]}));
+ for (const k in d.noiseEv) S.noiseEv[k] = d.noiseEv[k].map(i=>S.events[i]);
+ S.alerts = d.alerts.map(a=>Object.assign({}, a, {def:S.noise.find(n=>n.id===a.id) || steps.find(x=>x.id===a.id), ev:a.ev.map(i=>S.events[i])}));
+ renderGame(); refresh(true); startLoop(); toast('Shift resumed. Paused, tap 1× when ready.');
+}
+function probSaved(){
+ const d = loadShift(); if (!d || d.mode!=='probation') return false;
+ dialog(`<h3>Probation shift in progress</h3><p>Finish or hand off your saved probation shift (Night ${d.sc.num}) before starting a practice shift.</p><button class="primary" data-act="resume">Resume probation shift</button><button class="ghost" data-act="dlgx">Cancel</button>`);
+ return true;
+}
+function shiftBanner(){
+ const d = loadShift(); if (!d || !d.sc) return '';
+ return `<div class="prob big resume"><div class="pk">⏸ SHIFT IN PROGRESS · ${d.mode==='probation'?'PROBATION':'PRACTICE'}</div>
+  <p>Night ${d.sc.num}: ${esc(d.sc.name)}, paused at ${clock(d.now)}.</p>
+  <button class="primary" data-act="resume">Resume shift</button>
+  ${d.mode==='probation'?'<button class="ghost" data-act="saved-handoff">Hand off now (scores the shift)</button>':'<button class="ghost" data-act="saved-discard">Discard practice shift</button>'}</div>`;
+}
 /* ============================== ENGINE ============================== */
 /* Carryover: 0–3 benign alerts at random times early in the shift (not labeled, so they can't be spotted by title) */
 const CARRYOVER = [
@@ -2472,7 +2631,7 @@ const CARRYOVER = [
 // SIEM context line: attached at random to real AND benign alerts alike (like real SIEM enrichment)
 const PEER_IPS = ['52.96.88.18','20.190.151.7','104.18.32.47','142.250.65.78','151.101.1.140','13.107.42.14','34.117.59.81','172.67.141.20','23.215.0.136','185.199.108.153'];
 function siemLine(def,t){
- if (Math.random()>=0.5) return null;
+ if ((SC && SC.tutorial) || Math.random()>=0.5) return null;
  const tier = ['tier-1 (critical)','tier-2','tier-3'][Math.floor(Math.random()*3)], sim = [0,0,1,2,3,7,12,31][Math.floor(Math.random()*8)];
  const peer = Math.random()<0.45 ? ` peer=${PEER_IPS[Math.floor(Math.random()*PEER_IPS.length)]}` : '';
  return {t:t+0.05, src:'SIEM', text:`rule="${def.title}" asset=${tier} similar_alerts_30d=${sim}${peer}`};
@@ -2624,7 +2783,7 @@ function renderFired(){
   <div class="row"><button class="primary" data-act="prob-restart-yes">Start over as a new hire</button><button class="ghost" data-act="menu">Main menu</button></div></div>`;
 }
 function probCard(){
- if (!RUN) return `<div class="prob big"><div class="pk">NEW HIRE · DAY 1 OF 90</div><p>Harborline Freight just hired you onto the overnight SOC desk. You have ninety days of probation, with reviews at days 30, 60 and 90. A breach is a strike, and three strikes means you’re out. A clean week with no breaches clears one strike.</p><button class="primary" data-act="prob-new">Clock in for your first shift</button></div>`;
+ if (!RUN) return `<div class="prob big"><div class="pk">NEW HIRE · DAY 1 OF 90</div><p>Harborline Freight just hired you onto the overnight SOC desk. You have ninety days of probation, with reviews at days 30, 60 and 90. A breach is a strike, and three strikes means you’re out. A clean week with no breaches clears one strike.</p>${PROG.tutorialDone?'<button class="primary" data-act="prob-new">Clock in for your first shift</button>':'<button class="primary" data-act="tutorial">Start the training shift (5 min)</button><button class="link" data-act="prob-new">Skip training and clock in</button>'}</div>`;
  const st = runStats();
  if (RUN.status==='fired') return `<div class="prob big bad"><div class="pk">LET GO · DAY ${RUN.firedDay||'?'}</div><p>Three strikes. Your nights stay unlocked in Practice.</p><button class="primary" data-act="fired">See what’s on file</button><button class="ghost" data-act="prob-restart-yes">Start over as a new hire</button></div>`;
  if (RUN.status==='hired') return `<div class="prob big good"><div class="pk">HIRED · PERMANENT ANALYST</div><p>You survived probation with an overall ${st.letter}. Add-on months will continue your career.</p><button class="ghost" data-act="prob-restart">Start a new probation run</button></div>`;
@@ -2680,23 +2839,27 @@ function hl(text){ return esc(text).replace(ENTRE, m => { const id = LAB[m]; con
 const active = id => S.footholds.has(id) && !S.contained.has(id);
 const reqOk = req => (req||[]).every(r => Array.isArray(r) ? r.some(active) : active(r));
 
-function startGame(id,mode){
- MODE = mode||'practice';
- SC = SCN.find(x=>x.id===id); buildEnts(SC);
+function startGame(id,mode,prepared){
+ MODE = mode||'practice'; clearShift(); coachEnd();
+ SC = prepared || prepareRun(id); RUNSC = null; buildEnts(SC);
  S = {now:0,speed:1,over:false,endReason:null,alerts:[],events:[],footholds:new Set(),contained:new Map(),everContained:new Set(),
-      chains:SC.chains.map(c=>({def:c,ptr:0,delay:c.nojitter?0:Math.floor(Math.random()*16),stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
+      chains:SC.chains.map(c=>({def:c,ptr:0,delay:(c.nojitter||SC.tutorial)?0:Math.floor(Math.random()*16),stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
       noiseFired:new Set(),noiseEv:{},tab:'queue',stack:[],search:'',hints:0,armed:null,ver:0,lastBig:'',lastMin:-1,tixSeen:0,breach:null,result:null};
  SC.bg.forEach(b=>pushEv(b[0],b[1],b[2],false,'bg'));
- S.noise = pickCarryover().concat(SC.noise);
+ S.noise = (SC.tutorial ? [] : pickCarryover()).concat(SC.noise);
+ if (SC.tutorial) S.speed = 0;
  S.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3],'noise')); });
  renderGame(); process(); refresh(true); startLoop();
+ if (SC.tutorial) coachStart();
 }
 function pushEv(t,src,text,trig,origin){ const e = {t,src,text,trig:!!trig,ents:extract(text),seq:S.events.length,ids:[...new Set(text.match(TIX_RE)||[])]}; e.ticket = isTicket(src,origin); S.events.push(e); return e; }
 
 function startLoop(){ stopLoop(); LOOP = setInterval(tick, TICK); }
 function stopLoop(){ if (LOOP){ clearInterval(LOOP); LOOP = null; } }
+let SAVE_T = 0;
 function tick(){
  if (!S || S.over || !S.speed) return;
+ if (++SAVE_T % 8 === 0) saveShift();
  S.now = Math.min(SHIFT, S.now + S.speed*(TICK/1000)/SPM);
  process();
  if (S.over) return;
@@ -2705,6 +2868,7 @@ function tick(){
 }
 function refresh(force){
  const c = $('#clk'); if (!c) return;
+ if (force) setTimeout(coachRender,0);
  c.textContent = clock(S.now);
  const vis = S.events.filter(e=>e.t<=S.now).length;
  const big = vis+'|'+S.alerts.length+'|'+S.ver;
@@ -2732,6 +2896,7 @@ const LV = ['Low','Medium','High','Critical'];
 function rollSev(def,truth){
  // Detection-rule severity is noisy in real SOCs: benign alerts sometimes scream, real ones sometimes whisper.
  const i = LV.indexOf(def.sev), r = Math.random();
+ if (SC && SC.tutorial) return def.sev;
  if (truth==='fp') return r<0.15 ? LV[Math.min(3,i+2)] : r<0.5 ? LV[Math.min(3,i+1)] : def.sev;
  if (def.fatal) return def.sev;
  return r<0.35 ? LV[Math.max(0,i-1)] : def.sev;
@@ -2770,10 +2935,13 @@ function resolveChains(){
 function endShift(reason){
  if (S.endReason) return;
  S.over = true; S.endReason = reason; S.stack = S.stack.filter(x=>x.type==='alert'); stopLoop();
- resolveChains(); S.result = computeScore(); recordRun();
- const best = PROG.best[SC.id];
- if (!best || S.result.total > best.score) PROG.best[SC.id] = {score:S.result.total, grade:S.result.grade};
- PROG.unlocked = Math.max(PROG.unlocked, SC.num+1); saveProg();
+ resolveChains(); S.result = computeScore(); recordRun(); clearShift();
+ if (SC.tutorial){ PROG.tutorialDone = true; saveProg(); }
+ else {
+  const best = PROG.best[SC.id];
+  if (!best || S.result.total > best.score) PROG.best[SC.id] = {score:S.result.total, grade:S.result.grade};
+  PROG.unlocked = Math.max(PROG.unlocked, SC.num+1); saveProg();
+ }
  if (reason !== 'breach') renderDebrief();
 }
 
@@ -2837,16 +3005,18 @@ function renderMenu(){
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
    <h1>GRAVEYARD<span>SHIFT</span></h1>
    <p class="sub">Survive your first 90 days on the SOC night shift. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
-  ${probCard()}
-  <div class="practice-h"><b>PRACTICE</b><span>Replay any night you’ve reached. Best grades only, and it never touches your record.</span></div>
+  ${shiftBanner()}${probCard()}
+  <div class="practice-h"><b>PRACTICE</b><span>Replay any night you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
   <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared</span></div>
   ${WEEKS.map(w=>{ const ns = SCN.filter(s=>s.week===w.n); const wd = ns.filter(s=>PROG.best[s.id]).length;
     return `<div class="week ${w.n===4?'hell':''}"><div class="wk"><b>MONTH 1 · WEEK ${w.n} · ${esc(w.name).toUpperCase()}</b><span>${wd}/${ns.length}</span></div><p class="wd">${esc(w.desc)}</p></div><div class="nights">${ns.map(card).join('')}</div>`; }).join('')}
   <p class="foot">Harborline Freight and everyone in it are fictional. The attack chains are modeled on real incidents and published attacker tradecraft.${STORAGE_OK?'':' (Progress can’t be saved in this browser, so every night is unlocked.)'}</p></div>`;
 }
 function renderBrief(id,mode){
- stopLoop(); S = null; mode = mode||'practice';
- const s = SCN.find(x=>x.id===id);
+ stopLoop(); S = null; mode = mode||'practice'; coachEnd();
+ const saved = loadShift();
+ if (saved && saved.mode==='probation' && mode==='probation'){ resumeShift(); return; }
+ const s = RUNSC = prepareRun(id);
  app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ Main menu</button>
   ${mode==='probation'?probStrip():'<div class="practag">PRACTICE · doesn\u2019t affect your probation</div>'}
   <div class="nn">${mode==='probation'?`DAY ${dayOf(s.num)} OF 90 · `:''}WEEK ${s.week} · NIGHT ${s.num} · SHIFT 23:00–05:00</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
@@ -2972,10 +3142,10 @@ const IP_ORGS = [
 const INTEL_OVR = {
  '203.0.113.10':{org:'Harborline Freight · VPN gateway gp-fra-01',asn:'AS64500',type:'Corporate',geo:'Frankfurt, DE',seen:'Every day (Harborline VPN egress)',det:0},
  '198.51.100.24':{org:'Coastal Customs Brokerage',asn:'AS64511',type:'Business ISP (static)',geo:'Wilmington, US',seen:'Weekly (partner SFTP)',det:0},
- '98.51.22.14':{seen:'On 41 of the last 90 days (m.chen)'},
- '73.162.40.8':{geo:'Wilmington, US',seen:'Most weekdays (k.osei)'},
- '102.89.34.5':{seen:'Daily since Nov 10 (g.adeyemi)'},
- '81.2.69.142':{seen:'Since Nov 19 (s.park)'},
+ '98.51.22.14':{seen:'On 41 of the last 90 days (this user\u2019s home)'},
+ '73.162.40.8':{geo:'Wilmington, US',seen:'Most weekdays (this user\u2019s home)'},
+ '102.89.34.5':{seen:'Daily since Nov 10 (one user)'},
+ '81.2.69.142':{seen:'Since Nov 19 (one user)'},
  '126.75.12.40':{seen:'Never before today'},
  'wetransfer.com':{age:'15+ years',registrar:'Corporate registrar',category:'File sharing',det:0},
  'benefitsharbor.com':{age:'6 years',registrar:'Corporate registrar',category:'HR / benefits (contracted vendor HR-V-77)',det:0},
@@ -3067,7 +3237,7 @@ function renderDebrief(){
   <h4>Containment</h4>${contRows?`<div class="crw">${contRows}</div>`:'<p class="mu small">The attacker never got a foothold, and you contained nothing innocent.</p>'}
   <h4>Alert review</h4>${reviews || '<p class="mu small">No alerts fired.</p>'}
   <div class="based"><b>Based on:</b> ${esc(SC.based)}</div>
-  <div class="row">${MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
+  <div class="row">${SC.tutorial ? `<div class="card weekdone" style="text-align:center"><b>Training complete.</b><p class="mu small" style="margin-top:6px">Real shifts run on a clock. Use pause whenever you need to think.</p></div>${RUN?'<button class="primary" data-act="menu">Main menu</button>':'<button class="primary" data-act="prob-new">Clock in for Day 1 →</button><button class="ghost" data-act="menu">Main menu</button>'}` : MODE==='probation'&&RUN&&RUN.nights[SC.id] ? probButtons() : `
    ${next&&next.num<=PROG.unlocked?`<button class="primary" data-act="brief" data-mode="practice" data-id="${next.id}">Practice night ${next.num}: ${esc(next.name)} →</button>`:''}
    <button class="primary alt" data-act="start" data-mode="practice" data-id="${SC.id}">Replay night ${SC.num}</button>
    <button class="ghost" data-act="menu">Main menu</button>`}</div></div>`;
@@ -3089,20 +3259,26 @@ function probButtons(){
 
 function toast(msg,sev){ const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'show'+(sev?' sev-'+sev:''); clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; },2800); }
 function dialog(html){ let d = $('#dlg'); if (!d){ if (!html) return; d = document.createElement('div'); d.id = 'dlg'; app.appendChild(d); } d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
-function refreshAll(){ S.ver++; refresh(true); }
+function refreshAll(){ S.ver++; refresh(true); saveShift(); }
 const getA = id => S.alerts.find(a=>a.id===id);
 
 const ACT = {
  menu:()=>renderMenu(),
  brief:el=>renderBrief(el.dataset.id, el.dataset.mode),
- start:el=>startGame(el.dataset.id, el.dataset.mode),
+ start:el=>{ if (el.dataset.mode!=='probation' && probSaved()) return; startGame(el.dataset.id, el.dataset.mode, RUNSC && RUNSC.id===el.dataset.id ? RUNSC : null); },
+ tutorial:()=>{ if (probSaved()) return; startGame('n0','practice'); },
+ 'coach-next':()=>coachAdvance(),
+ 'coach-skip':()=>{ coachEnd(); PROG.tutorialDone = true; saveProg(); renderMenu(); },
+ resume:()=>resumeShift(),
+ 'saved-discard':()=>{ clearShift(); renderMenu(); },
+ 'saved-handoff':()=>{ resumeShift(); endShift('handoff'); },
  'prob-new':()=>{ newRun(); renderBrief(SCN[0].id,'probation'); },
- 'prob-continue':()=>{ const n = nextProbNight(); if (n) renderBrief(n.id,'probation'); else renderMenu(); },
+ 'prob-continue':()=>{ const sv = loadShift(); if (sv && sv.mode==='probation'){ resumeShift(); return; } const n = nextProbNight(); if (n) renderBrief(n.id,'probation'); else renderMenu(); },
  'prob-restart':()=>dialog(`<h3>Resign and start over?</h3><p>Your current probation run is wiped and you start again on day 1. Practice unlocks and best grades stay.</p><button class="primary" data-act="prob-restart-yes">Start over</button><button class="ghost" data-act="dlgx">Cancel</button>`),
  'prob-restart-yes':()=>{ dialog(''); newRun(); renderBrief(SCN[0].id,'probation'); },
  review:()=>{ const d = reviewDue(); if (d) renderReview(d); else renderMenu(); },
  fired:()=>renderFired(),
- speed:el=>{ if (S.over) return; S.speed = +el.dataset.s; renderSpeed(); },
+ speed:el=>{ if (S.over || (SC && SC.tutorial)) return; S.speed = +el.dataset.s; renderSpeed(); },
  tab:el=>{ S.tab = el.dataset.t; renderTabs(); renderView(); $('#view').scrollTop = 0; },
  close:()=>{ S.stack = []; renderSheet(); renderView(); },
  back:()=>{ S.stack.pop(); renderSheet(true); },
@@ -3121,13 +3297,14 @@ const ACT = {
 
 document.addEventListener('click', ev => {
  const el = ev.target.closest('[data-act],[data-ent],[data-alert],[data-tix]'); if (!el) return;
- if (el.dataset.act !== undefined){ const f = ACT[el.dataset.act]; if (f) f(el); return; }
+ if (el.dataset.act !== undefined){ const f = ACT[el.dataset.act]; if (f) f(el); setTimeout(coachRender,0); return; }
  if (!S) return;
- if (el.dataset.tix){ openSheet({type:'tix',id:el.dataset.tix}); return; }
- if (el.dataset.ent){ openSheet({type:'ent',id:el.dataset.ent}); return; }
- if (el.dataset.alert){ openSheet({type:'alert',id:el.dataset.alert}); }
+ if (el.dataset.tix){ openSheet({type:'tix',id:el.dataset.tix}); setTimeout(coachRender,0); return; }
+ if (el.dataset.ent){ openSheet({type:'ent',id:el.dataset.ent}); setTimeout(coachRender,0); return; }
+ if (el.dataset.alert){ openSheet({type:'alert',id:el.dataset.alert}); setTimeout(coachRender,0); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over && S.speed){ S.speed = 0; renderSpeed(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over){ if (S.speed){ S.speed = 0; renderSpeed(); } saveShift(); } });
+window.addEventListener('pagehide', () => { if (S && !S.over) saveShift(); });
 
 /* ---------- native (Android app) ---------- */
 function handleBack(){
@@ -3142,7 +3319,7 @@ try {
  if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.App){
   document.documentElement.classList.add('native');
   C.Plugins.App.addListener('backButton', () => { if (!handleBack()) C.Plugins.App.exitApp(); });
-  C.Plugins.App.addListener('pause', () => { if (S && !S.over && S.speed){ S.speed = 0; renderSpeed(); } });
+  C.Plugins.App.addListener('pause', () => { if (S && !S.over){ if (S.speed){ S.speed = 0; renderSpeed(); } saveShift(); } });
  }
 } catch(e){}
 

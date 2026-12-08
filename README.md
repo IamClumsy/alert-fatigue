@@ -54,6 +54,10 @@ The main mode is a 90-day new-hire probation on the overnight desk (60 nights ov
 - **Written warnings** for heavy business disruption. Every third warning becomes a strike.
 - **Your manager** (Renee Castillo, SOC Manager) leaves a note after every shift.
 - **Performance reviews at days 30, 60 and 90** use your overall grade (average of nightly grades), detection rate, false-positive handling, time to close, breaches and disruption. Day 90 decides: **Hired**, **Probation extended**, or **Let go**.
+- **Training shift:** a guided, clock-stopped Night 0 that walks new players through an alert, a ticket, a pivot, an intel lookup, containment and a verdict.
+- **Shifts save automatically.** If Android closes the app mid-shift, the main menu offers **Resume shift** (paused) exactly where you left off. A saved probation shift can only be resumed or handed off, never restarted.
+- **Every replay is different:** people, workstations and attacker IPs are re-rolled each run (across logs, tickets, hints and debriefs), 0–3 random benign carryover alerts open each shift, attack timing shifts by 0–15 minutes, and alert severity varies like real detection rules.
+- **Intel lookups:** run a lookup on any external IP or domain (costs 1 minute) for owner, ASN, location, domain age and reputation. Results are realistic, not truthful.
 - **Probation is one shot per night.** **Practice** mode replays any night you've reached, for best grades only, without touching your record.
 
 ## Month 1 (Hell Month): 4 weeks, 20 nights
