@@ -152,6 +152,14 @@ main#view{flex:1;overflow-y:auto;padding:4px 12px 24px;-webkit-overflow-scrollin
 .st{font-size:11px;color:var(--mu);white-space:nowrap}.st.off{color:var(--ac);font-weight:600}
 .grp{font-size:11px;color:var(--mu);margin:14px 4px 6px;letter-spacing:.06em}
 .card.intel{margin:12px 2px 4px}
+.tixhead{margin:12px 2px 10px;padding:12px 14px;border:1px solid rgba(63,208,224,.35);background:rgba(63,208,224,.06);border-radius:12px}
+.tixhead b{display:block;font-size:14px;color:var(--cy);margin-bottom:4px}.tixhead span{font-size:12.5px;color:var(--mu);line-height:1.45}
+.tk{border:1px solid var(--bd);border-left:3px solid var(--cy);background:var(--p1);border-radius:9px;padding:8px 10px;margin-bottom:6px}
+.tk.fresh{border-color:rgba(63,208,224,.5)}
+.tk .tx{font-size:13px;line-height:1.5;color:#c9d5e2;word-break:break-word}
+.tkid{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;color:#06090d;background:var(--cy);padding:1px 7px;border-radius:5px;cursor:pointer}
+.tix{color:var(--cy);font-weight:700;border-bottom:1px dotted currentColor;cursor:pointer}
+.tabs i.nb{background:var(--cy);color:#06090d}
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
 .sheet.hidden{display:none}
@@ -254,7 +262,7 @@ const HOWTO = [
   "Alerts land in the <b>Queue</b>. Open one, read the evidence, and close it as <b>Malicious</b> or <b>Benign</b>.",
   "Tap any highlighted <b>host, user, IP or credential</b> to pivot: you'll see every event that involves it, and the button to contain it.",
   "New evidence keeps arriving <b>after</b> an alert fires. Go back and look again.",
-  "The change calendar (<b>ITSM</b> events in Logs) explains a lot of the scary stuff. Check it before you panic.",
+  "The <b>Tickets</b> tab holds tonight\u2019s change calendar, requests, on-call and policies. It explains a lot of the scary stuff, so check it before you panic. Tap any ticket number (like CHG-2295) to open it.",
   "Containing something innocent costs the business. Missing the attacker costs far more. Your verdict and your containment are scored separately.",
   "The attacker moves on a schedule. Cut off what they depend on and the rest of the chain never happens.",
   "The clock runs in real time (1×, 2×, 4×). Pause whenever you need to think."
@@ -2579,7 +2587,12 @@ function buildEnts(sc){
  ENTRE = new RegExp('(?<![\\w.\\-])('+keys.join('|')+')(?![\\w\\-])','g');
 }
 const extract = text => [...new Set([...text.matchAll(ENTRE)].map(m=>LAB[m[1]]))];
-function hl(text){ return esc(text).replace(ENTRE, m => { const id = LAB[m]; const e = ENTS[id]; return `<span class="ent k-${e.kind}${S && S.contained.has(id)?' off':''}" data-ent="${id}">${m}</span>`; }); }
+const TIX_RE = /\b(?:CHG|REQ|INC|SEC-AW|SEC|MSP|PRB|HR|DS|LGL|SOC|EXC|FIN|DATA|AUD|NET|SW-CAT)-\d+\b/g;
+const CTX_SRC = ['ITSM','HR','Policy','PagerDuty','Jira','Roster','Advisory','Intel','Facilities','Asset','Audit'];
+const CTX_BG_SRC = ['FleetLink','CDN','Veeam','TreasuryNet','AWS','SQL Agent','EDR','IPS','UPS'];
+const isTicket = (src,origin) => CTX_SRC.includes(src) || (origin==='bg' && CTX_BG_SRC.includes(src));
+function hl(text){ return esc(text).replace(ENTRE, m => { const id = LAB[m]; const e = ENTS[id]; return `<span class="ent k-${e.kind}${S && S.contained.has(id)?' off':''}" data-ent="${id}">${m}</span>`; })
+ .replace(TIX_RE, m => `<span class="tix" data-tix="${m}">${m}</span>`); }
 
 const active = id => S.footholds.has(id) && !S.contained.has(id);
 const reqOk = req => (req||[]).every(r => Array.isArray(r) ? r.some(active) : active(r));
@@ -2589,12 +2602,12 @@ function startGame(id,mode){
  SC = SCN.find(x=>x.id===id); buildEnts(SC);
  S = {now:0,speed:1,over:false,endReason:null,alerts:[],events:[],footholds:new Set(),contained:new Map(),everContained:new Set(),
       chains:SC.chains.map(c=>({def:c,ptr:0,delay:0,stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
-      noiseFired:new Set(),noiseEv:{},tab:'queue',stack:[],search:'',hints:0,armed:null,ver:0,lastBig:'',lastMin:-1,breach:null,result:null};
- SC.bg.forEach(b=>pushEv(b[0],b[1],b[2]));
- SC.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3])); });
+      noiseFired:new Set(),noiseEv:{},tab:'queue',stack:[],search:'',hints:0,armed:null,ver:0,lastBig:'',lastMin:-1,tixSeen:0,breach:null,result:null};
+ SC.bg.forEach(b=>pushEv(b[0],b[1],b[2],false,'bg'));
+ SC.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3],'noise')); });
  renderGame(); process(); refresh(true); startLoop();
 }
-function pushEv(t,src,text,trig){ const e = {t,src,text,trig:!!trig,ents:extract(text),seq:S.events.length}; S.events.push(e); return e; }
+function pushEv(t,src,text,trig,origin){ const e = {t,src,text,trig:!!trig,ents:extract(text),seq:S.events.length,ids:[...new Set(text.match(TIX_RE)||[])]}; e.ticket = isTicket(src,origin); S.events.push(e); return e; }
 
 function startLoop(){ stopLoop(); LOOP = setInterval(tick, TICK); }
 function stopLoop(){ if (LOOP){ clearInterval(LOOP); LOOP = null; } }
@@ -2758,13 +2771,14 @@ function renderSpeed(){ const sp = $('#spd'); if (!sp) return; sp.innerHTML = [0
 function renderStrip(){ const el = $('#strip'); if (!el) return; const open = S.alerts.filter(a=>a.status==='open').length;
  el.innerHTML = `<span><b>${open}</b> open</span><span><b>${S.contained.size}</b> contained</span><span class="grow"></span>${S.over?`<button class="handoff" data-act="debrief">Debrief</button>`:`<button class="handoff" data-act="handoff">Hand off</button>`}`; }
 function renderTabs(){ const el = $('#tabs'); if (!el) return; const open = S.alerts.filter(a=>a.status==='open').length;
- el.innerHTML = [['queue','Queue',open],['logs','Logs',0],['resp','Response',0]].map(([k,l,n])=>`<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}">${l}${n?`<i>${n}</i>`:''}</button>`).join(''); }
+ const newTix = S.tab==='tix' ? 0 : Math.max(0, visTickets().length - S.tixSeen);
+ el.innerHTML = [['queue','Queue',open,''],['logs','Logs',0,''],['tix','Tickets',newTix,'nb'],['resp','Response',0,'']].map(([k,l,n,c])=>`<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}">${l}${n?`<i class="${c}">${n}</i>`:''}</button>`).join(''); }
 function renderView(){
  const v = $('#view'); if (!v) return; const st = v.scrollTop;
  if (S.tab==='logs'){
   if (v.dataset.tab!=='logs'){ v.dataset.tab='logs'; v.innerHTML = `<div class="search"><input id="logq" type="search" placeholder="Search: host, user, IP, event ID…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.search)}"></div><div id="logres"></div>`; $('#logq').addEventListener('input',e=>{ S.search = e.target.value; renderLogRes(); }); }
   renderLogRes();
- } else { v.dataset.tab = S.tab; v.innerHTML = S.tab==='queue' ? queueHTML() : respHTML(); }
+ } else { v.dataset.tab = S.tab; if (S.tab==='tix') S.tixSeen = visTickets().length; v.innerHTML = S.tab==='queue' ? queueHTML() : S.tab==='tix' ? tixHTML() : respHTML(); }
  v.scrollTop = st;
 }
 function queueHTML(){
@@ -2788,6 +2802,25 @@ function renderLogRes(){
  r.innerHTML = `<div class="cnt">${list.length} event${list.length===1?'':'s'}${q?' matching':''} · newest first</div>` + list.slice(0,400).map(evHTML).join('');
 }
 function evHTML(e){ return `<div class="ev ${e.src==='SOAR'?'soar':''}"><div class="eh"><span class="et">${clock(e.t,true)}</span><span class="es">${esc(e.src)}</span></div><div class="ex">${hl(e.text)}</div></div>`; }
+const visTickets = () => S.events.filter(e=>e.ticket && e.t<=S.now);
+function tixCard(e){ return `<div class="tk ${e.t>S.now-10?'fresh':''}"><div class="eh"><span class="et">${clock(e.t)}</span><span class="es">${esc(e.src)}</span>${e.ids.length?`<span class="tkid" data-tix="${e.ids[0]}">${e.ids[0]}</span>`:''}</div><div class="tx">${hl(e.text)}</div></div>`; }
+function tixHTML(){
+ const list = visTickets().sort((a,b)=>a.t-b.t||a.seq-b.seq);
+ return `<div class="tixhead"><b>Change calendar & tickets</b><span>Approved changes, requests, incidents, on-call and policy for tonight. Check here before you call anything malicious. Tap a ticket number to see everything tied to it.</span></div>
+  ${list.length ? list.map(tixCard).join('') : '<p class="mu pad small">No tickets yet.</p>'}`;
+}
+function relatedTickets(a){
+ const ev = a.ev.filter(e=>e.t<=S.now), ids = new Set(ev.flatMap(e=>e.ids)), ents = new Set(ev.flatMap(e=>e.ents));
+ return visTickets().filter(t=>t.ids.some(i=>ids.has(i)) || t.ents.some(x=>ents.has(x))).slice(0,4);
+}
+function tixBody(id){
+ const evs = S.events.filter(e=>e.t<=S.now && e.ids.includes(id)).sort((a,b)=>a.t-b.t||a.seq-b.seq);
+ const al = S.alerts.filter(a=>a.ev.some(x=>x.t<=S.now && x.ids.includes(id)));
+ return `<div class="kind" style="color:var(--cy)">Ticket</div><h2 class="mono">${esc(id)}</h2>
+  <h4>Ticket entries</h4>${evs.filter(e=>e.ticket).map(tixCard).join('') || '<p class="mu small">No ticket record for this number yet.</p>'}
+  ${evs.some(e=>!e.ticket)?`<h4>Log events referencing ${esc(id)}</h4>`+evs.filter(e=>!e.ticket).map(evHTML).join(''):''}
+  ${al.length?`<h4>Alerts referencing ${esc(id)}</h4>`+al.map(cardHTML).join(''):''}`;
+}
 function respHTML(){
  const cont = [...S.contained.keys()]; const groups = {};
  Object.values(ENTS).forEach(e=>{ (groups[e.kind] = groups[e.kind] || []).push(e); });
@@ -2805,8 +2838,8 @@ function renderSheet(fresh){
  const top = S.stack[S.stack.length-1], key = top.type+':'+top.id;
  const body = sh.querySelector('.sbody'); const st = (!fresh && body && sh.dataset.key===key) ? body.scrollTop : 0;
  sh.className = 'sheet'+(fresh?' fresh':''); sh.dataset.key = key;
- const label = top.type==='alert' ? 'Alert' : KIND[ENTS[top.id].kind].name;
- sh.innerHTML = `<div class="shade" data-act="close"></div><div class="panel"><div class="shead">${S.stack.length>1?'<button data-act="back">‹ Back</button>':'<span style="min-width:60px"></span>'}<span class="sk">${label}</span><button data-act="close" aria-label="Close">✕</button></div><div class="sbody">${top.type==='alert'?alertBody(top.id):entBody(top.id)}</div></div>`;
+ const label = top.type==='alert' ? 'Alert' : top.type==='tix' ? 'Ticket' : KIND[ENTS[top.id].kind].name;
+ sh.innerHTML = `<div class="shade" data-act="close"></div><div class="panel"><div class="shead">${S.stack.length>1?'<button data-act="back">‹ Back</button>':'<span style="min-width:60px"></span>'}<span class="sk">${label}</span><button data-act="close" aria-label="Close">✕</button></div><div class="sbody">${top.type==='alert'?alertBody(top.id):top.type==='tix'?tixBody(top.id):entBody(top.id)}</div></div>`;
  sh.querySelector('.sbody').scrollTop = st;
 }
 function alertBody(id){
@@ -2817,6 +2850,8 @@ function alertBody(id){
   <div class="meta">${esc(d.src)} · fired ${clock(a.arrived)} · ${a.status==='open'?`open ${Math.floor(S.now-a.arrived)}m`:'closed '+clock(a.closedAt)}</div>
   <p class="desc">${esc(d.desc)}</p><h4>Evidence</h4>${ev.map(evHTML).join('')}
   <h4>Entities <small>tap to pivot and contain</small></h4><div class="chips">${ents.map(chip).join('')}</div>`;
+ if (SC.week===4) h += `<h4>Related tickets</h4><p class="mu small">Ticket enrichment is offline this week. Check the Tickets tab yourself.</p>`;
+ else { const rt = relatedTickets(a); if (rt.length) h += `<h4>Related tickets <small>same hosts, users or ticket numbers</small></h4>${rt.map(tixCard).join('')}`; }
  if (a.hinted) h += `<div class="hint"><b>Senior analyst:</b> ${esc(d.hint)}</div>`;
  else if (!S.over && SC.week===4) h += `<p class="mu small" style="margin-top:14px;text-align:center">Hell Week: the senior analyst is out, so you\u2019re on your own.</p>`;
  else if (!S.over) h += `<button class="ghost" data-act="hint" data-id="${id}">Ask the senior analyst for a hint<small>−50</small></button>`;
@@ -2918,9 +2953,10 @@ const ACT = {
 };
 
 document.addEventListener('click', ev => {
- const el = ev.target.closest('[data-act],[data-ent],[data-alert]'); if (!el) return;
+ const el = ev.target.closest('[data-act],[data-ent],[data-alert],[data-tix]'); if (!el) return;
  if (el.dataset.act !== undefined){ const f = ACT[el.dataset.act]; if (f) f(el); return; }
  if (!S) return;
+ if (el.dataset.tix){ openSheet({type:'tix',id:el.dataset.tix}); return; }
  if (el.dataset.ent){ openSheet({type:'ent',id:el.dataset.ent}); return; }
  if (el.dataset.alert){ openSheet({type:'alert',id:el.dataset.alert}); }
 });
