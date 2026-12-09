@@ -1,0 +1,4 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <!-- moon: night shift -->
+  <path android:fillColor="#FFFFFFFF" android:pathData="M14.5,2.5c-4.97,0 -9,4.03 -9,9s4.03,9 9,9c1.6,0 3.1,-0.42 4.4,-1.15c-3.9,-0.6 -6.9,-3.97 -6.9,-8.03s3,-7.43 6.9,-8.03C17.6,2.92 16.1,2.5 14.5,2.5z"/>
+</vector>

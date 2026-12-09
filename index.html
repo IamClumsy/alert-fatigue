@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Graveyard Shift: SOC — Night-Shift Analyst Sim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -231,6 +231,12 @@ html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 .faq[open] summary:after{content:"\2212"}
 .faq>div{padding:0 16px 14px;color:var(--tx2,#c9d1d9);font-size:14.5px;line-height:1.55}
 .faq ol{padding-left:20px;margin:0}.faq li{margin:6px 0}
+ /* iPhone notch / Dynamic Island and home indicator */
+#app{padding-top:env(safe-area-inset-top)}
+.sheet,.dlg{top:env(safe-area-inset-top)}
+.scr{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+html.native,html.native body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html.native input{-webkit-user-select:text;user-select:text}
 .month-h{margin:34px 2px -6px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--tx);border-top:1px solid var(--bd);padding-top:16px}
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
@@ -4558,6 +4564,29 @@ const TACTIC_ORDER = ['Reconnaissance','Resource Development','Initial Access','
 const C2ALT = {'officecdn-sync.com':'msedge-telemetry.net','hr-portal-sync.azureedge.net':'hr-docs-cache.azureedge.net','trycloudflare.com':'ngrok-free.app',
  'wh-sync.cloud':'wh-cache.cloud','ngrok.io':'trycloudflare.com'};
 
+/* ============================== NATIVE (iOS + Android) ============================== */
+const CAP = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? C.Plugins : null; } catch(e){ return null; } };
+function buzz(kind){
+ const P = CAP();
+ try {
+  if (P && P.Haptics){
+   if (kind==='critical') P.Haptics.notification({type:'WARNING'});
+   else if (kind==='alert') P.Haptics.impact({style:'MEDIUM'});
+   else P.Haptics.impact({style:'LIGHT'});
+  } else if (navigator.vibrate) navigator.vibrate(kind==='critical'?[60,40,60]:kind==='alert'?25:12);
+ } catch(e){}
+}
+async function askNotify(){
+ const P = CAP(); if (!P || !P.LocalNotifications || PROG.notifAsked) return;
+ PROG.notifAsked = true; saveProg();
+ try { const st = await P.LocalNotifications.checkPermissions(); if (st.display==='prompt' || st.display==='prompt-with-rationale') await P.LocalNotifications.requestPermissions(); } catch(e){}
+}
+function remindPaused(){
+ const P = CAP(); if (!P || !P.LocalNotifications || !S || S.over || !SC || SC.tutorial) return;
+ try { P.LocalNotifications.schedule({notifications:[{id:7,title:'Your shift is on hold',body:`Shift ${SC.num}: ${SC.name} is paused at ${clock(S.now)}. The attacker is waiting too.`,schedule:{at:new Date(Date.now()+3*3600*1000)}}]}); } catch(e){}
+}
+function cancelReminder(){ const P = CAP(); try { if (P && P.LocalNotifications) P.LocalNotifications.cancel({notifications:[{id:7}]}); } catch(e){} }
+
 /* ============================== ENGINE ============================== */
 /* Carryover: 0–3 benign alerts at random times early in the shift (not labeled, so they can't be spotted by title) */
 const CARRYOVER = [
@@ -4863,7 +4892,7 @@ const active = id => S.footholds.has(id) && !S.contained.has(id);
 const reqOk = req => (req||[]).every(r => Array.isArray(r) ? r.some(active) : active(r));
 
 function startGame(id,mode,prepared){
- MODE = mode||'practice'; clearShift(); coachEnd();
+ MODE = mode||'practice'; clearShift(); coachEnd(); if (MODE==='probation') askNotify();
  SC = prepared || prepareRun(id); RUNSC = null; buildEnts(SC);
  S = {now:0,speed:1,over:false,endReason:null,alerts:[],events:[],footholds:new Set(),contained:new Map(),everContained:new Set(),
       chains:SC.chains.map(c=>({def:c,ptr:0,delay:(c.nojitter||SC.tutorial)?0:Math.floor(Math.random()*16),stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
@@ -4974,7 +5003,7 @@ function addAlert(def,truth,t,ev){
  S.alerts.push({id:def.id,def,sev,truth,arrived:t,status:'open',verdict:null,closedAt:null,firstClosedAt:null,ev,hinted:false,seen:false});
  S.ver++;
  toast(sev+' · '+def.title, sev, def.id);
- try { if (navigator.vibrate) navigator.vibrate(sev==='Critical'?[60,40,60]:25); } catch(e){}
+ buzz(sev==='Critical'?'critical':'alert');
 }
 function toggleContain(id){
  const e = ENTS[id], k = KIND[e.kind];
@@ -4982,7 +5011,7 @@ function toggleContain(id){
  else {
   S.contained.set(id,S.now); S.everContained.add(id);
   pushEv(S.now,'SOAR',`action=${k.verb} target=${e.label} type=${e.kind} analyst=you result=success`);
-  toast(k.off+': '+e.label);
+  toast(k.off+': '+e.label); buzz('tap');
   for (const ch of S.chains){ const d = ch.def.delay; if (d && d.ent===id && !ch.delayApplied && !ch.stopped && ch.fired.length && ch.ptr < ch.def.steps.length){ ch.delay += d.mins; ch.delayApplied = true; } }
  }
  S.ver++; refresh(true);
@@ -5437,7 +5466,7 @@ const ACT = {
  tab:el=>{ S.tab = el.dataset.t; renderTabs(); renderView(); $('#view').scrollTop = 0; },
  close:()=>{ S.stack = []; SHEET_CLOSED_AT = Date.now(); renderSheet(); renderView(); },
  back:()=>{ S.stack.pop(); renderSheet(true); },
- verdict:el=>{ const a = getA(el.dataset.id); a.status='closed'; a.verdict=el.dataset.v; a.closedAt=S.now; if (a.firstClosedAt==null) a.firstClosedAt=S.now; toast('Closed as '+(a.verdict==='mal'?'Malicious':'Benign')); refreshAll(); },
+ verdict:el=>{ const a = getA(el.dataset.id); a.status='closed'; a.verdict=el.dataset.v; a.closedAt=S.now; if (a.firstClosedAt==null) a.firstClosedAt=S.now; toast('Closed as '+(a.verdict==='mal'?'Malicious':'Benign')); buzz('tap'); refreshAll(); },
  reopen:el=>{ const a = getA(el.dataset.id); a.status='open'; refreshAll(); },
  lookup:el=>{ const id = el.dataset.id; S.intel = S.intel || {}; if (S.intel[id] || S.over) return; S.intel[id] = intelFor(id); S.lookups = (S.lookups||0)+1; S.now = Math.min(SHIFT, S.now+1); toast('Intel lookup done (+1 min)'); process(); if (!S.over) refreshAll(); },
  hint:el=>{ const a = getA(el.dataset.id); if (!a.hinted){ a.hinted = true; S.hints++; } refreshAll(); },
@@ -5482,7 +5511,9 @@ try {
  if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.App){
   document.documentElement.classList.add('native');
   C.Plugins.App.addListener('backButton', () => { if (!handleBack()) C.Plugins.App.exitApp(); });
-  C.Plugins.App.addListener('pause', () => { if (S && !S.over){ if (S.speed){ S.speed = 0; renderSpeed(); } saveShift(); } });
+  C.Plugins.App.addListener('pause', () => { if (S && !S.over){ if (S.speed){ S.speed = 0; renderSpeed(); } saveShift(); remindPaused(); } });
+  C.Plugins.App.addListener('resume', () => cancelReminder());
+  cancelReminder();
  }
 } catch(e){}
 

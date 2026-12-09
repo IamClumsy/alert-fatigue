@@ -32,7 +32,7 @@ jobs:
       - name: Install and build web bundle
         run: |
           npm ci
-          npm run sync
+          npm run sync:android
 
       - name: Unlock upload key
         env:

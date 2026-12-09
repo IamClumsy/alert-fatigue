@@ -1,0 +1,83 @@
+name: iOS build
+
+# Manual for now (macOS minutes cost more on private repos). Run it from the Actions tab.
+# Without Apple secrets it builds the app for the iOS Simulator to prove the project compiles.
+# Once these repository secrets exist it also signs the app and uploads it to TestFlight:
+#   APPLE_TEAM_ID        10-character Team ID (developer.apple.com > Membership)
+#   ASC_KEY_ID           App Store Connect API key ID
+#   ASC_ISSUER_ID        App Store Connect API issuer ID
+#   ASC_KEY_P8           contents of the AuthKey_XXXX.p8 file
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+      HAS_APPLE: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pick Xcode 26
+        run: |
+          ls -d /Applications/Xcode_26*.app | tail -3
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -v beta | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Install and build web bundle
+        run: |
+          npm ci
+          npm run sync:ios
+
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -20
+          mkdir -p dist && cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/dist/graveyard-shift-${VERSION_NAME}-simulator.zip" App.app
+
+      - name: Archive, sign and upload to TestFlight
+        if: env.HAS_APPLE == 'true'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p ~/private_keys && echo "$KEY_P8" > ~/private_keys/AuthKey_${KEY_ID}.p8
+          AUTH="-allowProvisioningUpdates -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER -authenticationKeyPath $HOME/private_keys/AuthKey_${KEY_ID}.p8"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=$BUILD_NUMBER MARKETING_VERSION=$VERSION_NAME \
+            $AUTH archive | tail -20
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export $AUTH | tail -20
+          echo "Uploaded build $BUILD_NUMBER ($VERSION_NAME) to App Store Connect. It shows up in TestFlight after processing."
+
+      - name: Note when Apple secrets are missing
+        if: env.HAS_APPLE != 'true'
+        run: echo "::notice::No Apple secrets yet, so this run only proves the iOS app builds. Add APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 to sign and upload to TestFlight."
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: graveyard-shift-ios-${{ env.VERSION_NAME }}
+          path: dist/*.zip

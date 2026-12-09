@@ -12,6 +12,15 @@
     "SystemBars": {
       "insetsHandling": "native",
       "style": "DARK"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#36e0a0"
     }
+  },
+  "ios": {
+    "backgroundColor": "#06090d",
+    "contentInset": "never",
+    "scrollEnabled": false
   }
 }
