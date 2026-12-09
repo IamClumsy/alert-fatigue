@@ -4739,7 +4739,7 @@ const FAQ = [
  ['The basics', [
   ['What am I doing?', 'You’re the overnight SOC analyst at Harborline Freight, working 23:00–05:00. Alerts arrive in the Queue. Most are noise, and somewhere in there is a real attack moving step by step. Your job is to call every alert right and stop the attacker before they reach the end of their plan.'],
   ['How do I play a shift?', '<ol>'+HOWTO.map(h=>`<li>${h}</li>`).join('')+'</ol>'],
-  ['What does “contain” do?', 'Open a host, user, IP, key or vendor and contain it: isolate the machine, disable the account, block the IP, revoke the key. Anything the attacker depends on that you contain stops the steps that need it. Containing innocent things costs the business points, so contain what the evidence points at.'],
+  ['What does “contain” do?', 'Open a host, user, IP, key or vendor and contain it: isolate the machine, disable the account, block the IP, revoke the key. Anything the attacker depends on that you contain stops the steps that need it. Containing innocent things costs the business points, so contain what the evidence points at. Blocking an attacker\u2019s IP only slows them down while they still hold an account, machine or key: they come back from a new address.'],
   ['When does a shift end?', 'At 05:00, when you tap <b>Hand off</b>, or the moment the attacker finishes their plan (a breach). Handing off early is allowed, but anything still open goes against you.'],
   ['Is any of this real?', 'Harborline Freight and everyone in it are fictional. Each shift is modeled on a real incident or published attacker tradecraft. The “Based on” note in each debrief says which.']
  ]],
