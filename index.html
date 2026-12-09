@@ -2209,6 +2209,7 @@ const SCN = [
  ents:{
   'user:m.vega':['Mara Vega · SOC Tier 2 (day shift) · SIEM admin',80],
   'user:j.osei':['Jamal Osei · SOC Lead',60],
+  'user:k.ibarra':['Kira Ibarra · SOC Tier 1 (early shift, 04:00–12:00)',40],
   'host:LOGCOLL-01':['Log collector · forwards Windows events to the SIEM · 10.20.18.1',300],
   'rule:supp-4662':['SIEM suppression rule · hides event 4662 (directory replication) · created tonight',0],
   'rule:supp-proxy-cdn':['SIEM suppression rule · CDN health-check noise (SOC-112)',60],
@@ -2220,7 +2221,7 @@ const SCN = [
  bg:[
   [0.5,'ITSM',R`SOC-112: j.osei tuning out CDN health-check noise in the proxy rule pack.`],
   [1,'ITSM',R`CHG-2830: LOGCOLL-01 OS patch + reboot 01:00 (expect ~4 min heartbeat gap).`],
-  [2,'Roster',R`SOC: m.vega day shift (07:00–15:00). Overnight: you.`],
+  [2,'Roster',R`SOC: m.vega day shift (07:00–15:00). Overnight: you. Early shift: k.ibarra (04:00–12:00, overlaps you for handover).`],
   [3,'EDR',R`independent EDR telemetry streams directly to the EDR console (does not go through LOGCOLL-01).`]
  ],
  noise:[
@@ -2238,10 +2239,11 @@ const SCN = [
    desc:'Events per second doubled for 10 minutes.',
    ev:[[180,'SIEM',R`eps spike source=FS-02 cause="AV full scan (scheduled)"`,1]],
    hint:'',explain:'False positive. A scheduled AV scan.'},
-  {id:'n18d',t:300,sev:'Low',src:'Identity',title:'SOC analyst sign-in after hours',
-   desc:'An analyst account signed in to the SIEM overnight.',
-   ev:[[300,'Entra ID',R`signin user=you (night shift) app=SIEM device=SOC-WS-01 (that\u2019s you)`,1]],
-   hint:'',explain:'False positive. It\u2019s you.'}
+  {id:'n18d',t:300,sev:'Low',src:'Identity',title:'SOC analyst signed in to the SIEM overnight',
+   desc:'A SOC account signed in to the SIEM console before 05:00.',
+   ev:[[300,'Entra ID',R`signin user=k.ibarra app=SIEM device=SOC-WS-02 (Harborline managed, compliant) src=10.20.4.32 (SOC floor) mfa=FIDO2 result=success`,1],
+       [298,'Badge',R`k.ibarra badge-in SOC floor door 2 at 03:58`]],
+   hint:'',explain:'False positive. k.ibarra\u2019s early shift starts at 04:00 (see the roster): a badge-in on the SOC floor, a managed SOC workstation and a hardware key. Compare that with the midnight sign-in from a VPS.'}
  ],
  chains:[
   {name:'Main intrusion: SOC account takeover → blind the SIEM → DCSync', main:true, delay:{ent:'ip:185.243.218.41',mins:30},
