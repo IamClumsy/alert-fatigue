@@ -6,9 +6,10 @@ each month introduces one or two "real SOC" mechanics, taught in its first week 
 ## Shipped
 - **Month 1: Hell Month** (shifts 1–20) · **Month 2: The Merger** (shifts 21–40)
 - MITRE ATT&CK tagging on every step, C2 techniques, coverage in reviews
+- Field Manual (117 technique cards, 27 badges) and the Daily Drill (v1.1)
 - Android build (Google Play pending), iOS project (Apple account pending, see `store/ios-setup.md`)
 
-## Next (v1.1, before store launch): Field Manual + Daily Drill
+## Shipped in v1.1: Field Manual + Daily Drill
 Build these before the Google Play closed test: Google requires 12 testers for 14 straight days,
 and a daily reason to open the app keeps them playing.
 

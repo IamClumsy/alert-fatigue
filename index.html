@@ -221,6 +221,40 @@ html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 .tac small{grid-column:1/-1;font:500 11px var(--mono);color:var(--mu)}
 .bar{height:7px;background:var(--p2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%}
 .bar i.ok{background:var(--ac)}.bar i.mid{background:var(--am)}.bar i.bad{background:var(--rd)}
+/* Field Manual + Daily Drill */
+.helpbtn.manualbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--tx)}
+.manualbtn small{font:500 12px var(--mono);color:var(--mu)}
+.drillc .dstats,.streak{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px;text-align:center}
+.drillc .dstats b,.streak b{display:block;font:700 22px var(--mono);color:var(--tx)}.drillc .dstats span,.streak span{font-size:11.5px;color:var(--mu)}
+.drillc p{margin:6px 0 10px}.drillc .link{display:block;margin:10px auto 0}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;text-align:center}
+.mstats div{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:10px 4px}
+.mstats b{display:block;font:700 17px var(--mono)}.mstats span{font-size:11px;color:var(--mu)}
+.seg{display:flex;background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:4px;margin:6px 0 10px}
+.seg button{flex:1;padding:10px;border-radius:9px;font-weight:600;color:var(--mu)}.seg button.on{background:var(--p2);color:var(--tx)}
+.tac-h{display:flex;justify-content:space-between;margin:20px 2px 6px;font-size:14px}.tac-h span{font:600 12px var(--mono);color:var(--mu)}
+.bar.thin{height:4px;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 12px;border-radius:12px;border:1.5px solid var(--bd);background:var(--p1);min-height:88px}
+.tcard .tid{font:700 13px var(--mono)}.tcard .tn{font-size:13px;line-height:1.3}.tcard .tt{margin-top:auto;font:500 11px var(--mono);color:var(--mu)}
+.tcard.locked{opacity:.45;border-style:dashed}
+.t1{border-color:#b07a4a!important}.t1 .tid{color:#d39a66}.t2{border-color:#9fb0c0!important}.t2 .tid{color:#cfdae4}.t3{border-color:#f5b942!important;box-shadow:0 0 14px rgba(245,185,66,.18)}.t3 .tid{color:#f5b942}
+.tcard-big{border:1.5px solid var(--bd);border-radius:14px;padding:14px;background:var(--p2)}.tcard-big .tid{font:700 12px var(--mono)}.tcard-big h3{margin:6px 0}.tcard-big .tt{font:500 12px var(--mono);color:var(--mu)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.bdg{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:12px;border:1px dashed var(--bd);background:var(--p1);opacity:.55}
+.bdg.got{opacity:1;border:1.5px solid #f5b942}.bdg .bi{font-size:20px;color:#f5b942}.bdg small{font-size:12px;color:var(--mu);line-height:1.35}.bdg em{font:500 11px var(--mono);color:var(--mu);font-style:normal;margin-top:auto}
+.awards{display:flex;flex-direction:column;gap:8px}.aw{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;border:1px solid var(--bd)}
+.aw .bi{font-size:18px;line-height:1.2}.aw.badge{border-color:#f5b942}.aw.badge .bi{color:#f5b942}.aw b{display:block;font-size:14px}.aw small{font-size:12px;color:var(--mu)}
+.aw.t1 .bi{color:#d39a66}.aw.t2 .bi{color:#cfdae4}.aw.t3 .bi{color:#f5b942}
+.drill{height:100%;display:flex;flex-direction:column}.drill .dquit{width:auto;flex:none;margin:0 0 0 8px;padding:8px 12px;font-size:13px}
+.drill .top .brand{flex:1;min-width:0}
+.grade.wide{font-size:40px;min-width:96px;letter-spacing:-.04em}
+.drill .clk.late{color:var(--rd)}
+.dprog{display:flex;gap:6px;padding:10px 18px 0}.dprog i{flex:1;height:5px;border-radius:3px;background:var(--p2)}.dprog i.ok{background:var(--ac)}.dprog i.bad{background:var(--rd)}.dprog i.cur{background:var(--cy)}
+.dcard{padding-top:16px}.dcard .ev .t,.tcard-big+p+.ev .t,#dlg .ev .t{font:13px/1.5 var(--mono);word-break:break-word}.dcard .ev .src{font:600 11px var(--mono);color:var(--cy)}.dcard.flash-ok{animation:fok .5s}.dcard.flash-bad{animation:fbad .5s}
+@keyframes fok{from{box-shadow:inset 0 0 0 3px var(--ac)}to{box-shadow:none}}@keyframes fbad{from{box-shadow:inset 0 0 0 3px var(--rd)}to{box-shadow:none}}
+.sev{display:inline-block;font:600 12px var(--mono);padding:3px 8px;border-radius:6px;background:var(--p2)}.s-Critical{color:var(--rd)}.s-High{color:var(--or)}.s-Medium{color:var(--am)}.s-Low{color:var(--bl)}
+.sharebox{margin:14px 0;background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:12px}.sharebox pre{font:500 14px var(--mono);white-space:pre-wrap;margin:0 0 10px}
 .helpbtn{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--p1);color:var(--cy);font:600 14px var(--sans);text-align:left}
 .help h2{margin:10px 0 6px}
 .faq-h{margin:22px 2px 8px;font:700 12px var(--mono);letter-spacing:.16em;color:var(--mu)}
@@ -4587,6 +4621,284 @@ function remindPaused(){
 }
 function cancelReminder(){ const P = CAP(); try { if (P && P.LocalNotifications) P.LocalNotifications.cancel({notifications:[{id:7}]}); } catch(e){} }
 
+/* ============================== FIELD MANUAL (technique cards + badges) ============================== */
+// Every ATT&CK technique used by an attack step in the game, with the first shift that teaches it.
+let TECHS = null;
+function techIndex(){
+ if (TECHS) return TECHS;
+ TECHS = {};
+ for (const sc of SCN) for (const ch of sc.chains) for (const st of ch.steps) for (const t of attOf(st.id)){
+  if (!ATTACK[t] || TECHS[t]) continue;
+  TECHS[t] = {id:t, name:ATTACK[t][0], tactic:ATTACK[t][1], shift:sc.num, shiftName:sc.name, based:sc.based, stage:st.stage};
+ }
+ return TECHS;
+}
+const manual = () => (PROG.manual = PROG.manual || {});
+const tierOf = c => !c ? 0 : c.gold ? 3 : c.n>=3 ? 2 : 1;
+const TIER = ['Locked','Bronze','Silver','Gold'];
+function addCatch(t, line, gold, where){
+ const M = manual(), before = tierOf(M[t]);
+ const c = M[t] = M[t] || {n:0, gold:false, line:'', where:''};
+ c.n++; if (gold) c.gold = true;
+ if (!c.line && line){ c.line = line.slice(0,220); c.where = where; }
+ const after = tierOf(c);
+ return after > before ? {t, tier:after} : null;
+}
+function manualPct(){ const all = Object.keys(techIndex()), M = manual(); return all.length ? Math.round(100*all.filter(t=>M[t]).length/all.length) : 0; }
+
+// Achievements: id, name, how, check(ctx). ctx.kind is 'shift', 'drill' or 'review'.
+const BADGES = [
+ {id:'first',   name:'First Blood',        how:'Catch your first real attack.',                                     check:c=>c.kind!=='review' && c.tpOk>0},
+ {id:'s',       name:'By the Book',        how:'Earn an S on any shift.',                                           check:c=>c.kind==='shift' && c.grade==='S'},
+ {id:'evict',   name:'Eviction Notice',    how:'Finish a shift with the attacker fully evicted.',                   check:c=>c.kind==='shift' && c.oc==='good' && !SC.tutorial},
+ {id:'door',    name:'Stopped at the Door',how:'Stop the main attack at its first or second step.',                 check:c=>c.kind==='shift' && c.stoppedAt!=null && c.stoppedAt<=1},
+ {id:'sharp',   name:'Sharpshooter',       how:'A shift with five or more alerts and no wrong or missed calls.',    check:c=>c.kind==='shift' && c.alerts>=5 && c.allOk},
+ {id:'sla',     name:'Inside the SLA',     how:'Close every alert in a shift within 20 minutes.',                   check:c=>c.kind==='shift' && c.alerts>=4 && c.allInSla},
+ {id:'nohint',  name:'No Hand-Holding',    how:'Get an A or S on a non-Hell-Week shift without using a hint.',      check:c=>c.kind==='shift' && !c.hell && !c.hints && 'SA'.includes(c.grade) && !SC.tutorial},
+ {id:'noise',   name:'Signal from Noise',  how:'Correctly clear 10 harmless C2 lookalikes.',                       check:()=>(PROG.stats||{}).lk>=10},
+ {id:'tunnel',  name:'Tunnel Rat',         how:'Fill in every Command and Control card.',                           check:()=>{ const all = Object.values(techIndex()).filter(t=>t.tactic==='Command and Control'); return all.length && all.every(t=>manual()[t.id]); }},
+ {id:'second',  name:'Second Chance',      how:'Get an S on a shift that once breached you.',                       check:c=>c.kind==='shift' && c.grade==='S' && c.wasBreached},
+ {id:'night',   name:'Night Owl',          how:'Finish a shift between 23:00 and 05:00 your local time.',           check:c=>c.kind==='shift' && !SC.tutorial && (h=>h>=23||h<5)(new Date().getHours())},
+ {id:'clean',   name:'Clean Week',         how:'On probation, finish a week with no breaches.',                     check:c=>c.kind==='shift' && c.weekDone && c.weekClean},
+ {id:'quiet',   name:'Quiet Hands',        how:'On probation, finish a week with no business disruption.',          check:c=>c.kind==='shift' && c.weekDone && c.weekNoColl},
+ {id:'straightA',name:'Straight A’s', how:'On probation, earn A or better on all five shifts of a week.',      check:c=>c.kind==='shift' && c.weekDone && c.weekAllA},
+ {id:'hell',    name:'No Training Wheels', how:'On probation, get through a Hell Week with no breaches.',           check:c=>c.kind==='shift' && c.weekDone && c.weekClean && c.hell},
+ {id:'rev1',    name:'First Review',       how:'Reach your 1-month review.',                                        check:c=>c.kind==='review' && c.n>=20},
+ {id:'untouch', name:'Untouchable',        how:'Reach a monthly review with zero strikes ever.',                    check:c=>c.kind==='review' && c.noStrikes},
+ {id:'rev2',    name:'Two Months In',      how:'Reach your 2-month review.',                                        check:c=>c.kind==='review' && c.n>=40},
+ {id:'hired',   name:'Hired',              how:'Pass the 3-month review. (Month 3 is coming.)',                     check:c=>c.kind==='review' && c.hired},
+ {id:'gold',    name:'Gold Standard',      how:'Earn your first gold card.',                                        check:()=>Object.values(manual()).some(c=>c.gold)},
+ {id:'m25',     name:'Field Notes',        how:'Fill in 25% of the Field Manual.',                                  check:()=>manualPct()>=25},
+ {id:'m50',     name:'Well Read',          how:'Fill in half of the Field Manual.',                                 check:()=>manualPct()>=50},
+ {id:'m100',    name:'Encyclopedic',       how:'Fill in every card in the Field Manual.',                           check:()=>manualPct()>=100},
+ {id:'drill1',  name:'Reporting for Duty', how:'Finish your first Daily Drill.',                                    check:c=>c.kind==='drill'},
+ {id:'drill8',  name:'Perfect Drill',      how:'Score 8/8 on a Daily Drill.',                                       check:c=>c.kind==='drill' && c.correct===c.total},
+ {id:'streak7', name:'On Call',            how:'Keep a 7-day drill streak.',                                        check:()=>((PROG.drill||{}).streak||0)>=7},
+ {id:'streak30',name:'Pager Never Sleeps', how:'Keep a 30-day drill streak.',                                       check:()=>((PROG.drill||{}).streak||0)>=30}
+];
+function awardBadges(ctx){
+ PROG.badges = PROG.badges || {}; const got = [];
+ for (const b of BADGES){ if (PROG.badges[b.id]) continue; let ok = false; try { ok = b.check(ctx); } catch(e){}
+  if (ok){ PROG.badges[b.id] = Date.now(); got.push(b); } }
+ return got;
+}
+
+// Called once when a shift ends (practice, probation or training).
+function awardShift(){
+ const r = S.result, al = S.alerts.filter(a=>!a.def.fatal), cards = [];
+ const hell = isHell(SC.week), wasBreached = !!(PROG.breached||{})[SC.id];
+ PROG.stats = PROG.stats || {};
+ for (const a of al){
+  if (a.result!=='ok') continue;
+  if (a.truth==='tp'){
+   const trig = a.ev.find(e=>e.trig) || a.ev[0];
+   const gold = hell || (!a.hinted && a.firstClosedAt!=null && a.firstClosedAt-a.arrived<=SLA);
+   for (const t of attOf(a.id)){ const up = addCatch(t, trig?`${trig.src}: ${trig.text}`:'', gold, `Shift ${SC.num}: ${SC.name}`); if (up) cards.push(up); }
+  } else if (a.id==='lk0') PROG.stats.lk = (PROG.stats.lk||0)+1;
+ }
+ if (S.breach && !SC.tutorial){ PROG.breached = PROG.breached||{}; PROG.breached[SC.id] = true; }
+ const main = S.chains.find(c=>c.def.main);
+ const ctx = {kind:'shift', grade:r.grade, oc:r.oc, tpOk:al.filter(a=>a.truth==='tp'&&a.result==='ok').length, alerts:al.length,
+  allOk:al.every(a=>a.result==='ok'), allInSla:al.every(a=>a.firstClosedAt!=null && a.firstClosedAt-a.arrived<=SLA),
+  hints:S.hints, hell, wasBreached, stoppedAt: main && main.stopped ? main.def.steps.findIndex(x=>x.id===main.stoppedAt) : null};
+ if (MODE==='probation' && RUN){
+  const wk = SCN.filter(x=>x.week===SC.week), recs = wk.map(x=>RUN.nights[x.id]);
+  ctx.weekDone = wk[wk.length-1].id===SC.id && recs.every(Boolean);
+  if (ctx.weekDone){ ctx.weekClean = recs.every(x=>!x.breach); ctx.weekNoColl = recs.every(x=>!x.coll); ctx.weekAllA = recs.every(x=>'SA'.includes(x.grade)); }
+ }
+ const badges = awardBadges(ctx); saveProg();
+ S.awards = {cards, badges};
+}
+function awardsHTML(aw){
+ if (!aw || (!aw.cards.length && !aw.badges.length)) return '';
+ const T = techIndex();
+ return `<h4>New in your Field Manual</h4><div class="card awards">
+  ${aw.badges.map(b=>`<div class="aw badge"><span class="bi">★</span><div><b>${esc(b.name)}</b><small>${esc(b.how)}</small></div></div>`).join('')}
+  ${aw.cards.map(c=>`<div class="aw t${c.tier}" data-act="card" data-t="${c.t}"><span class="bi">${['','●','●','●'][c.tier]}</span><div><b>${esc(c.t)} · ${esc((T[c.t]||{}).name||'')}</b><small>${TIER[c.tier]} card${c.tier>1?' upgrade':''} · ${esc((T[c.t]||{}).tactic||'')}</small></div></div>`).join('')}
+  <button class="link" data-act="manual" style="margin-top:6px">Open the Field Manual ›</button></div>`;
+}
+
+function renderManual(tab){
+ stopLoop(); S = null; dialog(''); tab = tab || 'cards';
+ const T = techIndex(), M = manual(), pct = manualPct(), nb = Object.keys(PROG.badges||{}).length;
+ let body = '';
+ if (tab==='cards'){
+  body = TACTIC_ORDER.map(tac=>{
+   const ts = Object.values(T).filter(t=>t.tactic===tac).sort((a,b)=>a.id.localeCompare(b.id)); if (!ts.length) return '';
+   const have = ts.filter(t=>M[t.id]).length;
+   return `<div class="tac-h"><b>${esc(tac)}</b><span>${have}/${ts.length}</span></div><div class="bar thin"><i class="ok" style="width:${Math.round(100*have/ts.length)}%"></i></div>
+    <div class="cards">${ts.map(t=>{ const c = M[t.id], k = tierOf(c);
+     return k ? `<button class="tcard t${k}" data-act="card" data-t="${t.id}"><span class="tid">${esc(t.id)}</span><span class="tn">${esc(t.name.replace(/^[^:]+: /,''))}</span><span class="tt">${TIER[k]} · ×${c.n}</span></button>`
+              : `<div class="tcard locked"><span class="tid">????</span><span class="tn">Not caught yet</span><span class="tt">Shift ${t.shift}+</span></div>`; }).join('')}</div>`;
+  }).join('');
+ } else {
+  body = `<div class="badges">${BADGES.map(b=>{ const at = (PROG.badges||{})[b.id];
+   return `<div class="bdg ${at?'got':''}"><span class="bi">${at?'★':'☆'}</span><b>${esc(b.name)}</b><small>${esc(b.how)}</small>${at?`<em>${new Date(at).toLocaleDateString()}</em>`:''}</div>`; }).join('')}</div>`;
+ }
+ app.innerHTML = `<div class="scr manual"><button class="back" data-act="menu">‹ Main menu</button>
+  <h2>Field Manual</h2><p class="mu small">Catch a real attack to fill in its technique card. Bronze: caught once. Silver: three times. Gold: caught in a Hell Week, or without a hint inside the 20-minute SLA.</p>
+  <div class="mstats"><div><b>${pct}%</b><span>cards</span></div><div><b>${Object.keys(M).filter(t=>T[t]).length}/${Object.keys(T).length}</b><span>techniques</span></div><div><b>${Object.values(M).filter(c=>c.gold).length}</b><span>gold</span></div><div><b>${nb}/${BADGES.length}</b><span>badges</span></div></div>
+  <div class="seg"><button class="${tab==='cards'?'on':''}" data-act="manual" data-tab="cards">Technique cards</button><button class="${tab==='badges'?'on':''}" data-act="manual" data-tab="badges">Badges</button></div>
+  ${body}</div>`;
+ app.querySelector('.scr').scrollTop = 0;
+}
+function cardDialog(t){
+ const T = techIndex()[t] || {id:t, name:(ATTACK[t]||[''])[0], tactic:(ATTACK[t]||['',''])[1]}, c = manual()[t], k = tierOf(c);
+ dialog(`<div class="tcard-big t${k}"><span class="tid">${esc(t)} · ${esc(T.tactic)}</span><h3>${esc(T.name)}</h3><span class="tt">${TIER[k]} card · caught ${c?c.n:0}×</span></div>
+  ${c&&c.line?`<p class="mu small" style="margin:12px 0 4px">What it looked like in your logs (${esc(c.where)}):</p><div class="ev"><div class="t">${esc(c.line)}</div></div>`:''}
+  <p class="small" style="margin-top:12px">First seen in <b>Shift ${T.shift}: ${esc(T.shiftName||'')}</b>${T.stage?` as “${esc(T.stage)}”`:''}.</p>
+  ${T.based?`<p class="mu small" style="margin-top:8px">Based on: ${esc(T.based)}</p>`:''}
+  <a class="att" style="margin-top:12px" href="${attURL(t)}" target="_blank" rel="noopener">Open ${esc(t)} on ${t.startsWith('AML.')?'atlas':'attack'}.mitre.org ›</a>
+  <button class="ghost" data-act="dlgx" style="margin-top:14px">Close</button>`);
+}
+
+/* ============================== DAILY DRILL ============================== */
+const DRILL_EPOCH = new Date(2026,11,1);
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayNum = (d=new Date()) => Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - DRILL_EPOCH)/864e5) + 1;
+const daysBetween = (a,b) => Math.round((new Date(b+'T00:00') - new Date(a+'T00:00'))/864e5);
+function mulberry(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1 | seed); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+const DRILL_N = 8, DRILL_MS = 5*60*1000;
+let DR = null, DRT = null;
+function buildDrill(key){
+ const rnd = mulberry(hashStr('alert-fatigue-drill-'+key));
+ const reach = Math.max(5, Math.min(PROG.unlocked||1, SCN.length));
+ const tp = [], fp = [];
+ for (const sc of SCN.filter(s=>s.num<=reach)){
+  for (const n of sc.noise) (n.truth==='tp'?tp:fp).push({sc:sc.id, id:n.id, kind:'noise'});
+  for (const ch of sc.chains) for (const st of ch.steps) if (!st.fatal) tp.push({sc:sc.id, id:st.id, kind:'step'});
+ }
+ CARRYOVER.concat(LOOKALIKE).forEach((c,i)=>fp.push({kind:'co', i, lk:i>=CARRYOVER.length}));
+ const take = (arr,n) => { const a = arr.slice(), out = []; while (out.length<n && a.length) out.push(a.splice(Math.floor(rnd()*a.length),1)[0]); return out; };
+ const nTp = 2 + Math.floor(rnd()*3);
+ const picks = take(tp,nTp).concat(take(fp,DRILL_N-nTp));
+ for (let i=picks.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [picks[i],picks[j]] = [picks[j],picks[i]]; }
+ const prepared = {};
+ return picks.map(p=>{
+  if (p.kind==='co'){ const c = CARRYOVER.concat(LOOKALIKE)[p.i];
+   return {title:c.title, sev:c.sev, src:c.src, desc:c.desc, lines:[[c.src,c.text]], truth:'fp', explain:c.explain, att:[], lk:p.lk}; }
+  const sc = prepared[p.sc] = prepared[p.sc] || prepareRun(p.sc);
+  const def = p.kind==='noise' ? sc.noise.find(n=>n.id===p.id) : sc.chains.flatMap(c=>c.steps).find(s=>s.id===p.id);
+  const lines = def.ev.slice(0,4).map(e=>[e[1],e[2]]);
+  return {title:def.title, sev:def.sev, src:def.src, desc:def.desc, lines, truth:p.kind==='step'?'tp':(def.truth||'fp'), explain:def.explain, att:p.kind==='step'?attOf(def.id):[], shift:SCN.find(s=>s.id===p.sc).num};
+ });
+}
+function drillState(){ return PROG.drill = PROG.drill || {last:null, streak:0, best:0, comp:0, hist:[], remind:null}; }
+function startDrill(){
+ stopLoop(); S = null; coachEnd();
+ const key = dayKey(), d = drillState();
+ DR = {key, num:dayNum(), items:buildDrill(key), i:0, ans:[], t0:Date.now(), counted:d.last!==key, done:false};
+ renderDrill(); clearInterval(DRT); DRT = setInterval(drillTick, 250);
+}
+function drillLeft(){ return Math.max(0, DRILL_MS - (Date.now()-DR.t0)); }
+const mmss = ms => { const s = Math.ceil(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+function drillTick(){
+ if (!DR || DR.done){ clearInterval(DRT); return; }
+ const el = $('#dclk'); const left = drillLeft();
+ if (el){ el.textContent = mmss(left); el.classList.toggle('late', left<60000); }
+ const bar = $('#dbar'); if (bar) bar.style.width = (100*left/DRILL_MS)+'%';
+ if (!left) finishDrill();
+}
+function renderDrill(){
+ const it = DR.items[DR.i];
+ app.innerHTML = `<div class="drill"><header class="top"><div class="brand"><b>DAILY DRILL #${DR.num}${DR.counted?'':' · PRACTICE'}</b><span>Alert ${DR.i+1} of ${DR.items.length}</span></div><div class="clk" id="dclk">${mmss(drillLeft())}</div><button class="ghost dquit" data-act="drill-quit">Quit</button></header>
+  <div class="shiftbar"><i id="dbar" style="width:${100*drillLeft()/DRILL_MS}%"></i></div>
+  <div class="dprog">${DR.items.map((x,i)=>`<i class="${i<DR.ans.length?(DR.ans[i].ok?'ok':'bad'):i===DR.i?'cur':''}"></i>`).join('')}</div>
+  <div class="scr dcard ${DR.flash||''}">
+   <span class="sev s-${it.sev}">${esc(it.sev)}</span> <span class="mu small">${esc(it.src)}</span>
+   <h2 style="margin-top:8px">${esc(it.title)}</h2><p class="lead">${esc(it.desc)}</p>
+   <h4>Evidence</h4>${it.lines.map(l=>`<div class="ev"><div class="eh"><span class="src">${esc(l[0])}</span></div><div class="t">${esc(l[1])}</div></div>`).join('')}
+  </div>
+  <div class="sfoot"><div class="verdict"><button class="mal" data-act="drill-answer" data-v="mal">Malicious</button><button class="ben" data-act="drill-answer" data-v="benign">Benign</button></div></div></div>`;
+ DR.flash = '';
+}
+function drillAnswer(v){
+ if (!DR || DR.done) return;
+ const it = DR.items[DR.i], ok = (v==='mal') === (it.truth==='tp');
+ DR.ans.push({v, ok, t:Date.now()-DR.t0}); buzz(ok?'tap':'alert');
+ DR.i++; DR.flash = ok ? 'flash-ok' : 'flash-bad';
+ if (DR.i >= DR.items.length) finishDrill(); else renderDrill();
+}
+function finishDrill(){
+ if (!DR || DR.done) return; DR.done = true; clearInterval(DRT);
+ const correct = DR.ans.filter(a=>a.ok).length, total = DR.items.length, all = DR.ans.length===total;
+ const used = all ? DR.ans[DR.ans.length-1].t : DRILL_MS;
+ const score = correct*100 + (all ? Math.floor((DRILL_MS-used)/1000) : 0);
+ const cards = [];
+ DR.items.forEach((it,i)=>{ const a = DR.ans[i]; if (!a || !a.ok) return;
+  if (it.truth==='tp') for (const t of it.att){ const up = addCatch(t, `${it.lines[0][0]}: ${it.lines[0][1]}`, false, `Daily Drill #${DR.num}`); if (up) cards.push(up); }
+  else if (it.lk){ PROG.stats = PROG.stats||{}; PROG.stats.lk = (PROG.stats.lk||0)+1; } });
+ const d = drillState(); let streakMsg = '';
+ if (DR.counted){
+  if (!d.last) d.streak = 1;
+  else { const gap = daysBetween(d.last, DR.key) - 1;
+   if (gap<=0) d.streak++; else if (d.comp>=gap){ d.comp -= gap; d.streak++; streakMsg = `${gap} comp day${gap>1?'s':''} covered the gap.`; } else d.streak = 1; }
+  if (correct===total && d.comp<2){ d.comp++; streakMsg += (streakMsg?' ':'')+'Perfect drill: +1 comp day.'; }
+  d.best = Math.max(d.best||0, d.streak); d.last = DR.key;
+  d.hist = (d.hist||[]).concat([{d:DR.key, n:DR.num, c:correct, tot:total, ms:used, s:score}]).slice(-30);
+ }
+ const badges = awardBadges({kind:'drill', correct, total, tpOk:DR.items.filter((it,i)=>it.truth==='tp'&&DR.ans[i]&&DR.ans[i].ok).length});
+ saveProg();
+ DR.result = {correct, total, used, score, cards, badges, streakMsg, all};
+ renderDrillResult();
+}
+function drillShareText(){
+ const r = DR.result, grid = DR.items.map((it,i)=>DR.ans[i]?(DR.ans[i].ok?'🟩':'🟥'):'⬛').join('');
+ return `Alert Fatigue · Daily Drill #${DR.num} · ${r.correct}/${r.total} · ${r.all?mmss(r.used):'time ran out'}\n${grid}`;
+}
+function renderDrillResult(){
+ const r = DR.result, d = drillState();
+ const best = (d.hist||[]).filter(h=>h.tot===r.total).reduce((m,h)=>Math.max(m,h.s),0);
+ app.innerHTML = `<div class="scr deb"><div class="nn">DAILY DRILL #${DR.num}${DR.counted?'':' · PRACTICE (doesn’t count)'}</div>
+  <div class="gradebox"><div class="grade wide g-${r.correct===r.total?'S':r.correct>=6?'A':r.correct>=4?'C':'F'}">${r.correct}/${r.total}</div><div>
+   <div class="outcome ${r.correct>=6?'good':r.correct>=4?'mid':'bad'}">${r.correct===r.total?'Perfect drill':r.correct>=6?'Sharp':r.correct>=4?'Shaky':'Rough night'}</div>
+   <p>${r.all?`Finished in ${mmss(r.used)}`:'Time ran out'} · ${r.score} pts${DR.counted&&best===r.score?' · personal best':''}</p></div></div>
+  <div class="sharebox"><pre>${esc(drillShareText())}</pre><button class="primary" data-act="drill-share">Share result</button></div>
+  ${DR.counted?`<div class="card streak"><div><b>${d.streak}</b><span>day streak</span></div><div><b>${d.best}</b><span>best</span></div><div><b>${d.comp}</b><span>comp days</span></div></div>${r.streakMsg?`<p class="mu small" style="margin-top:6px">${esc(r.streakMsg)}</p>`:''}`:''}
+  ${awardsHTML({cards:r.cards, badges:r.badges})}
+  <h4>Review</h4>${DR.items.map((it,i)=>{ const a = DR.ans[i];
+   return `<div class="rv ${a?(a.ok?'ok':'wrong'):'open'}"><div class="rh"><span class="ri">${a?(a.ok?'✓':'✗'):'–'}</span><div><b>${esc(it.title)}</b>
+    <div class="rm"><span class="${it.truth==='tp'?'tp-tag':'fp-tag'}">${it.truth==='tp'?'Real attack':'False positive'}</span> · your call: ${a?(a.v==='mal'?'Malicious':'Benign'):'no answer'}${it.shift?` · from shift ${it.shift}`:''}</div>
+    <p>${esc(it.explain||'')}</p>${it.truth==='tp'?`<div class="atts">${it.att.map(t=>`<a class="att" href="${attURL(t)}" target="_blank" rel="noopener"><i>${esc((ATTACK[t]||['',''])[1])}</i> ${esc(t)} · ${esc((ATTACK[t]||[''])[0])}</a>`).join('')}</div>`:''}</div></div></div>`; }).join('')}
+  <div class="row"><button class="primary" data-act="menu">Main menu</button><button class="ghost" data-act="drill">Run it again (practice)</button></div></div>`;
+ app.querySelector('.scr').scrollTop = 0;
+}
+async function shareDrill(){
+ const text = drillShareText(), P = CAP();
+ try { if (P && P.Share){ await P.Share.share({text}); return; } } catch(e){ return; }
+ try { if (navigator.share){ await navigator.share({text}); return; } } catch(e){ return; }
+ try { await navigator.clipboard.writeText(text); toastMenu('Copied to clipboard'); } catch(e){ dialog(`<h3>Share</h3><pre style="white-space:pre-wrap">${esc(text)}</pre><button class="ghost" data-act="dlgx">Close</button>`); }
+}
+function toastMenu(msg){ let t = $('#toast'); if (!t){ t = document.createElement('div'); t.id = 'toast'; app.appendChild(t); } t.style.top = '20px'; t.textContent = msg; t.className = 'show'; setTimeout(()=>{ t.className=''; },1600); }
+function drillCard(){
+ if (!PROG.tutorialDone) return '';
+ const d = drillState(), today = dayKey(), done = d.last===today, h = (d.hist||[]).slice(-1)[0];
+ const atRisk = d.last && !done && daysBetween(d.last,today)>1 && d.comp < daysBetween(d.last,today)-1;
+ return `<div class="prob big drillc"><div class="pk">DAILY DRILL #${dayNum()} · 8 ALERTS · 5 MIN</div>
+  <div class="dstats"><div><b>${d.streak||0}</b><span>day streak</span></div><div><b>${d.comp||0}</b><span>comp days</span></div><div><b>${d.best||0}</b><span>best streak</span></div></div>
+  ${done ? `<p>Today: <b>${h.c}/${h.tot}</b> in ${mmss(h.ms)}. Next drill at midnight.</p><button class="ghost" data-act="drill">Practice it again</button>`
+         : `<p>${atRisk?'Your streak will reset if you skip today. ':''}Triage 8 alerts before the clock runs out. Same drill for everyone today.</p><button class="primary" data-act="drill">Start today’s drill</button>`}
+  <button class="link" data-act="drill-remind">Daily reminder: ${d.remind==null?'off':String(d.remind).padStart(2,'0')+':00'}</button></div>`;
+}
+function remindDialog(){
+ const P = CAP();
+ if (!P || !P.LocalNotifications){ dialog(`<h3>Daily reminder</h3><p>Reminders work in the Android and iPhone apps.</p><button class="ghost" data-act="dlgx">OK</button>`); return; }
+ dialog(`<h3>Daily reminder</h3><p>A notification each day when the new drill is ready.</p>
+  ${[8,12,18,21].map(h=>`<button class="ghost" data-act="drill-remind-set" data-h="${h}" style="margin-top:8px">${String(h).padStart(2,'0')}:00</button>`).join('')}
+  <button class="ghost" data-act="drill-remind-set" data-h="off" style="margin-top:8px">Off</button>`);
+}
+async function setReminder(h){
+ const P = CAP(), d = drillState();
+ try { await P.LocalNotifications.cancel({notifications:[{id:9}]}); } catch(e){}
+ if (h==='off'){ d.remind = null; saveProg(); dialog(''); renderMenu(); return; }
+ try {
+  const st = await P.LocalNotifications.checkPermissions(); if (st.display!=='granted') await P.LocalNotifications.requestPermissions();
+  await P.LocalNotifications.schedule({notifications:[{id:9,title:'Daily Drill is ready',body:'8 alerts, 5 minutes. Keep your on-call streak alive.',schedule:{on:{hour:+h,minute:0},allowWhileIdle:true}}]});
+  d.remind = +h;
+ } catch(e){ d.remind = null; }
+ saveProg(); dialog(''); renderMenu();
+}
+
 /* ============================== ENGINE ============================== */
 /* Carryover: 0–3 benign alerts at random times early in the shift (not labeled, so they can't be spotted by title) */
 const CARRYOVER = [
@@ -4796,7 +5108,7 @@ function attGrid(){
 }
 function renderReview(n){
  stopLoop(); S = null; const day = REVIEW_AT[n], st = runStats(); const [vc,verdict] = verdictFor(day, st);
- RUN.reviews[n] = {day,verdict,gpa:st.gpa,letter:st.letter};
+ RUN.reviews[n] = {day,verdict,gpa:st.gpa,letter:st.letter}; setTimeout(saveProg,0);
  if (day===90){ RUN.status = vc==='good'?'hired':vc==='mid'?'extended':'fired'; if (RUN.status==='fired') RUN.firedShift = 60; }
  saveRun();
  const pctTxt = (a,b)=> b?Math.round(100*a/b)+'%':'–';
@@ -4816,6 +5128,7 @@ function renderReview(n){
    <div class="ln"><span>Business disruption</span><b class="${st.coll?'neg':'pos'}">${st.coll?'−'+st.coll:'0'}</b></div></div>
   <h4>Grades by week</h4><div class="lines">${weeks}</div>
   ${attGrid()}
+  ${awardsHTML({cards:[], badges:awardBadges({kind:'review', n, noStrikes:!SCN.some(s=>RUN.nights[s.id]&&RUN.nights[s.id].ev.some(e=>e.k==='strike')), hired:RUN.status==='hired'})})}
   <div class="row">
    ${RUN.status==='fired'?`<button class="primary" data-act="fired">Continue</button>`:
      next?`<button class="primary" data-act="prob-continue">Shift ${next.num}: ${esc(next.name)} →</button>`:
@@ -5031,7 +5344,7 @@ function resolveChains(){
 function endShift(reason){
  if (S.endReason) return;
  S.over = true; S.endReason = reason; S.stack = S.stack.filter(x=>x.type==='alert'); stopLoop();
- resolveChains(); S.result = computeScore(); recordRun(); clearShift();
+ resolveChains(); S.result = computeScore(); recordRun(); clearShift(); try { awardShift(); } catch(e){ S.awards = null; }
  if (SC.tutorial){ PROG.tutorialDone = true; saveProg(); }
  else {
   const best = PROG.best[SC.id];
@@ -5098,7 +5411,7 @@ const FAQ = [
   ['Is any of this real?', 'Harborline Freight and everyone in it are fictional. Each shift is modeled on a real incident or published attacker tradecraft. The “Based on” note in each debrief says which.']
  ]],
  ['Grades and scoring', [
-  ['How is a shift graded?', 'Points for each alert you call correctly (a real attack is worth more than a false positive, with a bonus for closing within 30 minutes), points for everything compromised that you contain, and a big bonus for stopping the attack early. You lose points for wrong calls, alerts left open, compromised things still live at hand-off, innocent things you contained, and hints you used. Your total is compared with a perfect shift.'],
+  ['How is a shift graded?', 'Points for each alert you call correctly (a real attack is worth more than a false positive, with a bonus for closing within 20 minutes), points for everything compromised that you contain, and a big bonus for stopping the attack early. You lose points for wrong calls, alerts left open, compromised things still live at hand-off, innocent things you contained, and hints you used. Your total is compared with a perfect shift.'],
   ['What do the letters mean?', '<b>S</b> 90%+ of a perfect shift · <b>A</b> 75%+ · <b>B</b> 60%+ · <b>C</b> 45%+ · <b>D</b> 25%+ · <b>F</b> below that. If the attacker is still inside at hand-off, the best you can get is a D. If you stopped the attack but left something compromised live, the best you can get is a B.'],
   ['What are hints?', 'Most shifts have a senior analyst you can ask for a nudge on an alert. Each hint costs 50 points. Hell Weeks have no senior analyst, so no hints.'],
   ['What is MITRE ATT&CK?', 'ATT&CK is the industry\u2019s shared catalogue of attacker behavior, kept by MITRE: tactics (the attacker\u2019s goal at that step, like Credential Access or Command and Control) and techniques (how they did it, like T1003.006 DCSync). Every attack step in the game is tagged with the real technique IDs. You see them in the debrief, tap one to open its page on attack.mitre.org, and your monthly review shows which tactics you catch and which you miss.'],
@@ -5119,6 +5432,8 @@ const FAQ = [
   ['What is Practice?', 'Replay any shift you’ve reached as often as you like. It never affects probation: no strikes, no reviews. Only your best grade per shift is kept.'],
   ['Is a replay the same every time?', 'No. Every run gets new people, machines and attacker IPs, and alerts arrive at different times, so you can’t win on memory alone.'],
   ['What if I leave the app mid-shift?', 'The game pauses and saves. Come back and tap <b>Resume shift</b> on the menu. It stays paused until you pick a speed. A saved probation shift has to be finished or handed off before you can practice.'],
+  ['What is the Field Manual?', 'Your trophy room. Every ATT&CK technique in the game has a card that stays locked until you correctly flag a real attack that uses it. Cards go bronze (caught once), silver (three times) and gold (caught in a Hell Week, or without a hint inside the 20-minute SLA). Tap a card to see the log line you caught it on, the real incident behind it, and its MITRE page. Badges are for milestones like a perfect shift or a clean week.'],
+  ['What is the Daily Drill?', 'Eight alerts in five minutes, malicious or benign, once a day. Everyone gets the same drill on the same day, picked from shifts you\u2019ve already reached. Finishing it keeps your on-call streak going; a perfect drill earns a comp day (up to two) that covers a missed day. You can replay it for practice, but only the first run counts. Correct catches also fill in Field Manual cards.'],
   ['Can I redo the training?', 'Yes. Tap the button below to replay the 5-minute training shift.']
  ]]
 ];
@@ -5133,7 +5448,7 @@ function renderHelp(from){
 }
 
 function renderMenu(){
- stopLoop(); S = null; dialog('');
+ stopLoop(); S = null; dialog(''); clearInterval(DRT); DR = null;
  const done = SCN.filter(s=>PROG.best[s.id] && 'SABC'.includes(PROG.best[s.id].grade)).length;
  const card = s => { const locked = s.num > PROG.unlocked; const b = PROG.best[s.id];
     return `<button class="night ${locked?'locked':''} ${isHell(s.week)?'hell':''}" data-act="${locked?'':'brief'}" data-mode="practice" data-id="${s.id}">
@@ -5145,6 +5460,8 @@ function renderMenu(){
    <h1 data-act="tester">ALERT<span>FATIGUE</span></h1>
    <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
   <button class="helpbtn" data-act="help">? Help &amp; FAQ: strikes, grades, reviews</button>
+  ${drillCard()}
+  <button class="helpbtn manualbtn" data-act="manual"><span>▤ Field Manual</span><small>${manualPct()}% of techniques · ${Object.keys(PROG.badges||{}).length}/${BADGES.length} badges</small></button>
   ${shiftBanner()}${probCard()}
   <div class="practice-h"><b>PRACTICE</b><span>Replay any shift you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
   <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared</span></div>
@@ -5392,6 +5709,7 @@ function renderDebrief(){
   ${probDebrief()}
   <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${esc(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
   ${(()=>{ const m = /<button class="primary"[^>]*>[\s\S]*?<\/button>/.exec(debActions()); return m ? `<div class="quick">${m[0]}</div>` : ''; })()}
+  ${awardsHTML(S.awards)}
   <h4>Score</h4><div class="lines">${r.lines.map(l=>`<div class="ln"><span>${esc(l.label)}</span><b class="${l.pts<0?'neg':'pos'}">${l.pts>0?'+':''}${l.pts}</b></div>`).join('')}</div>
   <h4>Kill chain</h4>${S.chains.map(chainHTML).join('')}
   <h4>Containment</h4>${contRows?`<div class="crw">${contRows}</div>`:'<p class="mu small">The attacker never got a foothold, and you contained nothing innocent.</p>'}
@@ -5443,6 +5761,15 @@ const ACT = {
  'saved-handoff':()=>{ resumeShift(); endShift('handoff'); },
  'prob-new':()=>{ newRun(); renderBrief(SCN[0].id,'probation'); },
  help:el=>renderHelp(el&&el.dataset.from),
+ manual:el=>renderManual(el&&el.dataset.tab),
+ card:el=>cardDialog(el.dataset.t),
+ drill:()=>startDrill(),
+ 'drill-answer':el=>drillAnswer(el.dataset.v),
+ 'drill-quit':()=>dialog(`<h3>Quit the drill?</h3><p>Unanswered alerts count as misses${DR&&DR.counted?' and today’s result is final':''}.</p><button class="primary" data-act="dlgx">Keep going</button><button class="ghost danger" data-act="drill-quit-now">Quit and score it</button>`),
+ 'drill-quit-now':()=>{ dialog(''); finishDrill(); },
+ 'drill-share':()=>shareDrill(),
+ 'drill-remind':()=>remindDialog(),
+ 'drill-remind-set':el=>setReminder(el.dataset.h),
  'help-back':()=>renderBrief(BRIEF_AT.id, BRIEF_AT.mode),
  tester:()=>{ TESTER_TAPS = (TESTER_TAPS||0)+1; clearTimeout(TESTER_T); TESTER_T = setTimeout(()=>TESTER_TAPS=0,1500); if (TESTER_TAPS<5) return; TESTER_TAPS = 0;
   dialog(`<h3>Tester tools</h3><p>For playtesting. Jumping ahead starts a new probation run, with the skipped shifts recorded as a B.</p>
@@ -5501,6 +5828,7 @@ window.addEventListener('pagehide', () => { if (S && !S.over) saveShift(); });
 /* ---------- native (Android app) ---------- */
 function handleBack(){
  const d = $('#dlg'); if (d && d.innerHTML){ dialog(''); return true; }
+ if (DR && !DR.done){ ACT['drill-quit'](); return true; }
  if (S && S.stack && S.stack.length){ S.stack.pop(); renderSheet(true); if (!S.stack.length) renderView(); return true; }
  if (S && !S.over && $('#clk')){ ACT.handoff(); return true; }
  if (document.querySelector('.scr.menu')) return false;

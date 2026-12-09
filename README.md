@@ -146,6 +146,11 @@ Every attack step (262 across 40 shifts) is tagged with real MITRE ATT&CK techni
 
 Command and control is its own step in 12 shifts, using the methods real crews use: HTTPS beacons with jitter, domain fronting, DNS over HTTPS, DNS tunneling, cloudflared/ngrok tunnels, reverse SSH on 443, remote-access tools, Telegram and Microsoft Graph as C2, and TLS on non-standard ports. Harmless lookalikes (backup agents, EDR hash lookups, approved tunnels and remote sessions, OneDrive sync, appliance updates) show up at random so the pattern alone never gives the answer. Blocking a C2 domain or IP while the implant's host is still up makes it fall back to backup infrastructure; isolating the host ends it.
 
+## Field Manual and Daily Drill
+
+- **Field Manual:** a trophy room with a card for each of the 117 ATT&CK techniques in the game. A card unlocks when you correctly flag a real attack that uses it (bronze), levels up at three catches (silver), and goes gold when caught in a Hell Week or without a hint inside the 20-minute SLA. 27 badges for milestones (Sharpshooter, Clean Week, Signal from Noise, Tunnel Rat, Second Chance, Night Owl...).
+- **Daily Drill:** 8 alerts in 5 minutes, once a day, the same for everyone (seeded by date) and drawn from shifts you've reached. Wordle-style share card, an on-call streak with up to two comp days earned by perfect drills, and an optional daily reminder.
+
 ## How it works
 
 - **Verdicts:** every alert is a real attack or a false positive. Close each one as Malicious or Benign.

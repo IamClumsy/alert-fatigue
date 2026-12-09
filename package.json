@@ -2,7 +2,7 @@
   "name": "alert-fatigue-soc",
   "version": "1.0.0",
   "private": true,
-  "description": "Alert Fatigue: SOC Analyst Sim \u2014 night-shift SOC analyst sim (Android + iOS via Capacitor)",
+  "description": "Alert Fatigue: SOC Analyst Sim — night-shift SOC analyst sim (Android + iOS via Capacitor)",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
     "sync": "npm run build:web && npx cap sync android && npx cap sync ios",
@@ -16,7 +16,8 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.3",
-    "@capacitor/local-notifications": "^8.3.1"
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
