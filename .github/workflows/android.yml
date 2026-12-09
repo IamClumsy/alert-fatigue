@@ -59,12 +59,12 @@ jobs:
       - name: Rename outputs
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/bundle/release/app-release.aab "dist/graveyard-shift-${VERSION_NAME}.aab"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/graveyard-shift-${VERSION_NAME}-test.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/alert-fatigue-${VERSION_NAME}.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/alert-fatigue-${VERSION_NAME}-test.apk"
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: graveyard-shift-${{ env.VERSION_NAME }}
+          name: alert-fatigue-${{ env.VERSION_NAME }}
           path: dist/
           retention-days: 30

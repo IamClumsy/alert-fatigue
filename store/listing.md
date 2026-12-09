@@ -1,4 +1,4 @@
-# Google Play listing: Graveyard Shift: SOC
+# Google Play listing: Alert Fatigue: SOC Analyst Sim
 
 Everything below can be pasted straight into Play Console. Character limits are checked.
 
@@ -8,7 +8,7 @@ Everything below can be pasted straight into Play Console. Character limits are 
 
 **App name** (30 max)
 ```
-Graveyard Shift: SOC
+Alert Fatigue: SOC Analyst Sim
 ```
 
 **Short description** (80 max)
@@ -20,7 +20,7 @@ Work the SOC night shift. Find the real attack in the noise. Survive probation.
 ```
 You just got hired onto the overnight security desk at Harborline Freight. Your probation is 3 months: 60 shifts, and three strikes means you're out.
 
-Graveyard Shift: SOC is a cybersecurity simulation game where you play a security operations center (SOC) analyst working the 23:00–05:00 shift. Alerts land in real time. Most of them are noise. Somewhere in the queue, a real attacker is moving through the network on a schedule, and every minute you spend chasing a false positive is a minute they get closer to the domain admin, the payroll data or the payment system.
+Alert Fatigue: SOC Analyst Sim is a cybersecurity simulation game where you play a security operations center (SOC) analyst working the 23:00–05:00 shift. Alerts land in real time. Most of them are noise. Somewhere in the queue, a real attacker is moving through the network on a schedule, and every minute you spend chasing a false positive is a minute they get closer to the domain admin, the payroll data or the payment system.
 
 TRIAGE THE QUEUE
 Every alert is either a real attack or a false positive. Read the evidence, check the change calendar and make the call: malicious or benign.

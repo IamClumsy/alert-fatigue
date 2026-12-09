@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.iamclumsy.graveyardshift",
-  "appName": "Graveyard Shift: SOC",
+  "appId": "io.github.iamclumsy.alertfatigue",
+  "appName": "Alert Fatigue",
   "webDir": "www",
   "backgroundColor": "#06090d",
   "android": {

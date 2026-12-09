@@ -41,7 +41,7 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -20
-          mkdir -p dist && cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/dist/graveyard-shift-${VERSION_NAME}-simulator.zip" App.app
+          mkdir -p dist && cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/dist/alert-fatigue-${VERSION_NAME}-simulator.zip" App.app
 
       - name: Archive, sign and upload to TestFlight
         if: env.HAS_APPLE == 'true'
@@ -79,5 +79,5 @@ jobs:
 
       - uses: actions/upload-artifact@v5
         with:
-          name: graveyard-shift-ios-${{ env.VERSION_NAME }}
+          name: alert-fatigue-ios-${{ env.VERSION_NAME }}
           path: dist/*.zip

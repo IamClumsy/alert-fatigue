@@ -12,10 +12,10 @@ run signs the app and uploads it to TestFlight. No Mac needed.
 
 ## 2. Create the app record in App Store Connect
 - appstoreconnect.apple.com → Apps → **+** → New App.
-- Platform: iOS. Name: **Graveyard Shift: SOC**. Primary language: English (U.S.).
-- Bundle ID: **io.github.iamclumsy.graveyardshift** (register it first under
+- Platform: iOS. Name: **Alert Fatigue: SOC Analyst Sim**. Primary language: English (U.S.).
+- Bundle ID: **io.github.iamclumsy.alertfatigue** (register it first under
   developer.apple.com → Certificates, IDs & Profiles → Identifiers if it isn't offered).
-- SKU: anything, e.g. `graveyard-shift-soc`.
+- SKU: anything, e.g. `alert-fatigue-soc`.
 
 ## 3. Create an App Store Connect API key
 - App Store Connect → Users and Access → **Integrations** → App Store Connect API → **+**.

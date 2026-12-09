@@ -1,6 +1,6 @@
-# Graveyard Shift: SOC
+# Alert Fatigue: SOC Analyst Sim
 
-**A night-shift SOC analyst sim.** Store name: *Graveyard Shift: SOC*. 40 shifts so far: Month 1 is *Hell Month*, Month 2 is *The Merger*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
+**A night-shift SOC analyst sim.** Store name: *Alert Fatigue: SOC Analyst Sim*. 40 shifts so far: Month 1 is *Hell Month*, Month 2 is *The Merger*. Triage the alert queue, pivot through the logs, and break the attacker's chain before it reaches the crown jewels.
 
 You're the overnight analyst at Harborline Freight, from 23:00 to 05:00. Alerts land in real time, and most of them are noise. Somewhere in the queue a real intrusion is moving on a schedule. Find it, contain what it depends on, and don't take down the business by isolating the wrong things.
 
@@ -18,7 +18,7 @@ The Android app is a [Capacitor 8](https://capacitorjs.com) wrapper around the s
 |---|---|
 | `index.html` | The game (source of truth for web and app) |
 | `scripts/build-web.mjs` | Builds `www/` for the app (swaps Google Fonts for bundled fonts) |
-| `capacitor.config.json` | App id `io.github.iamclumsy.graveyardshift`, name, system bars |
+| `capacitor.config.json` | App id `io.github.iamclumsy.alertfatigue`, name, system bars |
 | `android/` | Native Android project (icons and splash already generated from `assets/`) |
 | `android/keystore/upload.jks.enc` | Upload signing key, AES-256 encrypted |
 | `.github/workflows/android.yml` | Cloud build: signed `.aab` for Play + `-test.apk` to sideload |
@@ -32,8 +32,8 @@ The Android app is a [Capacitor 8](https://capacitorjs.com) wrapper around the s
 
 ### Getting a build
 Every push to `main` (and every manual run) builds the app. Open the run under **Actions**, scroll to **Artifacts**, and download the zip:
-- `graveyard-shift-1.0.N.aab`: upload this to Play Console
-- `graveyard-shift-1.0.N-test.apk`: install directly on an Android phone to test
+- `alert-fatigue-1.0.N.aab`: upload this to Play Console
+- `alert-fatigue-1.0.N-test.apk`: install directly on an Android phone to test
 
 The version code is the run number, so every build can be uploaded as a new version.
 

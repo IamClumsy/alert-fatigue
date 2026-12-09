@@ -1,4 +1,4 @@
-# Graveyard Shift: SOC: Roadmap
+# Alert Fatigue: SOC Analyst Sim: Roadmap
 
 Each new month is a 20-shift content pack (4 weeks, the last one a Hell Week). Besides new attacks,
 each month introduces one or two "real SOC" mechanics, taught in its first week and expected afterwards.

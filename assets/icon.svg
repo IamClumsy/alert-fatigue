@@ -3,15 +3,23 @@
     <radialGradient id="bg" cx="50%" cy="38%" r="70%">
       <stop offset="0" stop-color="#0f2a22"/><stop offset="1" stop-color="#06090d"/>
     </radialGradient>
-    <mask id="moon"><rect width="1024" height="1024" fill="#fff"/><circle cx="724" cy="282" r="40" fill="#000"/></mask>
     <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <g id="BG"><rect width="1024" height="1024" fill="url(#bg)"/></g>
-  <g id="FG">
-    <circle cx="705" cy="300" r="42" fill="#f5b942" mask="url(#moon)"/>
-    <path d="M352 740 V430 A160 160 0 0 1 672 430 V740 Z" fill="#0d1a17" stroke="#36e0a0" stroke-width="22" stroke-linejoin="round" filter="url(#glow)"/>
-    <rect x="292" y="740" width="440" height="20" rx="10" fill="#36e0a0" opacity=".55"/>
-    <polyline points="420,482 492,532 420,582" fill="none" stroke="#36e0a0" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
-    <rect x="518" y="566" width="92" height="26" rx="5" fill="#ff4d6d" filter="url(#glow)"/>
+  <g id="FG" transform="translate(512 500) scale(1.12) translate(-512 -500)">
+    <!-- sleepy z's: the fatigue -->
+    <text x="300" y="372" font-family="IBM Plex Mono" font-weight="700" font-size="74" fill="#f5b942" opacity=".95">z</text>
+    <text x="350" y="306" font-family="IBM Plex Mono" font-weight="700" font-size="54" fill="#f5b942" opacity=".75">z</text>
+    <!-- the bell -->
+    <circle cx="512" cy="300" r="24" fill="#36e0a0" filter="url(#glow)"/>
+    <path d="M512 318 C432 318 392 380 392 460 V540 C392 600 364 628 340 650 H684 C660 628 632 600 632 540 V460 C632 380 592 318 512 318 Z"
+          fill="#0d1a17" stroke="#36e0a0" stroke-width="22" stroke-linejoin="round" filter="url(#glow)"/>
+    <path d="M466 678 A46 46 0 0 0 558 678" fill="none" stroke="#36e0a0" stroke-width="22" stroke-linecap="round" filter="url(#glow)"/>
+    <!-- terminal prompt inside the bell -->
+    <polyline points="452,452 500,486 452,520" fill="none" stroke="#36e0a0" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="516" y="508" width="62" height="18" rx="4" fill="#36e0a0" opacity=".85"/>
+    <!-- the unread badge -->
+    <circle cx="660" cy="338" r="86" fill="#ff4d6d" stroke="#06090d" stroke-width="14" filter="url(#glow)"/>
+    <text x="660" y="362" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="64" fill="#fff">99+</text>
   </g>
 </svg>

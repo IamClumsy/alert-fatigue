@@ -1,4 +1,4 @@
-package io.github.iamclumsy.graveyardshift;
+package io.github.iamclumsy.alertfatigue;
 
 import com.getcapacitor.BridgeActivity;
 

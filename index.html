@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Graveyard Shift: SOC — Night-Shift Analyst Sim</title>
+<title>Alert Fatigue: SOC Analyst Sim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -4371,7 +4371,7 @@ function shiftBanner(){
   ${d.mode==='probation'?'<button class="ghost" data-act="saved-handoff">Hand off now (scores the shift)</button>':'<button class="ghost" data-act="saved-discard">Discard practice shift</button>'}</div>`;
 }
 /* ============================== MITRE ATT&CK ============================== */
-/* MITRE ATT&CK (Enterprise v16 + ICS) techniques used in Graveyard Shift. [name, tactic] */
+/* MITRE ATT&CK (Enterprise v16 + ICS) techniques used in Alert Fatigue. [name, tactic] */
 const ATTACK = {
  'T1595.002':['Active Scanning: Vulnerability Scanning','Reconnaissance'],
  'T1593':['Search Open Websites/Domains','Reconnaissance'],
@@ -5142,7 +5142,7 @@ function renderMenu(){
      ${locked?`<div class="lock">🔒 Reach this shift on probation to unlock</div>`:''}</button>`; };
  app.innerHTML = `<div class="scr menu ${RUN||PROG.tutorialDone?'returning':''}">
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
-   <h1 data-act="tester">GRAVEYARD<span>SHIFT</span></h1>
+   <h1 data-act="tester">ALERT<span>FATIGUE</span></h1>
    <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
   <button class="helpbtn" data-act="help">? Help &amp; FAQ: strikes, grades, reviews</button>
   ${shiftBanner()}${probCard()}
