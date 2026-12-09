@@ -156,3 +156,7 @@ Command and control is its own step in 12 shifts, using the methods real crews u
 - **Scoring:** triage accuracy and speed, compromised items contained, business disruption from containing innocent assets, how early you broke the chain, side incidents, and any hints used. Grades run from S to F, and each debrief walks through the full kill chain and explains every alert.
 
 Progress, best grades, your rank (Tier 1 up to Two-Month Veteran) and the month total are saved in your browser's localStorage.
+
+## iOS
+
+The `ios/` folder is a Capacitor iOS project (iPhone, portrait). GitHub Actions → **iOS build** (manual) builds it on a macOS runner. Without Apple secrets it produces a Simulator build; with `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` it signs and uploads to TestFlight. Steps: `store/ios-setup.md`.
