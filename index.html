@@ -259,6 +259,8 @@ html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 .att.atomic{color:#ff8fa3;border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.06)}
 .strip .sndq{background:none;border:0;font-size:17px;padding:4px 8px;margin-right:4px;line-height:1}
 .toggle{display:block;width:100%;text-align:left}.toggle.on b{color:var(--ac)}
+.gl{text-decoration:underline dotted;text-decoration-color:rgba(80,200,255,.7);text-underline-offset:3px;cursor:help}
+.gpop b{display:block;font-size:18px;margin-bottom:6px}.gpop p{line-height:1.5}
 .helpbtn{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--p1);color:var(--cy);font:600 14px var(--sans);text-align:left}
 .help h2{margin:10px 0 6px}
 .faq-h{margin:22px 2px 8px;font:700 12px var(--mono);letter-spacing:.16em;color:var(--mu)}
@@ -4811,7 +4813,7 @@ function renderDrill(){
   <div class="dprog">${DR.items.map((x,i)=>`<i class="${i<DR.ans.length?(DR.ans[i].ok?'ok':'bad'):i===DR.i?'cur':''}"></i>`).join('')}</div>
   <div class="scr dcard ${DR.flash||''}">
    <span class="sev s-${it.sev}">${esc(it.sev)}</span> <span class="mu small">${esc(it.src)}</span>
-   <h2 style="margin-top:8px">${esc(it.title)}</h2><p class="lead">${esc(it.desc)}</p>
+   <h2 style="margin-top:8px">${esc(it.title)}</h2><p class="lead">${gl(it.desc)}</p>
    <h4>Evidence</h4>${it.lines.map(l=>`<div class="ev"><div class="eh"><span class="src">${esc(l[0])}</span></div><div class="t">${esc(l[1])}</div></div>`).join('')}
   </div>
   <div class="sfoot"><div class="verdict"><button class="mal" data-act="drill-answer" data-v="mal">Malicious</button><button class="ben" data-act="drill-answer" data-v="benign">Benign</button></div></div></div>`;
@@ -4864,7 +4866,7 @@ function renderDrillResult(){
   <h4>Review</h4>${DR.items.map((it,i)=>{ const a = DR.ans[i];
    return `<div class="rv ${a?(a.ok?'ok':'wrong'):'open'}"><div class="rh"><span class="ri">${a?(a.ok?'✓':'✗'):'–'}</span><div><b>${esc(it.title)}</b>
     <div class="rm"><span class="${it.truth==='tp'?'tp-tag':'fp-tag'}">${it.truth==='tp'?'Real attack':'False positive'}</span> · your call: ${a?(a.v==='mal'?'Malicious':'Benign'):'no answer'}${it.shift?` · from shift ${it.shift}`:''}</div>
-    <p>${esc(it.explain||'')}</p>${it.truth==='tp'?`<div class="atts">${it.att.map(t=>`<a class="att" href="${attURL(t)}" target="_blank" rel="noopener"><i>${esc((ATTACK[t]||['',''])[1])}</i> ${esc(t)} · ${esc((ATTACK[t]||[''])[0])}</a>`).join('')}</div>`:''}</div></div></div>`; }).join('')}
+    <p>${gl(it.explain||'')}</p>${it.truth==='tp'?`<div class="atts">${it.att.map(t=>`<a class="att" href="${attURL(t)}" target="_blank" rel="noopener"><i>${esc((ATTACK[t]||['',''])[1])}</i> ${esc(t)} · ${esc((ATTACK[t]||[''])[0])}</a>`).join('')}</div>`:''}</div></div></div>`; }).join('')}
   <button class="link" data-act="report" data-ctx="Daily Drill #${DR.num}" style="margin-top:10px">Spot something wrong in this drill? Tell us ›</button>
   <div class="row"><button class="primary" data-act="menu">Main menu</button><button class="ghost" data-act="drill">Run it again (practice)</button></div></div>`;
  app.querySelector('.scr').scrollTop = 0;
@@ -4960,9 +4962,10 @@ function ambience(start){
  SND.amb = {src, hum, g};
 }
 function soundDialog(){
- dialog(`<h3>Sound</h3>
+ dialog(`<h3>Settings</h3>
   <button class="ghost toggle ${sndOn()?'on':''}" data-act="snd" data-k="sound">Sound effects: <b>${sndOn()?'On':'Off'}</b></button>
   <button class="ghost toggle ${ambOn()?'on':''}" data-act="snd" data-k="ambience" style="margin-top:8px">Night-office ambience: <b>${ambOn()?'On':'Off'}</b></button>
+  <button class="ghost toggle ${glossOn()?'on':''}" data-act="gloss-toggle" style="margin-top:8px">Explain security terms (dotted words): <b>${glossOn()?'On':'Off'}</b></button>
   <p class="mu small" style="margin-top:10px">Alert chimes rise with severity: one note for Low, up to an alarm for Critical.</p>
   <button class="primary" data-act="dlgx" style="margin-top:8px">Done</button>`);
 }
@@ -5103,6 +5106,118 @@ function reportDialog(context){
   <button class="primary" data-act="report-open" data-t="accuracy.yml" data-ctx="${esc(context)}" style="margin-top:12px">Report an accuracy problem</button>
   <button class="ghost" data-act="report-open" data-t="bug.yml" data-ctx="${esc(context)}" style="margin-top:8px">Report a bug</button>
   <button class="ghost" data-act="dlgx" style="margin-top:8px">Cancel</button>`);
+}
+
+/* ============================== GLOSSARY (tap a dotted word) ============================== */
+// key: [plain-English definition, optional ATT&CK technique for its Field Manual card]
+const GLOSS = {
+ 'SOC':['Security Operations Center: the team that watches alerts around the clock and responds to attacks.'],
+ 'SIEM':['Security Information and Event Management: the system that collects logs from everything and raises alerts.'],
+ 'EDR':['Endpoint Detection and Response: security software on each computer that records what programs do and can isolate the machine.'],
+ 'false positive':['An alert that looks bad but turns out to be harmless. Most alerts are false positives.'],
+ 'kill chain':['The sequence of steps an attacker takes, from getting in to reaching their goal. Break any link and the rest never happens.'],
+ 'foothold':['A machine, account or key the attacker controls inside your network.'],
+ 'lateral movement':['The attacker moving from the first machine they took over to others on the network.'],
+ 'phishing':['A fake message designed to trick someone into clicking, opening an attachment or giving up a password.','T1566.002'],
+ 'macro':['A small program inside an Office document. Attackers use them to run code when someone opens the file.','T1566.001'],
+ 'PowerShell':['A powerful Windows command shell. Admins use it every day, and so do attackers.','T1059.001'],
+ 'encoded':['Scrambled into Base64 so the real command isn’t readable at a glance. Common in attacker PowerShell.'],
+ 'scheduled task':['A Windows job that runs a program at set times or at logon. A favorite way to survive a reboot.','T1053.005'],
+ 'persistence':['Anything the attacker sets up so they keep access after a reboot or a password change.'],
+ 'Kerberoasting':['Requesting service tickets for accounts with weak passwords, then cracking them offline. RC4 tickets are the giveaway.','T1558.003'],
+ 'Kerberos':['The ticket-based login system Windows domains use.'],
+ 'RC4':['An old, weak encryption type. Kerberos tickets that use it are much easier to crack.'],
+ 'service account':['An account used by software rather than a person. Often over-privileged and rarely watched.'],
+ 'PsExec':['A tool that runs commands on another Windows machine. Admins and ransomware crews both love it.','T1021.002'],
+ 'LSASS':['The Windows process that holds logged-in users’ credentials in memory. Dumping it hands the attacker passwords and hashes.','T1003.001'],
+ 'credential dumping':['Pulling passwords, hashes or tickets out of memory or files on a machine.','T1003.001'],
+ 'DCSync':['Pretending to be a domain controller to ask the real one for every password hash in the domain.','T1003.006'],
+ 'domain controller':['The server that runs Active Directory: it decides who can log in to what.'],
+ 'domain admin':['The top privilege level in a Windows domain. With it, an attacker owns everything.'],
+ 'Active Directory':['Microsoft’s directory of users, computers and permissions for a Windows network.'],
+ 'pass-the-hash':['Logging in with a stolen password hash instead of the password itself.','T1550.002'],
+ 'golden ticket':['A forged Kerberos ticket made with the krbtgt key. It works as any user, for as long as the attacker likes.','T1558.001'],
+ 'krbtgt':['The account whose key signs every Kerberos ticket in the domain. If it’s stolen, rotate it twice.'],
+ 'NTLM':['An older Windows login protocol that can be relayed or abused.'],
+ 'NTLM relay':['Catching a machine’s login attempt and passing it on to another server to log in as that machine.','T1557.001'],
+ 'AD CS':['Active Directory Certificate Services: the domain’s certificate authority. Misconfigured templates let attackers mint certificates as admins.','T1649'],
+ 'certificate template':['A blueprint the certificate authority uses to issue certificates. A bad one can let anyone request an admin’s certificate.','T1649'],
+ 'MFA':['Multi-factor authentication: a second proof of identity, like a phone prompt or a hardware key, on top of a password.'],
+ 'MFA fatigue':['Spamming someone with login prompts until they approve one just to make it stop.','T1621'],
+ 'FIDO2':['Phishing-resistant hardware keys and passkeys. Much harder to steal or relay than codes or push prompts.'],
+ 'impossible travel':['Two sign-ins from places too far apart to travel between in the time given.'],
+ 'AiTM':['Adversary-in-the-middle: a fake login page that sits between the user and the real site and steals the session cookie.','T1557'],
+ 'session cookie':['The token that keeps you logged in. Steal it and you skip the password and MFA entirely.','T1539'],
+ 'token':['A digital pass an app or user presents instead of a password. Stolen tokens often survive a password reset.','T1528'],
+ 'OAuth':['The system that lets apps act on your behalf (“Allow this app to read your mail”).'],
+ 'consent':['Granting an app permission to your data. Illicit consent gives attackers a token that survives password resets.','T1528'],
+ 'inbox rule':['A mail rule that moves, hides or forwards messages. Attackers use them to hide replies and steal payment emails.','T1564.008'],
+ 'BEC':['Business email compromise: taking over or faking a mailbox to trick people into paying the wrong account.'],
+ 'Global Administrator':['The top admin role in Microsoft 365 / Entra ID.'],
+ 'break-glass':['An emergency admin account kept for when everything else fails. Should almost never sign in.'],
+ 'federation':['Trusting another system to vouch for logins. A rogue federation lets an attacker log in as anyone.','T1484.002'],
+ 'Golden SAML':['Using a stolen token-signing certificate to forge cloud logins as any user, with no password needed.','T1606.002'],
+ 'AD FS':['Active Directory Federation Services: signs the tokens that log Windows users into cloud apps.'],
+ 'IAM':['Identity and Access Management: the cloud’s users, roles and permissions.'],
+ 'access key':['A long-lived cloud credential for programs. Leaked keys get abused within minutes.','T1078.004'],
+ 'IMDS':['The cloud instance metadata service. Old versions hand out the machine’s credentials to anything that asks.','T1552.005'],
+ 'PassRole':['A cloud permission that lets you hand a role to a new resource. Abused to escalate to admin.'],
+ 'CloudTrail':['AWS’s audit log of every API call. Attackers try to turn it off.','T1562.008'],
+ 'C2':['Command and control: how an implant takes orders once it’s inside. Usually regular check-ins to an attacker server.','T1071.001'],
+ 'beacon':['A regular check-in from an implant to its C2 server.','T1071.001'],
+ 'jitter':['Random variation added to beacon timing so it looks less like a machine.'],
+ 'DNS tunneling':['Hiding data or commands inside DNS lookups, which most networks let through.','T1071.004'],
+ 'domain fronting':['Hiding C2 traffic behind a big CDN by showing one site name and asking for another.','T1090.004'],
+ 'tunnel':['A program that carries traffic out through an allowed path, exposing an internal service to the internet.','T1572'],
+ 'RMM':['Remote monitoring and management tools like AnyDesk. Legitimate, which is exactly why attackers install them.','T1219'],
+ 'implant':['The attacker’s program running on a compromised machine.'],
+ 'webshell':['A malicious page dropped on a web server that lets the attacker run commands through the browser.','T1505.003'],
+ 'exfiltration':['Copying data out of the network to somewhere the attacker controls.'],
+ 'ransomware':['Malware that encrypts files and demands payment. Modern crews also steal data first.','T1486'],
+ 'wiper':['Malware that destroys data on purpose, sometimes disguised as ransomware.','T1561.002'],
+ 'BYOVD':['Bring your own vulnerable driver: loading a signed but flawed driver to kill security tools.','T1068'],
+ 'supply chain':['Attacking you through software or a vendor you already trust.','T1195.002'],
+ 'MSP':['Managed service provider: an outside IT company with remote access to your systems.'],
+ 'vishing':['Voice phishing: a phone call pretending to be someone trusted.','T1566.004'],
+ 'deepfake':['AI-generated video or voice impersonating a real person.'],
+ 'prompt injection':['Instructions hidden in content an AI assistant reads, which it then follows as if they came from you.','AML.T0051.001'],
+ 'OT':['Operational technology: the controllers and systems that run physical things like cranes, freezers and pumps.'],
+ 'PLC':['Programmable logic controller: the small industrial computer that runs a machine.','T0843'],
+ 'historian':['An OT database that records sensor readings over time.'],
+ 'drop box':['A small device an intruder plugs into a network port to get remote access from inside.','T1200'],
+ 'IOC':['Indicator of compromise: an IP, domain, hash or other artifact tied to an attack.'],
+ 'SLA':['The target time to respond to an alert. In this game, 20 minutes.'],
+ 'containment':['Cutting off what the attacker depends on: isolate, disable, block or revoke.'],
+ 'isolate':['Cut a machine off the network while keeping it running for investigation.'],
+ 'VPS':['A cheap rented server. Attackers rent them by the hundred.'],
+ 'residential proxy':['Attacker traffic routed through ordinary home internet connections so it looks like a normal user.'],
+ 'living off the land':['Using the tools already on the system, like PowerShell or certutil, instead of bringing malware.'],
+ 'MITRE ATT&CK':['MITRE’s public catalogue of attacker tactics and techniques, used across the security industry.'],
+ 'Sigma':['An open format for writing SIEM detection rules once and using them in any SIEM.'],
+ 'ATT&CK':['MITRE’s public catalogue of attacker tactics and techniques, used across the security industry.']
+};
+const glossOn = () => PROG.gloss !== false;
+let GLRE = null, GLKEY = null;
+function glossRE(){
+ if (GLRE) return GLRE;
+ GLKEY = {}; for (const k of Object.keys(GLOSS)) GLKEY[esc(k).toLowerCase()] = k;
+ const alts = Object.keys(GLOSS).map(esc).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\&]/g,'\\$&'));
+ GLRE = new RegExp('(?<![\\w\\-])(' + alts.join('|') + ')(?![\\w\\-])', 'gi');
+ return GLRE;
+}
+// Escape text and mark the first use of each glossary term (escape first, then wrap, so nothing leaks).
+function gl(text){
+ const t = esc(text); if (!glossOn() || !text) return t;
+ const seen = new Set();
+ return t.replace(glossRE(), m => { const k = GLKEY[m.toLowerCase()]; if (!k || seen.has(k)) return m; seen.add(k);
+  return `<span class="gl" data-act="gloss" data-g="${esc(k)}">${m}</span>`; });
+}
+function glossDialog(k){
+ const g = GLOSS[k]; if (!g) return;
+ const t = g[1], card = t && (techIndex()[t] || ATTACK[t]);
+ dialog(`<div class="gpop"><b>${esc(k)}</b><p>${esc(g[0])}</p>
+  ${card?`<button class="ghost" data-act="card" data-t="${t}" style="margin-top:10px">Field Manual card: ${esc(t)} ${manual()[t]?'· '+TIER[tierOf(manual()[t])]:'· not caught yet'}</button>`:''}
+  <button class="primary" data-act="dlgx" style="margin-top:10px">Got it</button></div>`);
 }
 
 /* ============================== ENGINE ============================== */
@@ -5639,6 +5754,7 @@ const FAQ = [
   ['What is Practice?', 'Replay any shift you’ve reached as often as you like. It never affects probation: no strikes, no reviews. Only your best grade per shift is kept.'],
   ['Is a replay the same every time?', 'No. Every run gets new people, machines and attacker IPs, and alerts arrive at different times, so you can’t win on memory alone.'],
   ['What if I leave the app mid-shift?', 'The game pauses and saves. Come back and tap <b>Resume shift</b> on the menu. It stays paused until you pick a speed. A saved probation shift has to be finished or handed off before you can practice.'],
+  ['What are the dotted words?', 'Security terms like DCSync, Kerberoasting or C2 have a dotted underline. Tap one for a plain-English explanation and, where there is one, its Field Manual card. Experienced? Turn them off in Settings.'],
   ['What is the Field Manual?', 'Your trophy room. Every ATT&CK technique in the game has a card that stays locked until you correctly flag a real attack that uses it. Cards go bronze (caught once), silver (three times) and gold (caught in a Hell Week, or without a hint inside the 20-minute SLA). Tap a card to see the log line you caught it on, the real incident behind it, and its MITRE page. Badges are for milestones like a perfect shift or a clean week.'],
   ['What is the Daily Drill?', 'Eight alerts in five minutes, malicious or benign, once a day. Everyone gets the same drill on the same day, picked from shifts you\u2019ve already reached. Finishing it keeps your on-call streak going; a perfect drill earns a comp day (up to two) that covers a missed day. You can replay it for practice, but only the first run counts. Correct catches also fill in Field Manual cards.'],
   ['Can I redo the training?', 'Yes. Tap the button below to replay the 5-minute training shift.']
@@ -5669,7 +5785,7 @@ function renderMenu(){
    <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
   <button class="helpbtn" data-act="help">? Help &amp; FAQ: strikes, grades, reviews</button>
   ${drillCard()}
-  <button class="helpbtn manualbtn" data-act="sound"><span>♪ Sound</span><small>effects ${sndOn()?'on':'off'} · ambience ${ambOn()&&sndOn()?'on':'off'}</small></button>
+  <button class="helpbtn manualbtn" data-act="sound"><span>⚙ Settings</span><small>sound ${sndOn()?'on':'off'} · ambience ${ambOn()&&sndOn()?'on':'off'} · terms ${glossOn()?'on':'off'}</small></button>
   <button class="helpbtn manualbtn" data-act="manual"><span>▤ Field Manual</span><small>${manualPct()}% of techniques · ${Object.keys(PROG.badges||{}).length}/${BADGES.length} badges</small></button>
   ${shiftBanner()}${probCard()}
   <div class="practice-h"><b>PRACTICE</b><span>Replay any shift you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
@@ -5685,8 +5801,8 @@ function renderBrief(id,mode){
  BRIEF_AT = {id,mode}; const s = RUNSC = prepareRun(id);
  app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ Main menu</button>
   ${mode==='probation'?probStrip():'<div class="practag">PRACTICE · doesn\u2019t affect your probation</div>'}
-  <div class="nn">SHIFT ${s.num}${mode==='probation'?' OF 60':''} · MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week}</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
-  <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
+  <div class="nn">SHIFT ${s.num}${mode==='probation'?' OF 60':''} · MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week}</div><h2>${esc(s.name)}</h2><p class="lead">${gl(s.brief)}</p>
+  <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${gl(i)}</li>`).join('')}</ul></div>
   <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol><button class="link" data-act="help" data-from="brief" style="margin-top:8px">Full help &amp; FAQ: strikes, grades, reviews ›</button></details>
   <div class="based"><b>Based on:</b> ${esc(s.based)}</div>
   <button class="primary" data-act="start" data-id="${s.id}" data-mode="${mode}">${mode==='probation'?'Clock in':'Start practice shift'}</button></div>`;
@@ -5786,7 +5902,7 @@ function alertBody(id){
  let h = `<span class="sevtag sev-${a.sev}">${a.sev}</span><h2>${esc(d.title)}</h2>
   <div class="meta">${esc(d.src)} · fired ${clock(a.arrived)} · ${a.status==='open'?`open ${Math.floor(S.now-a.arrived)}m`:'closed '+clock(a.closedAt)}</div>
   <div class="meta rule">rule: ${esc(ruleFor(d))}</div>
-  <p class="desc">${esc(d.desc)}</p><h4>Evidence</h4>${ev.map(evHTML).join('')}
+  <p class="desc">${gl(d.desc)}</p><h4>Evidence</h4>${ev.map(evHTML).join('')}
   <h4>Entities <small>tap to pivot and contain</small></h4><div class="chips">${ents.map(chip).join('')}</div>`;
  if (isHell(SC.week)) h += `<h4>Related tickets</h4><p class="mu small">Ticket enrichment is offline this week. Check the Tickets tab yourself.</p>`;
  else { const rt = relatedTickets(a); if (rt.length) h += `<h4>Related tickets <small>same hosts, users or ticket numbers</small></h4>${rt.map(tixCard).join('')}`; }
@@ -5913,11 +6029,11 @@ function renderDebrief(){
  const contRows = fh.map(id=>`<div class="cr"><span class="m ${S.contained.has(id)?'ok':'bad'}">${S.contained.has(id)?'✓':'✗'}</span><span class="l k-${ENTS[id].kind}">${esc(ENTS[id].label)}</span><span class="n">${S.contained.has(id)?'Compromised, contained':'Compromised, still live'}</span></div>`).join('')
   + r.coll.map(id=>`<div class="cr"><span class="m bad">!</span><span class="l k-${ENTS[id].kind}">${esc(ENTS[id].label)}</span><span class="n">Innocent, contained: −${ENTS[id].cost}</span></div>`).join('');
  const reviews = [...S.alerts].sort((a,b)=>a.arrived-b.arrived).map(a=>`<div class="rv ${a.result}"><div class="rh"><span class="ri">${a.result==='ok'?'✓':a.result==='wrong'?'✗':a.result==='fatal'?'☠':'–'}</span><b>${esc(a.def.title)}</b><span class="rp">${a.result==='fatal'?'':(a.pts>0?'+':'')+a.pts}</span></div>
-  <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${esc(a.def.explain)}</p>${a.truth==='tp'?attHTML(a.id,true):''}</div>`).join('');
+  <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${gl(a.def.explain)}</p>${a.truth==='tp'?attHTML(a.id,true):''}</div>`).join('');
  app.innerHTML = `<div class="scr deb">
   <div class="nn">${MODE==='probation'?'':'PRACTICE · '}SHIFT ${SC.num}${MODE==='probation'?' OF 60':''} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
   ${probDebrief()}
-  <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${esc(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
+  <div class="gradebox"><div class="grade g-${r.grade}">${r.grade}</div><div><div class="outcome ${r.oc}">${esc(r.headline)}</div><p>${gl(r.summary)}</p><div class="score">${r.total} pts<small>${r.pct}% of par</small></div></div></div>
   ${(()=>{ const m = /<button class="primary"[^>]*>[\s\S]*?<\/button>/.exec(debActions()); return m ? `<div class="quick">${m[0]}</div>` : ''; })()}
   ${awardsHTML(S.awards)}
   <h4>Score</h4><div class="lines">${r.lines.map(l=>`<div class="ln"><span>${esc(l.label)}</span><b class="${l.pts<0?'neg':'pos'}">${l.pts>0?'+':''}${l.pts}</b></div>`).join('')}</div>
@@ -5974,6 +6090,8 @@ const ACT = {
  help:el=>renderHelp(el&&el.dataset.from),
  manual:el=>renderManual(el&&el.dataset.tab),
  sound:()=>soundDialog(),
+ gloss:el=>glossDialog(el.dataset.g),
+ 'gloss-toggle':()=>{ PROG.gloss = !glossOn(); saveProg(); soundDialog(); },
  snd:el=>toggleSound(el.dataset.k),
  'snd-quick':()=>{ PROG.sound = !sndOn(); saveProg(); ambience(sndOn() && S && !S.over); if (sndOn()) sfx('tick'); refresh(true); },
  report:el=>reportDialog(el.dataset.ctx || 'general'),

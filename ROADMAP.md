@@ -4,6 +4,8 @@ Each new month is a 20-shift content pack (4 weeks, the last one a Hell Week). B
 each month introduces one or two "real SOC" mechanics, taught in its first week and expected afterwards.
 
 ## Shipped
+- Glossary: security terms are dotted; tap for a plain-English explanation and the Field Manual card
+- Sound, Sigma-style rule names, Atomic Red Team links, in-shift complaints, accuracy reports as GitHub issues
 - **Month 1: Hell Month** (shifts 1–20) · **Month 2: The Merger** (shifts 21–40)
 - MITRE ATT&CK tagging on every step, C2 techniques, coverage in reviews
 - Field Manual (117 technique cards, 27 badges) and the Daily Drill (v1.1)
@@ -64,6 +66,8 @@ A collection book on the main menu that fills in as you play. Two halves:
   and a small SIEM query language: `EventID=4769 AND TicketEncryption=0x17 | stats count by user`.
 - **Escalation and write-ups.** Open an incident ticket (severity, scope, IOCs, actions), escalate to
   IR / on-call; end-of-shift handoff notes graded on what's open and what the day shift needs.
+- **Pin the evidence.** Pin the log lines that prove each claim while you investigate; the incident ticket
+  is built from your pins, and the debrief checks whether you pinned the lines that actually mattered.
 
 ## Month 4: Keys to the Kingdom
 - **Approvals for containment.** Business-critical assets need the owner or on-call manager to sign off.
@@ -83,6 +87,8 @@ A collection book on the main menu that fills in as you play. Two halves:
   sometimes a real attacker hides inside the test window.
 
 ## Later
+- **Network map.** A simple map of Harborline's segments (corporate, servers, OT, cloud, Bayline) that lights
+  up as alerts fire, so you can see the attacker moving sideways and which segment a host lives on.
 - **Detection engineering.** After an incident, pick or tune the rule that would have caught it sooner;
   it carries into future shifts.
 - **Notification clocks.** SEC 4-business-day disclosure, GDPR 72 hours; when you declare an incident is graded.
