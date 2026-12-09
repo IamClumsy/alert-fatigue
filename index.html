@@ -201,13 +201,26 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .shead button{min-width:64px;min-height:40px}
 .panel.drag{transition:none}.panel.snap{transition:transform .2s ease}
 .sfoot{border-top:1px solid var(--bd);background:var(--p1);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
-.sfoot .verdict{margin-top:0}.sfoot p{margin-top:6px;text-align:center}
+.sfoot .verdict{margin-top:0}
+.navback{display:block;width:100%;margin:8px 0 0;padding:12px;font-size:15px}
+.sfoot .verdict+.navback{margin-top:10px}.sfoot p{margin-top:6px;text-align:center}
 html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 .nn .shift{white-space:nowrap}
 .rank b{font-family:var(--sans);font-size:15px}
 .quick{display:flex;gap:10px;margin:12px 0 4px}.quick .primary{margin:0;flex:1;padding:13px;font-size:15px}
 .night .ng{margin-top:2px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.ghost.danger{color:var(--rd);border-color:rgba(255,77,109,.45)}
+.helpbtn{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--p1);color:var(--cy);font:600 14px var(--sans);text-align:left}
+.help h2{margin:10px 0 6px}
+.faq-h{margin:22px 2px 8px;font:700 12px var(--mono);letter-spacing:.16em;color:var(--mu)}
+.faq{background:var(--p1);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px}
+.faq summary{padding:14px 16px;font-weight:600;font-size:15px;cursor:pointer;list-style:none;position:relative;padding-right:36px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:16px;top:12px;font:400 20px var(--mono);color:var(--mu)}
+.faq[open] summary:after{content:"\2212"}
+.faq>div{padding:0 16px 14px;color:var(--tx2,#c9d1d9);font-size:14.5px;line-height:1.55}
+.faq ol{padding-left:20px;margin:0}.faq li{margin:6px 0}
 .month-h{margin:34px 2px -6px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--tx);border-top:1px solid var(--bd);padding-top:16px}
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
@@ -4192,7 +4205,7 @@ const LAST = ['Alvarez','Bennett','Chowdhury','Dubois','Eriksen','Fischer','Gupt
 const ATK_OCT = [5,31,37,45,46,62,77,78,80,85,89,91,92,93,94,141,146,176,178,185,188,193,194,195,212,213,217];
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const rxEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-let RUNSC = null;
+let RUNSC = null, BRIEF_AT = null, SHEET_CLOSED_AT = 0;
 function prepareRun(id){
  const base = id==='n0' ? TUT : SCN.find(x=>x.id===id);
  let json = JSON.stringify(base);
@@ -4671,6 +4684,47 @@ function computeScore(){
 
 /* ============================== RENDER ============================== */
 
+const FAQ = [
+ ['The basics', [
+  ['What am I doing?', 'You’re the overnight SOC analyst at Harborline Freight, working 23:00–05:00. Alerts arrive in the Queue. Most are noise, and somewhere in there is a real attack moving step by step. Your job is to call every alert right and stop the attacker before they reach the end of their plan.'],
+  ['How do I play a shift?', '<ol>'+HOWTO.map(h=>`<li>${h}</li>`).join('')+'</ol>'],
+  ['What does “contain” do?', 'Open a host, user, IP, key or vendor and contain it: isolate the machine, disable the account, block the IP, revoke the key. Anything the attacker depends on that you contain stops the steps that need it. Containing innocent things costs the business points, so contain what the evidence points at.'],
+  ['When does a shift end?', 'At 05:00, when you tap <b>Hand off</b>, or the moment the attacker finishes their plan (a breach). Handing off early is allowed, but anything still open goes against you.'],
+  ['Is any of this real?', 'Harborline Freight and everyone in it are fictional. Each shift is modeled on a real incident or published attacker tradecraft. The “Based on” note in each debrief says which.']
+ ]],
+ ['Grades and scoring', [
+  ['How is a shift graded?', 'Points for each alert you call correctly (a real attack is worth more than a false positive, with a bonus for closing within 30 minutes), points for everything compromised that you contain, and a big bonus for stopping the attack early. You lose points for wrong calls, alerts left open, compromised things still live at hand-off, innocent things you contained, and hints you used. Your total is compared with a perfect shift.'],
+  ['What do the letters mean?', '<b>S</b> 90%+ of a perfect shift · <b>A</b> 75%+ · <b>B</b> 60%+ · <b>C</b> 45%+ · <b>D</b> 25%+ · <b>F</b> below that. If the attacker is still inside at hand-off, the best you can get is a D. If you stopped the attack but left something compromised live, the best you can get is a B.'],
+  ['What are hints?', 'Most shifts have a senior analyst you can ask for a nudge on an alert. Each hint costs 50 points. Hell Weeks have no senior analyst, so no hints.'],
+  ['What are Hell Weeks?', 'The last week of each month. No hints, no related-tickets shortcut on alerts, and often two intrusions at once.']
+ ]],
+ ['Probation, strikes and reviews', [
+  ['What is probation?', 'You’re a new hire on 3 months of probation: 60 shifts, 20 per month. It’s one continuous run. Every shift counts and you can’t redo one. (That’s what Practice is for.)'],
+  ['How do I get a strike?', 'Two ways: <b>a breach</b> (the attacker reaches the last step of their plan: ransomware goes off, the domain falls, money or data leaves), or <b>your third written warning</b>. A bad grade by itself is not a strike.'],
+  ['What is a written warning?', 'You get one when a shift’s business disruption reaches 300 points or more, meaning you took innocent systems or people offline. Every third warning becomes a strike.'],
+  ['Can I lose a strike?', 'Yes. Finish a whole week (5 shifts) with no breaches and one strike comes off your record.'],
+  ['What happens at three strikes?', 'You’re let go and the run ends. Every shift you reached stays unlocked in Practice, and you can start a new probation run any time.'],
+  ['What are the reviews?', 'Your manager reviews you after shifts 20, 40 and 60 (the end of each month). The review uses your overall grade (the average of your shift grades), how many real attacks you caught, how you handled false positives, how fast you closed alerts, breaches and disruption.'],
+  ['What decides the final review?', 'At the 3-month review: an average around B− or better with fewer than three strikes gets you <b>hired</b>. An average between about C− and B− gets your probation <b>extended</b>. Below that, you’re <b>let go</b>. At the 1- and 2-month reviews, two strikes or a low average puts you “at risk”, which is a warning, not the end.'],
+  ['What is my rank?', 'Your rank on the menu goes up with the number of shifts you’ve cleared with a C or better, from Tier 1 Analyst up through Threat Hunter and SOC Lead.']
+ ]],
+ ['Practice, saving and training', [
+  ['What is Practice?', 'Replay any shift you’ve reached as often as you like. It never affects probation: no strikes, no reviews. Only your best grade per shift is kept.'],
+  ['Is a replay the same every time?', 'No. Every run gets new people, machines and attacker IPs, and alerts arrive at different times, so you can’t win on memory alone.'],
+  ['What if I leave the app mid-shift?', 'The game pauses and saves. Come back and tap <b>Resume shift</b> on the menu. It stays paused until you pick a speed. A saved probation shift has to be finished or handed off before you can practice.'],
+  ['Can I redo the training?', 'Yes. Tap the button below to replay the 5-minute training shift.']
+ ]]
+];
+function renderHelp(from){
+ stopLoop(); S = null; dialog('');
+ app.innerHTML = `<div class="scr help"><button class="back" data-act="${from==='brief'&&BRIEF_AT?'help-back':'menu'}">‹ Back</button>
+  <h2>Help &amp; FAQ</h2>
+  ${FAQ.map(([sec,qs])=>`<div class="faq-h">${esc(sec).toUpperCase()}</div>${qs.map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}`).join('')}
+  <button class="ghost" data-act="tutorial" style="margin-top:18px">Replay the training shift</button>
+  <button class="primary" data-act="menu">Back to the menu</button></div>`;
+ app.scrollTop = 0;
+}
+
 function renderMenu(){
  stopLoop(); S = null; dialog('');
  const done = SCN.filter(s=>PROG.best[s.id] && 'SABC'.includes(PROG.best[s.id].grade)).length;
@@ -4683,6 +4737,7 @@ function renderMenu(){
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
    <h1 data-act="tester">GRAVEYARD<span>SHIFT</span></h1>
    <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
+  <button class="helpbtn" data-act="help">? Help &amp; FAQ: strikes, grades, reviews</button>
   ${shiftBanner()}${probCard()}
   <div class="practice-h"><b>PRACTICE</b><span>Replay any shift you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
   <div class="rank"><span>Rank</span><b>${rankFor(done)}</b><span class="grow"></span><span>${done}/${SCN.length} cleared</span></div>
@@ -4694,18 +4749,18 @@ function renderBrief(id,mode){
  stopLoop(); S = null; mode = mode||'practice'; coachEnd();
  const saved = loadShift();
  if (saved && saved.mode==='probation' && mode==='probation'){ resumeShift(); return; }
- const s = RUNSC = prepareRun(id);
+ BRIEF_AT = {id,mode}; const s = RUNSC = prepareRun(id);
  app.innerHTML = `<div class="scr brief"><button class="back" data-act="menu">‹ Main menu</button>
   ${mode==='probation'?probStrip():'<div class="practag">PRACTICE · doesn\u2019t affect your probation</div>'}
   <div class="nn">SHIFT ${s.num}${mode==='probation'?' OF 60':''} · MONTH ${(WEEKS[s.week-1]||{m:1}).m} · WEEK ${s.week}</div><h2>${esc(s.name)}</h2><p class="lead">${esc(s.brief)}</p>
   <div class="card"><h4>Threat intel & handover</h4><ul>${s.intel.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
-  <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol></details>
+  <details class="card" ${s.num===1?'open':''}><summary>How to play</summary><ol>${HOWTO.map(h=>`<li>${h}</li>`).join('')}</ol><button class="link" data-act="help" data-from="brief" style="margin-top:8px">Full help &amp; FAQ: strikes, grades, reviews ›</button></details>
   <div class="based"><b>Based on:</b> ${esc(s.based)}</div>
   <button class="primary" data-act="start" data-id="${s.id}" data-mode="${mode}">${mode==='probation'?'Clock in':'Start practice shift'}</button></div>`;
 }
 function renderGame(){
  const hell = isHell(SC.week);
- app.innerHTML = `<header class="top ${hell?'hell':''}"><div class="brand"><b>${SC.tutorial?'TRAINING':MODE==='probation'?`SHIFT ${SC.num} OF 60`:`PRACTICE · SHIFT ${SC.num}`}</b><span>${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
+ app.innerHTML = `<header class="top ${hell?'hell':''}"><div class="brand"><b>${SC.tutorial?'TRAINING':MODE==='probation'?`SHIFT ${SC.num} OF 60`:`PRACTICE · #${SC.num}`}</b><span>${esc(SC.name)}</span></div><div class="clk" id="clk">${clock(S.now)}</div><div class="spd" id="spd"></div></header>
   <div class="shiftbar ${hell?'hell':''}" id="shiftbar"><i style="width:${(100*S.now/SHIFT).toFixed(1)}%"></i></div>
   <div class="strip" id="strip"></div><main id="view"></main><nav class="tabs" id="tabs"></nav>
   <div id="sheet" class="sheet hidden"></div><div id="toast"></div><div id="dlg"></div>`;
@@ -4784,7 +4839,10 @@ function renderSheet(fresh){
  const body = sh.querySelector('.sbody'); const st = (!fresh && body && sh.dataset.key===key) ? body.scrollTop : 0;
  sh.className = 'sheet'+(fresh?' fresh':''); sh.dataset.key = key;
  const label = top.type==='alert' ? 'Alert' : top.type==='tix' ? 'Ticket' : KIND[ENTS[top.id].kind].name;
- const foot = top.type==='alert' ? alertFoot(top.id) : '';
+ const prev = S.stack[S.stack.length-2];
+ const navBtn = prev ? `<button class="ghost navback" data-act="back">‹ Return to ${prev.type==='alert'?'alert':prev.type==='tix'?'ticket':esc(KIND[ENTS[prev.id].kind].name.toLowerCase())}</button>`
+                     : `<button class="ghost navback" data-act="close">‹ Back to ${S.tab==='queue'?'queue':'list'}</button>`;
+ const foot = `<div class="sfoot">${top.type==='alert' ? alertFoot(top.id) : ''}${navBtn}</div>`;
  sh.innerHTML = `<div class="shade" data-act="close"></div><div class="panel"><div class="grab"></div><div class="shead">${S.stack.length>1?'<button data-act="back">‹ Back</button>':'<span style="min-width:60px"></span>'}<span class="sk">${label}</span><button data-act="close" aria-label="Close">✕</button></div><div class="sbody">${top.type==='alert'?alertBody(top.id):top.type==='tix'?tixBody(top.id):entBody(top.id)}</div>${foot}</div>`;
  sh.querySelector('.sbody').scrollTop = st;
 }
@@ -4808,7 +4866,7 @@ function alertBody(id){
 }
 function alertFoot(id){
  const a = S.alerts.find(x=>x.id===id); if (!a || S.over || a.status!=='open') return '';
- return `<div class="sfoot"><div class="verdict"><button class="mal" data-act="verdict" data-id="${id}" data-v="mal">Malicious</button><button class="ben" data-act="verdict" data-id="${id}" data-v="benign">Benign</button></div></div>`;
+ return `<div class="verdict"><button class="mal" data-act="verdict" data-id="${id}" data-v="mal">Malicious</button><button class="ben" data-act="verdict" data-id="${id}" data-v="benign">Benign</button></div>`;
 }
 function chip(id){ const e = ENTS[id], off = S.contained.has(id); return `<button class="chip k-${e.kind} ${off?'off':''}" data-ent="${id}">${esc(e.label)}<small>${off?KIND[e.kind].off:KIND[e.kind].name}</small></button>`; }
 
@@ -4966,6 +5024,8 @@ const ACT = {
  'saved-discard':()=>{ clearShift(); renderMenu(); },
  'saved-handoff':()=>{ resumeShift(); endShift('handoff'); },
  'prob-new':()=>{ newRun(); renderBrief(SCN[0].id,'probation'); },
+ help:el=>renderHelp(el&&el.dataset.from),
+ 'help-back':()=>renderBrief(BRIEF_AT.id, BRIEF_AT.mode),
  tester:()=>{ TESTER_TAPS = (TESTER_TAPS||0)+1; clearTimeout(TESTER_T); TESTER_T = setTimeout(()=>TESTER_TAPS=0,1500); if (TESTER_TAPS<5) return; TESTER_TAPS = 0;
   dialog(`<h3>Tester tools</h3><p>For playtesting. Jumping ahead starts a new probation run, with the skipped shifts recorded as a B.</p>
    <button class="primary" data-act="tester-unlock">Unlock every shift in Practice</button>
@@ -4986,7 +5046,7 @@ const ACT = {
  fired:()=>renderFired(),
  speed:el=>{ if (S.over || (SC && SC.tutorial)) return; S.speed = +el.dataset.s; renderSpeed(); },
  tab:el=>{ S.tab = el.dataset.t; renderTabs(); renderView(); $('#view').scrollTop = 0; },
- close:()=>{ S.stack = []; renderSheet(); renderView(); },
+ close:()=>{ S.stack = []; SHEET_CLOSED_AT = Date.now(); renderSheet(); renderView(); },
  back:()=>{ S.stack.pop(); renderSheet(true); },
  verdict:el=>{ const a = getA(el.dataset.id); a.status='closed'; a.verdict=el.dataset.v; a.closedAt=S.now; if (a.firstClosedAt==null) a.firstClosedAt=S.now; toast('Closed as '+(a.verdict==='mal'?'Malicious':'Benign')); refreshAll(); },
  reopen:el=>{ const a = getA(el.dataset.id); a.status='open'; refreshAll(); },
@@ -4995,7 +5055,7 @@ const ACT = {
  contain:el=>{ const id = el.dataset.id;
   if (!(S.armed && S.armed.id===id && Date.now()-S.armed.at < 3000)){ S.armed = {id,at:Date.now()}; renderSheet(); setTimeout(()=>{ if (S && S.armed && S.armed.id===id){ S.armed = null; renderSheet(); } },3050); return; }
   S.armed = null; toggleContain(id); },
- handoff:()=>dialog(`<h3>Hand off to the day shift?</h3><p>The shift ends now and you\u2019re scored on what you\u2019ve done. If the attacker still has a way in, the day shift finds out the hard way.</p><button class="primary" data-act="endnow">Hand off now</button><button class="ghost" data-act="dlgx">Keep working</button>`),
+ handoff:()=>Date.now()-SHEET_CLOSED_AT < 600 ? null : dialog(`<h3>Hand off to the day shift?</h3><p>The shift ends now and you\u2019re scored on what you\u2019ve done. If the attacker still has a way in, the day shift finds out the hard way.</p><button class="primary" data-act="dlgx">Keep working</button><button class="ghost danger" data-act="endnow">Hand off now</button>`),
  dlgx:()=>dialog(''),
  endnow:()=>{ dialog(''); endShift('handoff'); },
  debrief:()=>{ dialog(''); renderDebrief(); }
@@ -5014,7 +5074,7 @@ document.addEventListener('click', ev => {
  document.addEventListener('touchstart', e => { const h = e.target.closest('.grab,.shead'); if (!h || e.target.closest('button')) return; panel = h.closest('.panel'); y0 = e.touches[0].clientY; dy = 0; panel.classList.add('drag'); }, {passive:true});
  document.addEventListener('touchmove', e => { if (y0==null) return; dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = `translateY(${dy}px)`; }, {passive:true});
  document.addEventListener('touchend', () => { if (y0==null) return; const p = panel; y0 = null; p.classList.remove('drag');
-  if (dy > 110 && S){ S.stack = []; renderSheet(); renderView(); setTimeout(coachRender,0); }
+  if (dy > 110 && S){ S.stack = []; SHEET_CLOSED_AT = Date.now(); renderSheet(); renderView(); setTimeout(coachRender,0); }
   else { p.classList.add('snap'); p.style.transform = ''; setTimeout(()=>p.classList.remove('snap'),220); } });
 })();
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.over){ if (S.speed){ S.speed = 0; renderSpeed(); } saveShift(); } });
