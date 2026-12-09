@@ -5096,7 +5096,7 @@ function deliverMessages(){
 }
 
 /* ============================== REPORT AN INACCURACY ============================== */
-const ISSUES = 'https://github.com/IamClumsy/killchain/issues/new';
+const ISSUES = 'https://github.com/IamClumsy/alert-fatigue/issues/new';
 const APP_VER = (() => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? (C.getPlatform()==='ios'?'iOS app':'Android app') : 'web'; } catch(e){ return 'web'; } })();
 function issueURL(template, fields){ const q = new URLSearchParams({template, ...fields}); return `${ISSUES}?${q}`; }
 function openExternal(url){ try { const w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url; } catch(e){ location.href = url; } }

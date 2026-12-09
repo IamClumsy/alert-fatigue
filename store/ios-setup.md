@@ -23,7 +23,7 @@ run signs the app and uploads it to TestFlight. No Mac needed.
 - Download the `.p8` file (you can only download it once). Note the **Key ID** and the **Issuer ID**.
 
 ## 4. Add four secrets to the GitHub repo
-github.com/IamClumsy/killchain → Settings → Secrets and variables → Actions → New repository secret:
+github.com/IamClumsy/alert-fatigue → Settings → Secrets and variables → Actions → New repository secret:
 
 | Secret | Value |
 |---|---|

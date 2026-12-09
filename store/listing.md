@@ -68,8 +68,8 @@ All companies, people and log data are fictional.
 **App category:** Games → Simulation
 **Tags (pick up to 5):** Simulation, Puzzle, Strategy, Single player, Offline
 **Contact email:** *(your email, required by Play)*
-**Website:** https://github.com/IamClumsy/killchain
-**Privacy policy URL:** https://iamclumsy.github.io/killchain/privacy.html *(works once GitHub Pages is on)*
+**Website:** https://github.com/IamClumsy/alert-fatigue
+**Privacy policy URL:** https://iamclumsy.github.io/alert-fatigue/privacy.html *(works once GitHub Pages is on)*
 
 ## Graphics (all in `store/`)
 | Asset | File | Size |

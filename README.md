@@ -7,7 +7,7 @@ You're the overnight analyst at Harborline Freight, from 23:00 to 05:00. Alerts 
 ## Play
 
 - **In a browser:** open `index.html`. It's a single self-contained file.
-- **Online:** turn on GitHub Pages (**Settings → Pages → Deploy from branch → `main` / root**). The game is then at `https://iamclumsy.github.io/killchain/` and the privacy policy at `https://iamclumsy.github.io/killchain/privacy.html`.
+- **Online:** turn on GitHub Pages (**Settings → Pages → Deploy from branch → `main` / root**). The game is then at `https://iamclumsy.github.io/alert-fatigue/` and the privacy policy at `https://iamclumsy.github.io/alert-fatigue/privacy.html`.
 - **Android:** see below.
 
 ## Android app (Google Play)
