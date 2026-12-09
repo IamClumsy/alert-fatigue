@@ -4961,7 +4961,9 @@ function intelFor(id){
    const type = /residential/.test(info)?'Residential ISP':/mobile/.test(info)?'Mobile carrier':/hotel/.test(info)?'Hotel / guest network':/botnet|brute|scanner/.test(info)?'Botnet / scanner':'Hosting / VPS';
    const geoM = (e.info||'').match(/([A-Z][a-zA-Z]+(?:,\s?[A-Z]{2})?)\s*$/) || (e.info||'').match(/·\s*([A-Z][a-z]+(?:,\s?[A-Z]{2})?)\s*·/);
    // Most attacker infrastructure is rented close to the victim: US clouds, VPS hosts and residential proxies.
-   const geos = ['Ashburn, US','Dallas, US','Newark, US','Los Angeles, US','Chicago, US','Seattle, US','Atlanta, US','Miami, US','Toronto, CA','Amsterdam, NL','Frankfurt, DE','London, GB','Bucharest, RO','Singapore, SG'];
+   const usGeos = ['Ashburn, US','Dallas, US','Newark, US','Los Angeles, US','Chicago, US','Seattle, US','Atlanta, US','Miami, US','Phoenix, US','Kansas City, US','Piscataway, US'];
+   const worldGeos = ['Toronto, CA','Amsterdam, NL','Frankfurt, DE','London, GB','Paris, FR','Stockholm, SE','Warsaw, PL','Bucharest, RO','São Paulo, BR','Singapore, SG','Tokyo, JP','Seoul, KR','Hong Kong, HK','Mumbai, IN','Sydney, AU','Johannesburg, ZA'];
+   const geos = ((h>>>7)%100 < 62) ? usGeos : worldGeos;  // about the same US share as harmless external traffic
    const geo = /moldova/.test(info)?'Chișinău, MD':/romania/.test(info)?'Bucharest, RO':/serbia/.test(info)?'Belgrade, RS':/netherlands/.test(info)?'Amsterdam, NL':/ohio/.test(info)?'Ohio, US':/texas/.test(info)?'Texas, US':(geoM&&!/history|isp|vps|address|notes|data|asn|home/i.test(geoM[1])?geoM[1]:geos[h%geos.length]);
    const usOrgs = ['Ferrous Networks LLC','QuickNode Hosting','Bluegrass Compute Inc.','Ironclad Cloud LLC','Prairie VPS Corp.'], euOrgs = ['Tidal VPS Ltd','Bulwark Cloud SRL','NordHost BV','Maple Edge Hosting'];
    const hostOrgs = /, US$/.test(geo) ? usOrgs : euOrgs;
