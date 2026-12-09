@@ -5296,7 +5296,7 @@ function pickCarryover(){
  const pool = CARRYOVER.slice(), out = [], r = Math.random();
  const n = r<0.15?0:r<0.45?1:r<0.8?2:3;   // 0–3 leftovers, so the attack's position in the queue varies
  for (let i=0;i<n;i++){ const k = Math.floor(Math.random()*pool.length); const c = pool.splice(k,1)[0];
-  const t = 1+Math.random()*(SC && SC.week===1 ? 55 : 30);   // Week 1 spreads leftovers out so the first night isn't a pile-up
+  const t = 1+Math.random()*24;
   out.push({id:'co'+i,t:Math.round(t*10)/10,sev:c.sev,src:c.src,title:c.title,desc:c.desc,ev:[[t,c.src,c.text,1]],hint:c.hint,explain:c.explain}); }
  return out;
 }
