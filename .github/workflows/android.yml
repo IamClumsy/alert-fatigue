@@ -3,7 +3,7 @@ name: Android build
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'store/**', 'privacy.html']
+    paths-ignore: ['**.md', 'store/**', 'privacy.html', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 
 jobs:

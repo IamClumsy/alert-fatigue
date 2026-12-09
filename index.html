@@ -5093,13 +5093,15 @@ function deliverMessages(){
 }
 
 /* ============================== REPORT AN INACCURACY ============================== */
-const FEEDBACK_EMAIL = '';
+const ISSUES = 'https://github.com/IamClumsy/killchain/issues/new';
+const APP_VER = (() => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? (C.getPlatform()==='ios'?'iOS app':'Android app') : 'web'; } catch(e){ return 'web'; } })();
+function issueURL(template, fields){ const q = new URLSearchParams({template, ...fields}); return `${ISSUES}?${q}`; }
+function openExternal(url){ try { const w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url; } catch(e){ location.href = url; } }
 function reportDialog(context){
- const body = `Alert Fatigue v1 · ${context}\n\nWhat looks wrong (and what a real SOC would see instead):\n\n`;
- dialog(`<h3>Spot something wrong?</h3><p>Security people play this. If a log line, technique or verdict doesn’t match what you’d see on a real SOC floor, tell us and we’ll fix it.</p>
-  <textarea id="rep" rows="6" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;background:var(--p2);color:var(--tx);border:1px solid var(--bd);font:14px var(--sans)">${esc(body)}</textarea>
-  ${FEEDBACK_EMAIL?`<button class="primary" data-act="report-send" style="margin-top:10px">Email it</button>`:''}
-  <button class="${FEEDBACK_EMAIL?'ghost':'primary'}" data-act="report-copy" style="margin-top:8px">Copy report</button>
+ dialog(`<h3>Spot something wrong?</h3><p>Security people play this. If a log line, technique or verdict doesn’t match what you’d see on a real SOC floor, open a report and we’ll fix it. Reports are public GitHub issues; you’ll need a free GitHub account.</p>
+  <p class="mu small" style="margin-top:8px">Filed against: <b>${esc(context)}</b></p>
+  <button class="primary" data-act="report-open" data-t="accuracy.yml" data-ctx="${esc(context)}" style="margin-top:12px">Report an accuracy problem</button>
+  <button class="ghost" data-act="report-open" data-t="bug.yml" data-ctx="${esc(context)}" style="margin-top:8px">Report a bug</button>
   <button class="ghost" data-act="dlgx" style="margin-top:8px">Cancel</button>`);
 }
 
@@ -5975,8 +5977,7 @@ const ACT = {
  snd:el=>toggleSound(el.dataset.k),
  'snd-quick':()=>{ PROG.sound = !sndOn(); saveProg(); ambience(sndOn() && S && !S.over); if (sndOn()) sfx('tick'); refresh(true); },
  report:el=>reportDialog(el.dataset.ctx || 'general'),
- 'report-copy':async()=>{ const t = ($('#rep')||{}).value||''; try { await navigator.clipboard.writeText(t); dialog(''); toastMenu('Copied. Paste it into an email or message.'); } catch(e){ toastMenu('Select the text and copy it'); } },
- 'report-send':()=>{ const t = ($('#rep')||{}).value||''; location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Alert Fatigue: accuracy report')}&body=${encodeURIComponent(t)}`; dialog(''); },
+ 'report-open':el=>{ const ctx = el.dataset.ctx || ''; dialog(''); openExternal(issueURL(el.dataset.t, {where:ctx, version:APP_VER, title:`[${el.dataset.t==='bug.yml'?'Bug':'Accuracy'}] ${ctx}: `})); },
  card:el=>cardDialog(el.dataset.t),
  drill:()=>startDrill(),
  'drill-answer':el=>drillAnswer(el.dataset.v),

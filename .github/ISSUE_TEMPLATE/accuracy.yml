@@ -1,0 +1,35 @@
+name: Accuracy report
+description: Something in the game doesn't match how a real SOC, attack or log works.
+title: "[Accuracy] "
+labels: ["accuracy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make Alert Fatigue more realistic. Everything at Harborline Freight is fictional,
+        but the attacks, logs and techniques should be right. Tell us what's off.
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game
+      description: Shift number and name, Daily Drill number, or screen
+      placeholder: "Shift 6: Consent"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong
+      description: The alert, log line, technique tag or explanation that doesn't match reality
+    validations:
+      required: true
+  - type: textarea
+    id: real
+    attributes:
+      label: What a real SOC would see instead
+      description: Real field names, event IDs, tool behavior, or a link to a source
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "web / Android 1.0.x / iOS"

@@ -1,6 +1,6 @@
 name: iOS build
 
-# Manual for now (macOS minutes cost more on private repos). Run it from the Actions tab.
+# Runs on every push (macOS minutes are free on public repos) and can be started from the Actions tab.
 # Without Apple secrets it builds the app for the iOS Simulator to prove the project compiles.
 # Once these repository secrets exist it also signs the app and uploads it to TestFlight:
 #   APPLE_TEAM_ID        10-character Team ID (developer.apple.com > Membership)
@@ -8,6 +8,9 @@ name: iOS build
 #   ASC_ISSUER_ID        App Store Connect API issuer ID
 #   ASC_KEY_P8           contents of the AuthKey_XXXX.p8 file
 on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'store/**', 'privacy.html', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 
 jobs:
