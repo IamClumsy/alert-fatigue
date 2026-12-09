@@ -211,6 +211,8 @@ html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 .night .ng{margin-top:2px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .ghost.danger{color:var(--rd);border-color:rgba(255,77,109,.45)}
+.why{margin-top:6px;font-size:13px;font-weight:600}.why.bad{color:var(--rd)}.why.mid{color:var(--am)}
+.menu.returning .hero h1{font-size:40px}.menu.returning .hero .sub{display:none}.menu.returning .hero{padding-bottom:6px}
 .helpbtn{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--p1);color:var(--cy);font:600 14px var(--sans);text-align:left}
 .help h2{margin:10px 0 6px}
 .faq-h{margin:22px 2px 8px;font:700 12px var(--mono);letter-spacing:.16em;color:var(--mu)}
@@ -262,6 +264,8 @@ html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 /* toast / dialog */
 #toast{position:absolute;left:12px;right:12px;top:104px;z-index:40;padding:11px 14px;border-radius:12px;background:#1d2835;border:1px solid var(--bd);font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.2s;border-left:4px solid var(--ac)}
 #toast.show{opacity:1;transform:none}
+#toast{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.insheet{transform:translateY(12px)}#toast.insheet.show{transform:none}
 #toast.sev-Critical{border-left-color:var(--rd)}#toast.sev-High{border-left-color:var(--or)}#toast.sev-Medium{border-left-color:var(--am)}#toast.sev-Low{border-left-color:var(--bl)}
 .dlg{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px}
 .dlg .box{background:var(--p1);border:1px solid var(--bd);border-radius:16px;padding:20px;max-width:420px;width:100%}
@@ -4437,6 +4441,12 @@ function verdictFor(day, st){
  if (st.gpa<2.5) return ['mid','Needs improvement'];
  return ['good','On track'];
 }
+function verdictWhy(day,st,vc){
+ const r = [];
+ if (day===90){ if (vc==='good') return ''; if (RUN.strikes>=3) r.push('three strikes'); else r.push(st.gpa<1.5?'an overall grade below C\u2212':'an overall grade below B\u2212'); }
+ else { if (vc==='good') return ''; if (RUN.strikes>=2) r.push(`${RUN.strikes} strikes`); if (st.gpa<2.5) r.push(st.gpa<1.5?'an overall grade below C\u2212':'an overall grade below B\u2212'); }
+ return `<p class="why ${vc}">Why: ${r.join(' and ')}.${day<90?' A clean week clears a strike.':''}</p>`;
+}
 function renderReview(n){
  stopLoop(); S = null; const day = REVIEW_AT[n], st = runStats(); const [vc,verdict] = verdictFor(day, st);
  RUN.reviews[n] = {day,verdict,gpa:st.gpa,letter:st.letter};
@@ -4448,7 +4458,8 @@ function renderReview(n){
  app.innerHTML = `<div class="scr deb">
   <div class="nn">${esc(REVIEW_NAME[n].toUpperCase())} · AFTER SHIFT ${n} OF 60</div>
   <p class="mu small" style="margin-top:6px">${MANAGER}, SOC Manager · Harborline Freight</p>
-  <div class="gradebox"><div class="grade g-${st.letter}">${st.letter}</div><div><div class="outcome ${vc}">${esc(verdict)}</div><p>Overall grade across ${st.count} shift${st.count>1?'s':''} (GPA ${st.gpa.toFixed(2)}). Strikes ${RUN.strikes}/3 · warnings ${RUN.warnings}.</p></div></div>
+  <div class="gradebox"><div class="grade g-${st.letter}">${st.letter}</div><div><div class="outcome ${vc}">${esc(verdict)}</div><p>Overall grade across ${st.count} shift${st.count>1?'s':''} (GPA ${st.gpa.toFixed(2)}). Strikes ${RUN.strikes}/3 · warnings ${RUN.warnings}.</p>${verdictWhy(day,st,vc)}</div></div>
+  ${RUN.status!=='fired'&&next?`<div class="quick"><button class="primary" data-act="prob-continue">Shift ${next.num}: ${esc(next.name)} →</button></div>`:''}
   <h4>Manager’s evaluation</h4><div class="card mgr">${evaluation(st).map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sig">— ${MANAGER}</p></div>
   <h4>Numbers</h4><div class="lines">
    <div class="ln"><span>Real attacks correctly flagged</span><b>${pctTxt(st.tpOk,st.tpT)}</b></div>
@@ -4733,7 +4744,7 @@ function renderMenu(){
      <div class="nn">SHIFT ${s.num}</div><div class="nt">${esc(s.name)}</div><div class="ng">${esc(s.tag)}</div>
      ${b?`<div class="best g-${b.grade}">${b.grade}<small>${b.score}</small></div>`:''}
      ${locked?`<div class="lock">🔒 Reach this shift on probation to unlock</div>`:''}</button>`; };
- app.innerHTML = `<div class="scr menu">
+ app.innerHTML = `<div class="scr menu ${RUN||PROG.tutorialDone?'returning':''}">
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
    <h1 data-act="tester">GRAVEYARD<span>SHIFT</span></h1>
    <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
@@ -4831,7 +4842,7 @@ const entInfo = e => (isExternal(e) && !(S.intel && S.intel[e.id])) ? (e.kind===
 function entRow(id){ const e = ENTS[id], off = S.contained.has(id);
  return `<button class="erow k-${e.kind}" data-ent="${id}"><span class="dot ${off?'off':''}"></span><span class="el" style="color:var(--tx)">${esc(e.label)}<small>${esc(entInfo(e))}</small></span><span class="st ${off?'off':''}">${off?KIND[e.kind].off:KIND[e.kind].on}</span></button>`; }
 
-function openSheet(item){ S.stack.push(item); S.ver++; renderSheet(true); }
+function openSheet(item){ S.stack.push(item); S.ver++; const t = $("#toast"); if (t && S.stack.length===1){ t.className = ""; delete t.dataset.alert; } renderSheet(true); }
 function renderSheet(fresh){
  const sh = $('#sheet'); if (!sh) return;
  if (!S.stack.length){ sh.className='sheet hidden'; sh.innerHTML=''; sh.dataset.key=''; return; }
@@ -5007,7 +5018,9 @@ function probButtons(){
 
 function toast(msg,sev,alertId){ const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'show'+(sev?' sev-'+sev:'');
  if (alertId) t.dataset.alert = alertId; else delete t.dataset.alert;
- const st = $('#strip'); if (st) t.style.top = (st.getBoundingClientRect().bottom - app.getBoundingClientRect().top + 8)+'px';
+ const ar = app.getBoundingClientRect(), ft = document.querySelector('#sheet:not(.hidden) .sfoot'), st = $('#strip');
+ if (ft){ t.classList.add('insheet'); t.style.top = 'auto'; t.style.bottom = (ar.bottom - ft.getBoundingClientRect().top + 8)+'px'; }
+ else { t.style.bottom = 'auto'; if (st) t.style.top = (st.getBoundingClientRect().bottom - ar.top + 8)+'px'; }
  clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; delete t.dataset.alert; },alertId?4000:2400); }
 function dialog(html){ let d = $('#dlg'); if (!d){ if (!html) return; d = document.createElement('div'); d.id = 'dlg'; app.appendChild(d); } d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
 function refreshAll(){ S.ver++; refresh(true); saveShift(); }
