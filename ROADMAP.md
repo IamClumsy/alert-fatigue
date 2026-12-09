@@ -8,6 +8,55 @@ each month introduces one or two "real SOC" mechanics, taught in its first week 
 - MITRE ATT&CK tagging on every step, C2 techniques, coverage in reviews
 - Android build (Google Play pending), iOS project (Apple account pending, see `store/ios-setup.md`)
 
+## Next (v1.1, before store launch): Field Manual + Daily Drill
+Build these before the Google Play closed test: Google requires 12 testers for 14 straight days,
+and a daily reason to open the app keeps them playing.
+
+### Field Manual (trophy room)
+A collection book on the main menu that fills in as you play. Two halves:
+
+**Technique cards (one per ATT&CK technique in the game, ~140)**
+- Locked as a silhouette ("Credential Access · ????") until you correctly flag a real alert that uses it.
+- Unlocked card: technique ID and name, tactic, what it looked like in *your* logs (the evidence line
+  you caught it on), the shift that taught it, the real-world incident it's based on, link to attack.mitre.org.
+- Three tiers per card:
+  - **Bronze:** caught once.
+  - **Silver:** caught 3 times (replays and drills count).
+  - **Gold:** caught in a Hell Week, or without a hint and within the 30-minute SLA.
+- Pages per tactic with a completion bar; overall "Manual 47%" on the menu.
+- Debrief shows "New in your Field Manual" with the cards you just earned.
+
+**Achievements (~25 badges)**, for example:
+| Badge | How |
+|---|---|
+| First Blood | Catch your first real attack |
+| Clean Week | Five shifts, no breaches |
+| Untouchable | Finish a month with zero strikes |
+| Sharpshooter | A shift with no wrong calls |
+| Quiet Hands | A week with no business disruption |
+| Inside the SLA | Every alert in a shift closed within 30 minutes |
+| Signal from Noise | Correctly clear 10 C2 lookalikes |
+| Tunnel Rat | Catch every kind of C2 in the game |
+| Second Chance | Replay a breached shift and get an S |
+| No Training Wheels | Clear a Hell Week |
+| Night Owl | Finish a shift between 23:00 and 05:00 your local time |
+| Hired | Pass the 3-month review |
+- Unlock toast in the moment, plus a badge wall in the Field Manual.
+- Maps 1:1 to Google Play Games / Game Center achievements once those accounts exist.
+- Stored on the device with the rest of progress (`PROG.manual`, `PROG.badges`).
+
+### Daily Drill (5 minutes)
+- One short queue a day: **8 alerts in 5 minutes**, verdicts only (malicious / benign), no kill chain.
+- Built from alerts in shifts you've already reached (no spoilers), with names, hosts and IPs randomized.
+- **Same drill for everyone that day** (seeded by the date), so results are comparable.
+- Score: accuracy first, then time. Personal best and a 30-day history.
+- **Share card**, spoiler-free: `Alert Fatigue · Drill #12 · 7/8 · 3:41` with a row of 🟩/🟥 per alert.
+- **On-call streak:** days in a row with a finished drill. A perfect drill earns one **comp day**
+  (bank up to 2) that covers a missed day automatically.
+- Optional reminder notification at a time you pick (off by default).
+- Correct catches count toward Field Manual cards.
+- Unlocks after the training shift; always free if the game is ever monetized.
+
 ## Month 3: Probation's End (shifts 41–60, the 3-month review)
 - **Raw logs + query bar.** Real Windows event fields (4624 logon types, 4688 command lines,
   4769 RC4/0x17, 4662 DCSync GUIDs, Sysmon 1/3/10), a raw ⇄ normalized (OCSF) toggle,
