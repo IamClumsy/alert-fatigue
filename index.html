@@ -386,7 +386,7 @@ const HOWTO = [
   "The <b>Tickets</b> tab holds tonight\u2019s change calendar, requests, on-call and policies. It explains a lot of the scary stuff, so check it before you panic. Tap any ticket number (like CHG-2295) to open it.",
   "Containing something innocent costs the business. Missing the attacker costs far more. Your verdict and your containment are scored separately.",
   "The attacker moves on a schedule. Cut off what they depend on and the rest of the chain never happens.",
-  "The clock runs in real time (1×, 2×, 4×). Pause whenever you need to think."
+  "The clock keeps running while you work: at 1× a full shift takes about 18 minutes, and an alert should be closed within 20 shift minutes (about a minute of real time). Use 2× or 4× when it\u2019s quiet, and pause whenever you need to think."
 ];
 
 const SCN = [
@@ -5296,7 +5296,7 @@ function pickCarryover(){
  const pool = CARRYOVER.slice(), out = [], r = Math.random();
  const n = r<0.15?0:r<0.45?1:r<0.8?2:3;   // 0–3 leftovers, so the attack's position in the queue varies
  for (let i=0;i<n;i++){ const k = Math.floor(Math.random()*pool.length); const c = pool.splice(k,1)[0];
-  const t = 1+Math.random()*24;
+  const t = 1+Math.random()*(SC && SC.week===1 ? 55 : 30);   // Week 1 spreads leftovers out so the first night isn't a pile-up
   out.push({id:'co'+i,t:Math.round(t*10)/10,sev:c.sev,src:c.src,title:c.title,desc:c.desc,ev:[[t,c.src,c.text,1]],hint:c.hint,explain:c.explain}); }
  return out;
 }
@@ -5327,7 +5327,7 @@ const MONTHS = {1:'Hell Month',2:'The Merger'};
 const RANKS = [[0,'Tier 1 Analyst (probation)'],[3,'Tier 1 Analyst'],[7,'Tier 2 Analyst'],[11,'Senior Analyst'],[16,'Incident Responder'],[20,'Hell Month Survivor'],[24,'Threat Hunter'],[29,'Detection Engineer'],[34,'SOC Lead'],[40,'Two-Month Veteran']];
 const rankFor = n => RANKS.filter(r=>n>=r[0]).pop()[1];
 const SEV = {Critical:0,High:1,Medium:2,Low:3};
-const SHIFT = 360, SLA = 20, TICK = 250, SPM = 1.5;
+const SHIFT = 360, SLA = 20, TICK = 250, SPM = 3;   // 3 real seconds per game minute at 1x: a full shift is 18 minutes
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
