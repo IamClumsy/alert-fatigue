@@ -4353,6 +4353,7 @@ const STORE_KEY = 'killchain.v1';
 let STORAGE_OK = true;
 let PROG = {unlocked:1,best:{}};
 try { const raw = localStorage.getItem(STORE_KEY); if (raw) PROG = Object.assign(PROG, JSON.parse(raw)); localStorage.setItem('_kc','1'); localStorage.removeItem('_kc'); } catch(e){ STORAGE_OK = false; PROG.unlocked = 99; }
+let TESTER_TAPS = 0, TESTER_T = null;
 function saveProg(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(PROG)); } catch(e){} }
 /* ---------- probation (90-day new-hire run) ---------- */
 const RUN_KEY = 'graveyard.run.v1';
@@ -4680,7 +4681,7 @@ function renderMenu(){
      ${locked?`<div class="lock">🔒 Reach this shift on probation to unlock</div>`:''}</button>`; };
  app.innerHTML = `<div class="scr menu">
   <div class="hero"><div class="eyebrow">HARBORLINE FREIGHT · SECURITY OPERATIONS</div>
-   <h1>GRAVEYARD<span>SHIFT</span></h1>
+   <h1 data-act="tester">GRAVEYARD<span>SHIFT</span></h1>
    <p class="sub">Survive a 3-month probation on the SOC night shift: 60 shifts, one review a month. The first 40 shifts are here, with more coming. Triage the noise, pivot through the logs, and break the attacker’s chain before it reaches the crown jewels.</p></div>
   ${shiftBanner()}${probCard()}
   <div class="practice-h"><b>PRACTICE</b><span>Replay any shift you’ve reached with new people, machines and attackers each time. Best grades only, and it never touches your record.</span><button class="link" style="margin:8px 0 0;text-align:left" data-act="tutorial">Replay the training shift</button></div>
@@ -4965,6 +4966,19 @@ const ACT = {
  'saved-discard':()=>{ clearShift(); renderMenu(); },
  'saved-handoff':()=>{ resumeShift(); endShift('handoff'); },
  'prob-new':()=>{ newRun(); renderBrief(SCN[0].id,'probation'); },
+ tester:()=>{ TESTER_TAPS = (TESTER_TAPS||0)+1; clearTimeout(TESTER_T); TESTER_T = setTimeout(()=>TESTER_TAPS=0,1500); if (TESTER_TAPS<5) return; TESTER_TAPS = 0;
+  dialog(`<h3>Tester tools</h3><p>For playtesting. Jumping ahead starts a new probation run, with the skipped shifts recorded as a B.</p>
+   <button class="primary" data-act="tester-unlock">Unlock every shift in Practice</button>
+   <label class="mu small" style="display:block;margin:14px 0 6px">Start probation at shift (1–${SCN.length})</label>
+   <input id="tester-n" type="number" min="1" max="${SCN.length}" value="${Math.min(SCN.length,(RUN?playedCount():0)+1)}" style="width:100%;padding:12px;font:600 16px var(--mono);background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:10px">
+   <button class="primary" data-act="tester-jump" style="margin-top:10px">Jump there</button>
+   <button class="ghost" data-act="dlgx">Close</button>`); },
+ 'tester-unlock':()=>{ PROG.unlocked = SCN.length; PROG.tutorialDone = true; saveProg(); dialog(''); renderMenu(); toast('Every shift unlocked in Practice'); },
+ 'tester-jump':()=>{ const n = Math.max(1, Math.min(SCN.length, parseInt(($('#tester-n')||{}).value,10)||1));
+  clearShift(); newRun(); PROG.tutorialDone = true;
+  for (const x of SCN.filter(x=>x.num<n)) RUN.nights[x.id] = {grade:'B',score:0,pct:75,breach:false,oc:'Skipped (tester)',tpOk:1,tpT:1,fpOk:1,fpT:1,mttr:null,coll:0,ev:[],skipped:true};
+  for (const k of Object.keys(REVIEW_AT)) if (+k < n) RUN.reviews[k] = {day:REVIEW_AT[k],verdict:'Skipped (tester)',gpa:3,letter:'B'};
+  PROG.unlocked = Math.max(PROG.unlocked, n); saveProg(); saveRun(); dialog(''); renderBrief(SCN[n-1].id,'probation'); },
  'prob-continue':()=>{ const sv = loadShift(); if (sv && sv.mode==='probation'){ resumeShift(); return; } const n = nextProbNight(); if (n) renderBrief(n.id,'probation'); else renderMenu(); },
  'prob-restart':()=>dialog(`<h3>Resign and start over?</h3><p>Your current probation run is wiped and you start again on day 1. Practice unlocks and best grades stay.</p><button class="primary" data-act="prob-restart-yes">Start over</button><button class="ghost" data-act="dlgx">Cancel</button>`),
  'prob-restart-yes':()=>{ dialog(''); newRun(); renderBrief(SCN[0].id,'probation'); },
