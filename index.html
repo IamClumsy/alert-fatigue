@@ -370,7 +370,7 @@ const SCN = [
   'ip:185.220.101.47':['External · no reputation history · hosting ASN',0],
   'ip:203.0.113.10':['External · Frankfurt, DE',250],
   'ip:98.51.22.14':['External · residential ISP · Raleigh, US',20],
-  'ip:45.153.160.2':['External · hosting provider · Amsterdam, NL',0],
+  'ip:45.153.160.2':['External · hosting provider · Dallas, US',0],
   'domain:invoice-portal-secure.com':['Domain registered 3 days ago',0],
   'domain:wetransfer.com':['Public file-sharing service',80]
  },
@@ -496,8 +496,8 @@ const SCN = [
     {id:'n1s1',t:292,stage:'MFA fatigue → takeover',sev:'Medium',src:'Identity',title:'MFA fatigue: 14 push denials, then an approval',
      desc:'Repeated MFA push prompts were denied, then one was approved, all from the same foreign hosting IP.',
      req:[],adds:['user:d.brooks','ip:45.153.160.2'],
-     ev:[[-6,'Entra ID',R`signin user=d.brooks result=MFA_denied ip=45.153.160.2 loc=Amsterdam,NL app=Office365 count=14`,1],
-         [0,'Entra ID',R`signin user=d.brooks result=success mfa=push_approved ip=45.153.160.2 loc=Amsterdam,NL`,1]],
+     ev:[[-6,'Entra ID',R`signin user=d.brooks result=MFA_denied ip=45.153.160.2 loc=Dallas,US app=Office365 count=14`,1],
+         [0,'Entra ID',R`signin user=d.brooks result=success mfa=push_approved ip=45.153.160.2 loc=Dallas,US`,1]],
      hint:'Where does d.brooks normally sign in from?',
      explain:'Real attack (T1621). After 14 denials, a tired user approved the push. Disable or reset d.brooks and block 45.153.160.2.'},
     {id:'n1s2',t:318,stage:'Business email compromise',sev:'High',src:'Email',title:'Inbox rule forwards payment emails to an external address',
@@ -534,8 +534,8 @@ const SCN = [
   'user:f.ops.lee':['Jordan Lee · Finance Ops',40],
   'key:AKIAHBK0SEI7':['Cloud access key · owner k.osei · scope: harborpay-prod (read + exec)',60],
   'key:ci-deploy-token':['CI deploy token · pushes images to the prod registry',150],
-  'ip:91.208.197.14':['External · VPS hosting · Netherlands · no history',0],
-  'ip:45.86.230.17':['External · hosting · Moldova · no history',0],
+  'ip:91.208.197.14':['External · VPS hosting · no history',0],
+  'ip:45.86.230.17':['External · hosting · no history',0],
   'ip:102.89.34.5':['External · mobile ISP · Lagos, NG',40],
   'domain:cdn-assess-portal.dev':['Domain registered 12 days ago',0]
  },
@@ -943,7 +943,7 @@ const SCN = [
   'user:adm.tran':['Duc Tran (admin) · Domain Admins · leading the restart',120],
   'key:carrier-app-apikey':['API key hardcoded in the HarborTrack carrier app · reads the customer database',200],
   'ip:5.181.159.33':['External · VPS · no history',0],
-  'ip:89.44.9.240':['External · VPS · Romania · no history',0]
+  'ip:89.44.9.240':['External · VPS · no history',0]
  },
  alias:{'10.10.0.2':'host:VPN-EDGE-01','10.30.1.10':'host:TOS-APP-01','10.30.1.20':'host:FS-PORT-01','10.20.0.10':'host:DC-01','10.30.9.5':'host:UPS-MGMT','10.30.4.13':'host:KIOSK-GATE-3'},
  bg:[
@@ -4251,7 +4251,7 @@ function saveShift(){
    noise:S.noise, events:S.events.map(e=>({t:e.t,src:e.src,text:e.text,trig:e.trig,ticket:e.ticket})),
    noiseFired:[...S.noiseFired], noiseEv:Object.fromEntries(Object.entries(S.noiseEv).map(([k,v])=>[k,v.map(e=>e.seq)])),
    footholds:[...S.footholds], contained:[...S.contained], everContained:[...S.everContained],
-   chains:S.chains.map(c=>({ptr:c.ptr,delay:c.delay,stopped:c.stopped,stoppedAt:c.stoppedAt,fired:c.fired,skipped:c.skipped,delayApplied:c.delayApplied})),
+   chains:S.chains.map(c=>({ptr:c.ptr,delay:c.delay,stopped:c.stopped,stoppedAt:c.stoppedAt,fired:c.fired,skipped:c.skipped,delayApplied:c.delayApplied,rotated:c.rotated||[]})),
    alerts:S.alerts.map(a=>({id:a.id,truth:a.truth,sev:a.sev,arrived:a.arrived,status:a.status,verdict:a.verdict,closedAt:a.closedAt,firstClosedAt:a.firstClosedAt,ev:a.ev.map(e=>e.seq),hinted:a.hinted,seen:a.seen})),
    savedAt:Date.now()}));
  } catch(e){}
@@ -4503,6 +4503,9 @@ function buildEnts(sc){
  for (const id in sc.ents){ const [info,cost] = sc.ents[id]; const i = id.indexOf(':'); const label = id.slice(i+1); ENTS[id] = {id,kind:id.slice(0,i),label,info,cost}; LAB[label] = id; }
  for (const a in sc.alias) LAB[a] = sc.alias[a];
  autoEnts([...sc.bg.map(b=>b[2]), ...sc.noise.flatMap(n=>n.ev.map(e=>e[2])), ...sc.chains.flatMap(c=>c.steps.flatMap(st=>st.ev.map(e=>e[2]))), ...CARRYOVER.map(c=>c.text), ...PEER_IPS.map(ip=>'peer='+ip)]);
+ buildEntRE();
+}
+function buildEntRE(){
  const keys = Object.keys(LAB).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  ENTRE = new RegExp('(?<![\\w.\\-])('+keys.join('|')+')(?![\\w\\-])','g');
 }
@@ -4585,7 +4588,7 @@ function process(){
   while (!ch.stopped && ch.ptr < ch.def.steps.length){
    const st = ch.def.steps[ch.ptr], due = st.t + ch.delay;
    if (due > S.now) break;
-   if (!reqOk(st.req)){ if (st.skip){ ch.skipped.push(st.id); ch.ptr++; continue; } ch.stopped = true; ch.stoppedAt = st.id; break; }
+   if (!reqOk(st.req)){ if (st.skip){ ch.skipped.push(st.id); ch.ptr++; continue; } if (rotateInfra(ch,st)) break; ch.stopped = true; ch.stoppedAt = st.id; break; }
    const ev = st.ev.map(e=>pushEv(due+e[0],e[1],e[2],e[3]));
    (st.adds||[]).forEach(a=>S.footholds.add(a));
    ch.fired.push({id:st.id,t:due}); ch.ptr++;
@@ -4593,6 +4596,43 @@ function process(){
    if (st.fatal){ triggerBreach(st,due); return; }
   }
  }
+}
+/* Attackers rotate infrastructure. Blocking their IP only stalls them while they still hold an account,
+   host or key; they come back from a new address 20-35 minutes later. Each blocked IP is replaced once. */
+function rotateInfra(ch,st){
+ if (SC.tutorial) return false;
+ const live = ch.fired.flatMap(f=>(ch.def.steps.find(x=>x.id===f.id).adds||[])).filter(a=>!a.startsWith('ip:') && active(a));
+ if (!live.length) return false;
+ const swaps = [];
+ for (const r of st.req||[]){
+  const opts = Array.isArray(r) ? r : [r];
+  if (opts.some(active)) continue;
+  const ip = opts.find(o=>o.startsWith('ip:') && S.contained.has(o) && ENTS[o] && ENTS[o].cost===0 && isExternal(ENTS[o]) && !(ch.rotated||[]).includes(o));
+  if (!ip) return false;
+  swaps.push(ip);
+ }
+ if (!swaps.length) return false;
+ ch.rotated = (ch.rotated||[]).concat(swaps);
+ for (const old of swaps){
+  const oldL = ENTS[old].label; let nl, g = 0;
+  do { nl = [pick(ATK_OCT),1+Math.floor(Math.random()*254),Math.floor(Math.random()*256),1+Math.floor(Math.random()*253)].join('.'); } while ((LAB[nl] || IP_ORGS.some(p=>nl.startsWith(p[0]))) && ++g<200);
+  const nid = 'ip:'+nl; SC.ents[nid] = ['External · hosting · no history', 0];
+  ENTS[nid] = {id:nid,kind:'ip',label:nl,info:SC.ents[nid][0],cost:0}; LAB[nl] = nid; buildEntRE();
+  const re = new RegExp('(?<![\\w.\\-])'+rxEsc(oldL)+'(?![\\w\\-])','g');
+  let shown = false;
+  for (const x of ch.def.steps.slice(ch.ptr)){
+   // the attacker still needs what they hold: the blocked IP's slot now depends on their live account/host/key
+   x.req = (x.req||[]).map(r=>{ const o = Array.isArray(r)?r:[r]; return o.includes(old) ? [...new Set(o.filter(v=>v!==old).concat(live))] : r; });
+   const before = x.ev.map(e=>e[2]).join('\n');
+   x.ev = x.ev.map(e=>[e[0],e[1],e[2].replace(re,nl),e[3]]);
+   x.adds = (x.adds||[]).filter(a=>a!==old);
+   if (!shown && re.test(before)){ x.adds.push(nid); shown = true; } re.lastIndex = 0;
+   if (x.explain) x.explain = x.explain.replace(re,nl);
+  }
+  pushEv(S.now,'Firewall',`deny src=${oldL} action=blocked hits=${3+Math.floor(Math.random()*20)} (SOAR block)`);
+ }
+ ch.delay += 20 + Math.floor(Math.random()*16);
+ return true;
 }
 const LV = ['Low','Medium','High','Critical'];
 function rollSev(def,truth){
@@ -4920,9 +4960,11 @@ function intelFor(id){
   else {
    const type = /residential/.test(info)?'Residential ISP':/mobile/.test(info)?'Mobile carrier':/hotel/.test(info)?'Hotel / guest network':/botnet|brute|scanner/.test(info)?'Botnet / scanner':'Hosting / VPS';
    const geoM = (e.info||'').match(/([A-Z][a-zA-Z]+(?:,\s?[A-Z]{2})?)\s*$/) || (e.info||'').match(/·\s*([A-Z][a-z]+(?:,\s?[A-Z]{2})?)\s*·/);
-   const geos = ['Amsterdam, NL','Frankfurt, DE','Bucharest, RO','Vilnius, LT','Ashburn, US','Singapore, SG'];
+   // Most attacker infrastructure is rented close to the victim: US clouds, VPS hosts and residential proxies.
+   const geos = ['Ashburn, US','Dallas, US','Newark, US','Los Angeles, US','Chicago, US','Seattle, US','Atlanta, US','Miami, US','Toronto, CA','Amsterdam, NL','Frankfurt, DE','London, GB','Bucharest, RO','Singapore, SG'];
    const geo = /moldova/.test(info)?'Chișinău, MD':/romania/.test(info)?'Bucharest, RO':/serbia/.test(info)?'Belgrade, RS':/netherlands/.test(info)?'Amsterdam, NL':/ohio/.test(info)?'Ohio, US':/texas/.test(info)?'Texas, US':(geoM&&!/history|isp|vps|address|notes|data|asn|home/i.test(geoM[1])?geoM[1]:geos[h%geos.length]);
-   const hostOrgs = ['Tidal VPS Ltd','Bulwark Cloud SRL','NordHost BV','Ferrous Networks LLC','QuickNode Hosting'];
+   const usOrgs = ['Ferrous Networks LLC','QuickNode Hosting','Bluegrass Compute Inc.','Ironclad Cloud LLC','Prairie VPS Corp.'], euOrgs = ['Tidal VPS Ltd','Bulwark Cloud SRL','NordHost BV','Maple Edge Hosting'];
+   const hostOrgs = /, US$/.test(geo) ? usOrgs : euOrgs;
    const org = type==='Hosting / VPS'?hostOrgs[h%hostOrgs.length]:type==='Residential ISP'?'Consumer broadband provider':type==='Mobile carrier'?'Mobile network operator':type==='Hotel / guest network'?'Hospitality Wi-Fi provider':'Mixed (compromised devices)';
    let det = type==='Hosting / VPS' ? (h%10<6?0:h%10<9?1+h%3:5+h%5) : type==='Botnet / scanner' ? 6+h%10 : (h%10<8?0:1);
    const tags = [];
@@ -5021,7 +5063,7 @@ function toast(msg,sev,alertId){ const t = $('#toast'); if (!t) return; t.textCo
  const ar = app.getBoundingClientRect(), ft = document.querySelector('#sheet:not(.hidden) .sfoot'), st = $('#strip');
  if (ft){ t.classList.add('insheet'); t.style.top = 'auto'; t.style.bottom = (ar.bottom - ft.getBoundingClientRect().top + 8)+'px'; }
  else { t.style.bottom = 'auto'; if (st) t.style.top = (st.getBoundingClientRect().bottom - ar.top + 8)+'px'; }
- clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; delete t.dataset.alert; },alertId?4000:2400); }
+ clearTimeout(TT); TT = setTimeout(()=>{ t.className=''; delete t.dataset.alert; },alertId?4000:1300); }
 function dialog(html){ let d = $('#dlg'); if (!d){ if (!html) return; d = document.createElement('div'); d.id = 'dlg'; app.appendChild(d); } d.innerHTML = html ? `<div class="dlg"><div class="box">${html}</div></div>` : ''; }
 function refreshAll(){ S.ver++; refresh(true); saveShift(); }
 const getA = id => S.alerts.find(a=>a.id===id);
