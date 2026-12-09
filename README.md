@@ -140,6 +140,12 @@ Harborline acquires Bayline Logistics. Unlocks after the 1-month review and ends
 | 39 | **Two Fronts** | Stolen cloud cookies → S3 SSE-C ransomware, while an Exchange webshell races for the domain | 2025 SSE-C attacks |
 | 40 | **Two Months In** | The August actor returns: Bayline NAS → directory sync server → cloud admin → hybrid wipe (+ AI assistant injection) | Hybrid identity abuse by long-dwell actors |
 
+## MITRE ATT&CK
+
+Every attack step (262 across 40 shifts) is tagged with real MITRE ATT&CK technique IDs (Enterprise, plus ATT&CK for ICS on the OT shifts and MITRE ATLAS for the AI-agent attacks). The debrief shows the tactic and technique for each step, linked to attack.mitre.org, and each monthly review shows coverage by tactic: which real attacks you caught and which you missed.
+
+Command and control is its own step in 12 shifts, using the methods real crews use: HTTPS beacons with jitter, domain fronting, DNS over HTTPS, DNS tunneling, cloudflared/ngrok tunnels, reverse SSH on 443, remote-access tools, Telegram and Microsoft Graph as C2, and TLS on non-standard ports. Harmless lookalikes (backup agents, EDR hash lookups, approved tunnels and remote sessions, OneDrive sync, appliance updates) show up at random so the pattern alone never gives the answer. Blocking a C2 domain or IP while the implant's host is still up makes it fall back to backup infrastructure; isolating the host ends it.
+
 ## How it works
 
 - **Verdicts:** every alert is a real attack or a false positive. Close each one as Malicious or Benign.

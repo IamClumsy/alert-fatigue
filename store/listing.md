@@ -45,6 +45,10 @@ Every night is modeled on real attack patterns and recent incidents:
 • Supply-chain updates, SIEM blinding and a long-dwell finale
 • Merger trust abuse, CI/CD and Kubernetes attacks, cargo theft
 • AI prompt injection, deepfake wire fraud and wipers
+• Command and control: beacons with jitter, DNS tunnels, cloudflared/ngrok, remote tools
+
+LEARN MITRE ATT&CK
+Every attack step is tagged with its real ATT&CK technique. Your debrief shows each one, and your monthly review shows which tactics you catch and which you miss.
 
 TWO MONTHS, 40 SHIFTS
 Month 1, Hell Month: Orientation, Identity Crisis, Iron & Wire, and Hell Week. Month 2, The Merger: your company buys another one, along with its old compromises, then cloud attacks, cargo theft, OT sabotage, and Hell Week II with a hijacked AI assistant, a deepfake CFO and a wiper. Hell Weeks have no hints, two intruders at once, and real attacks that punish the obvious response.

