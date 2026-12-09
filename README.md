@@ -151,6 +151,13 @@ Command and control is its own step in 12 shifts, using the methods real crews u
 - **Field Manual:** a trophy room with a card for each of the 117 ATT&CK techniques in the game. A card unlocks when you correctly flag a real attack that uses it (bronze), levels up at three catches (silver), and goes gold when caught in a Hell Week or without a hint inside the 20-minute SLA. 27 badges for milestones (Sharpshooter, Clean Week, Signal from Noise, Tunnel Rat, Second Chance, Night Owl...).
 - **Daily Drill:** 8 alerts in 5 minutes, once a day, the same for everyone (seeded by date) and drawn from shifts you've reached. Wordle-style share card, an on-call streak with up to two comp days earned by perfect drills, and an optional daily reminder.
 
+## Sound, rules and consequences
+
+- **Sound:** synthesized in the app (no audio files): alert chimes that rise with severity, containment and verdict clicks, message pings, a breach alarm, and an optional night-office ambience. Toggle from the menu or the speaker button in the status strip.
+- **Detection rule names:** every alert shows a Sigma-style rule name (`proc_access_win_lsass_memory_access`, `azure_audit_app_consent_unverified_publisher`...), chosen from the alert itself, so harmless and malicious alerts from the same detection share a name. Debriefs link the Atomic Red Team test for 74 of the techniques.
+- **People notice:** contain something innocent and the business messages you (on-call teams, a locked-out exec, eventually your manager). Real employees whose machines were compromised sometimes complain too, so silence proves nothing.
+- **Accuracy reports:** "Spot something wrong?" in the FAQ, every debrief and the drill results.
+
 ## How it works
 
 - **Verdicts:** every alert is a real attack or a false positive. Close each one as Malicious or Benign.
