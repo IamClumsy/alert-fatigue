@@ -368,6 +368,7 @@ html.native input{-webkit-user-select:text;user-select:text}
 .cr span.n{color:var(--mu);font-size:12px}
 .crw{border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 @media (min-width:700px){.hero h1{font-size:72px}.scr{padding:32px 28px 48px}}
+.ev.ctx{border-left-color:var(--muted,#667);opacity:.9}
 </style>
 </head>
 <body>
@@ -4772,8 +4773,9 @@ function buildDrill(key){
  const reach = Math.max(5, Math.min(PROG.unlocked||1, SCN.length));
  const tp = [], fp = [];
  for (const sc of SCN.filter(s=>s.num<=reach)){
-  for (const n of sc.noise) (n.truth==='tp'?tp:fp).push({sc:sc.id, id:n.id, kind:'noise'});
-  for (const ch of sc.chains) for (const st of ch.steps) if (!st.fatal) tp.push({sc:sc.id, id:st.id, kind:'step'});
+  const needsStory = d => /earlier|previous alert|same (user|host|ip) as|matches the|ties? (it|this) to|from shift|this morning|the brief|intel/i.test(d.explain||'');
+  for (const n of sc.noise) if (!needsStory(n)) (n.truth==='tp'?tp:fp).push({sc:sc.id, id:n.id, kind:'noise'});
+  for (const ch of sc.chains) for (const st of ch.steps) if (!st.fatal && !needsStory(st)) tp.push({sc:sc.id, id:st.id, kind:'step'});
  }
  CARRYOVER.concat(LOOKALIKE).forEach((c,i)=>fp.push({kind:'co', i, lk:i>=CARRYOVER.length}));
  const take = (arr,n) => { const a = arr.slice(), out = []; while (out.length<n && a.length) out.push(a.splice(Math.floor(rnd()*a.length),1)[0]); return out; };
@@ -4783,12 +4785,22 @@ function buildDrill(key){
  const prepared = {};
  return picks.map(p=>{
   if (p.kind==='co'){ const c = CARRYOVER.concat(LOOKALIKE)[p.i];
-   return {title:c.title, sev:c.sev, src:c.src, desc:c.desc, lines:[[c.src,c.text]], truth:'fp', explain:c.explain, att:[], lk:p.lk}; }
+   return {title:c.title, sev:c.sev, src:c.src, desc:c.desc, lines:[[c.src,c.text]], ctx:drillContext(SCN[Math.floor(rnd()*Math.min(reach,SCN.length))], '', rnd), truth:'fp', explain:c.explain, att:[], lk:p.lk}; }
   const sc = prepared[p.sc] = prepared[p.sc] || prepareRun(p.sc);
   const def = p.kind==='noise' ? sc.noise.find(n=>n.id===p.id) : sc.chains.flatMap(c=>c.steps).find(s=>s.id===p.id);
   const lines = def.ev.slice(0,4).map(e=>[e[1],e[2]]);
-  return {title:def.title, sev:def.sev, src:def.src, desc:def.desc, lines, truth:p.kind==='step'?'tp':(def.truth||'fp'), explain:def.explain, att:p.kind==='step'?attOf(def.id):[], shift:SCN.find(s=>s.id===p.sc).num};
+  return {title:def.title, sev:def.sev, src:def.src, desc:def.desc, lines, ctx:drillContext(sc, def.explain, rnd), truth:p.kind==='step'?'tp':(def.truth||'fp'), explain:def.explain, att:p.kind==='step'?attOf(def.id):[], shift:SCN.find(s=>s.id===p.sc).num};
  });
+}
+// Tonight's tickets and roster lines for a drill alert: whatever its explanation relies on, plus a couple
+// of unrelated ones from the same shift, so having context never hints at the answer.
+function drillContext(sc, explain, rnd){
+ const ctx = sc.bg.filter(b=>CTX_SRC.includes(b[1]) || (b[2].match(TIX_RE)||[]).length); TIX_RE.lastIndex = 0;
+ const need = new Set((explain||'').match(TIX_RE)||[]); TIX_RE.lastIndex = 0;
+ const pick = ctx.filter(b=>[...need].some(id=>b[2].includes(id)) || (b[1]==='Roster' && /roster|shift|on.call/i.test(explain||'')));
+ const rest = ctx.filter(b=>!pick.includes(b));
+ while (pick.length < 3 && rest.length) pick.push(rest.splice(Math.floor(rnd()*rest.length),1)[0]);
+ return pick.sort((a,b)=>a[0]-b[0]).map(b=>[b[1],b[2]]);
 }
 function drillState(){ return PROG.drill = PROG.drill || {last:null, streak:0, best:0, comp:0, hist:[], remind:null}; }
 function startDrill(){
@@ -4815,6 +4827,7 @@ function renderDrill(){
    <span class="sev s-${it.sev}">${esc(it.sev)}</span> <span class="mu small">${esc(it.src)}</span>
    <h2 style="margin-top:8px">${esc(it.title)}</h2><p class="lead">${gl(it.desc)}</p>
    <h4>Evidence</h4>${it.lines.map(l=>`<div class="ev"><div class="eh"><span class="src">${esc(l[0])}</span></div><div class="t">${esc(l[1])}</div></div>`).join('')}
+   ${it.ctx&&it.ctx.length?`<h4>Tonight’s tickets and notes</h4>${it.ctx.map(l=>`<div class="ev ctx"><div class="eh"><span class="src">${esc(l[0])}</span></div><div class="t">${esc(l[1])}</div></div>`).join('')}`:''}
   </div>
   <div class="sfoot"><div class="verdict"><button class="mal" data-act="drill-answer" data-v="mal">Malicious</button><button class="ben" data-act="drill-answer" data-v="benign">Benign</button></div></div></div>`;
  DR.flash = '';
